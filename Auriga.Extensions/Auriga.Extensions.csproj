@@ -14,7 +14,7 @@
         <PackageTags>Capella Arcadia Ecore MBSE modeltopia</PackageTags>
         <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
         <PackageReleaseNotes>
-            [ADD] LINQ query extension methods for functions, components, ports, exchanges, and cross-layer allocation/realization; fixes #16
+            [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
         </PackageReleaseNotes>
     </PropertyGroup>
 

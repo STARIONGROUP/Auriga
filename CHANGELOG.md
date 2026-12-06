@@ -15,6 +15,8 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-06
+
 ### mbse.Auriga
 
 - [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
