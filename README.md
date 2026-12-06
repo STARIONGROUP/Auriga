@@ -27,7 +27,7 @@ Renders a model's diagrams and tables to SVG, PNG/JPEG and Excel, over an interm
 The `aurigatools` command-line application exports the diagrams of a Capella model without writing any code, published as a [dotnet tool](https://learn.microsoft.com/dotnet/core/tools/global-tools):
 
 ```
-dotnet tool install --global Auriga.Tools
+dotnet tool install --global mbse.Auriga.Tools
 
 aurigatools list "In-Flight Entertainment System.aird"
 aurigatools export "In-Flight Entertainment System.aird" -o out --format svg,png --scale 2
@@ -128,13 +128,13 @@ and [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) for the
 
 # Installation
 
-The packages are available on NuGet:
+The packages are available on NuGet under the `mbse.Auriga` prefix (the `Auriga.` prefix is reserved on nuget.org by another publisher; the assembly names and namespaces remain `Auriga.*`):
 
-  - `Auriga` — the Capella object model (`Auriga.Model.*`) and the Sirius/GMF diagram object model (`Auriga.Diagram.*`)
-  - `Auriga.Xmi` — the `.capella` / `.melodymodeller` / `.aird` readers and writers
-  - `Auriga.Extensions` — query extension methods
-  - `Auriga.Reporting` — the intermediate diagram model built from the persisted `.aird` layout, with SVG, PNG/JPEG and Excel exports
-  - `Auriga.Tools` — the `aurigatools` command-line application, installed with `dotnet tool install -g Auriga.Tools`
+  - `mbse.Auriga` — the Capella object model (`Auriga.Model.*`) and the Sirius/GMF diagram object model (`Auriga.Diagram.*`)
+  - `mbse.Auriga.Xmi` — the `.capella` / `.melodymodeller` / `.aird` readers and writers
+  - `mbse.Auriga.Extensions` — query extension methods
+  - `mbse.Auriga.Reporting` — the intermediate diagram model built from the persisted `.aird` layout, with SVG, PNG/JPEG and Excel exports
+  - `mbse.Auriga.Tools` — the `aurigatools` command-line application, installed with `dotnet tool install -g mbse.Auriga.Tools`
 
 # Build Status
 

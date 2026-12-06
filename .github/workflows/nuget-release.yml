@@ -1,8 +1,9 @@
 name: Nuget-Release
 
-# Manual, versioned release of the Auriga NuGet packages (Auriga, Auriga.Xmi, Auriga.Extensions,
-# Auriga.Reporting). Auriga.CodeGenerator and Auriga.Samples are IsPackable=false, so `dotnet pack`
-# on the solution produces exactly the library packages (plus their .snupkg symbol packages).
+# Manual, versioned release of the Auriga NuGet packages, published under the mbse.Auriga prefix
+# (mbse.Auriga, mbse.Auriga.Xmi, mbse.Auriga.Extensions, mbse.Auriga.Reporting and the
+# mbse.Auriga.Tools dotnet tool). Auriga.CodeGenerator and Auriga.Samples are IsPackable=false, so
+# `dotnet pack` on the solution produces exactly these packages (plus their .snupkg symbol packages).
 # Packaging metadata, SBOM generation (Microsoft.Sbom.Targets) and SourceLink are configured in
 # Directory.Build.props.
 #
