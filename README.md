@@ -33,7 +33,7 @@ aurigatools list "In-Flight Entertainment System.aird"
 aurigatools export "In-Flight Entertainment System.aird" -o out --format svg,png --scale 2
 ```
 
-`list` shows the representations a model holds; `export` writes them (`--format svg|png|jpeg|xlsx`, `--scale`/`--dpi`, `--name` to filter by wildcard). Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required.
+`list` shows the representations a model holds; `export` writes them (`--format svg|png|jpeg|xlsx`, `--scale`/`--dpi`, `--name` to filter by wildcard). Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each zip also holds `THIRD-PARTY-NOTICES.txt`, the license notices of everything the executable bundles. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
 
 ## Auriga.CodeGenerator
 
@@ -128,7 +128,7 @@ and [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) for the
 
 # Installation
 
-Auriga is in early development and has not yet had its first release. Once published, the packages will be available on NuGet:
+The packages are available on NuGet:
 
   - `Auriga` — the Capella object model (`Auriga.Model.*`) and the Sirius/GMF diagram object model (`Auriga.Diagram.*`)
   - `Auriga.Xmi` — the `.capella` / `.melodymodeller` / `.aird` readers and writers
@@ -179,6 +179,20 @@ As part of our commitment to security and transparency, this project includes a 
 
 You can find the SBOM in the NuGet package itself, which is automatically generated and embedded during the build process.
 
+# Build Provenance (Artifact Attestation)
+
+Starting with release 2.0.0, the standalone `aurigatools` executables attached to each [GitHub release](https://github.com/STARIONGROUP/Auriga/releases) come with a signed [SLSA build provenance](https://slsa.dev/spec/v1.0/provenance) attestation. The attestation proves that the zip you downloaded, and the executable inside it, were built by the [release workflow](https://github.com/STARIONGROUP/Auriga/actions/workflows/nuget-release.yml) of this repository from the tagged commit, and that they haven't been modified since. It is signed through [Sigstore](https://www.sigstore.dev/) and stored with this repository's [attestations](https://github.com/STARIONGROUP/Auriga/attestations).
+
+Verify a downloaded zip, or the executable unzipped from it, with the [GitHub CLI](https://cli.github.com/):
+
+```
+gh attestation verify aurigatools-2.0.0-win-x64.zip --repo STARIONGROUP/Auriga
+```
+
+The command fails if the file doesn't match an attestation created by this repository. The SHA256 of each zip is also listed in the release notes.
+
+The NuGet packages are not attested: nuget.org adds its own repository signature to every package it receives, which changes the file. Their integrity is covered by that NuGet signature, and they are built deterministically with [Source Link](https://github.com/dotnet/sourcelink), so the sources in the debug symbols map to the exact commit on GitHub.
+
 # License
 
 The Auriga libraries are provided to the community under the Apache License 2.0.
@@ -197,7 +211,7 @@ That rendering is done by [`tools/SyncReleaseNotes.cs`](tools/SyncReleaseNotes.c
 dotnet run tools/SyncReleaseNotes.cs -- --version 1.1.0
 ```
 
-It rewrites `CHANGELOG.md`, the four packable `.csproj` files and `RELEASE_NOTES.md` in the working tree and commits nothing, so `git diff` shows the whole of what a release would change, and `git checkout .` undoes it.
+It rewrites `CHANGELOG.md`, the five packable `.csproj` files and `RELEASE_NOTES.md` in the working tree and commits nothing, so `git diff` shows the whole of what a release would change, and `git checkout .` undoes it.
 
 # Contributions
 
