@@ -1212,7 +1212,7 @@ namespace Auriga.Reporting.Builders
                 return;
             }
 
-            var persistedCount = persistedBendpoints!.Split('$').Length;
+            var persistedCount = persistedBendpoints.Split('$').Length;
 
             if (persistedCount > parsedCount)
             {
