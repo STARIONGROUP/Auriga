@@ -15,6 +15,10 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+### mbse.Auriga.Xmi
+
+- [ADD] CapellaHeaderReader.ReadAsync reads the header of a .capella / .melodymodeller document from a stream without loading the model: the root project or library (id, name, summary, description), the library references of its ModelInformation (target as written, access policy), the Capella metamodel version of its namespace and whether Auriga recognises it, and the Capella release in its version comment. The read stops after the header, so a document of any size is accepted; it takes a CancellationToken, prohibits DTDs, and bounds the header's size and element depth (CapellaHeaderReaderSettings), failing with an XmlException for an oversized header and a ReadLimitExceededException for too-deep nesting
+
 ## [2.0.1] - 2026-12-06
 
 ### mbse.Auriga

@@ -17,6 +17,7 @@ Each obtained fixture is committed as the **complete Capella project set**: sema
 | [`library-workspace/`](library-workspace) | 6.0.0 nsURIs | Apache-2.0 (this repo) | Hand-authored: a client project referencing a sibling **library** project by a `platform:/resource` href (issue #68) |
 | [`aida-single-model/`](aida-single-model) | 7.0.0 nsURIs | **CC BY-SA 4.0** | IRT Saint Exupéry AIDA study case, monolithic; the only fixture loading the **Requirements**, **CapellaRequirements** and **Basic Requirement** viewpoints at once; largest `.aird` here (~81 MB) |
 | [`aida-split-models/`](aida-split-models) | 7.0.0 nsURIs | **CC BY-SA 4.0** | Same study case split into six independent projects (extended-enterprise context); one project's `.project` name differs from its folder name |
+| [`capella-library-chain/`](capella-library-chain) | 7.0.0 nsURIs; the library it references 5.0.0 | EPL-2.0 | Capella test models: a **library** that references another library through a `libraries:LibraryReference`; the project-header fixture |
 
 ## minimal/
 
@@ -107,3 +108,11 @@ The AIDA fixtures are the first content in this repository under a **copyleft** 
 - **Adaptations inherit the licence.** A modified AIDA model is adapted material and must itself be offered under CC BY-SA 4.0. This matters for the round-trip suites: if a *written-back* AIDA model is ever committed as an expected-output fixture, that output is an adaptation and carries the ShareAlike obligation. Reading the model and asserting on the in-memory graph does not create adapted material; committing a rewritten `.capella`/`.aird` does.
 
 Upstream also asks, as a courtesy rather than a licence condition, to be told when AIDA is used as a study case (systems-engineering@irt-saintexupery.com).
+
+## capella-library-chain/
+
+Two library projects from the Capella test suite, [eclipse-capella/capella](https://github.com/eclipse-capella/capella) `tests/plugins/org.polarsys.capella.test.commandline.ju/model` (tag `v7.0.1`), vendored complete. EPL-2.0 ([LICENSE-EPL-2.0.md](capella-library-chain/LICENSE-EPL-2.0.md)).
+
+- `sysmodelLibrary_Sub/` — a `capellamodeller:Library` whose `ModelInformation` carries one `LibraryReference`, written the way Capella writes it: `library="libraries:ModelInformation ../sysmodelLibrary_Super/sysmodelLibrary_Super.capella#ce38da41-…"` with `accessPolicy="readAndWrite"`. It is the fixture of a library, and of a model that references a library.
+- `sysmodelLibrary_Super/` — the referenced library. Its model is the legacy `sysmodelLibrary_Super.melodymodeller` (5.0.0 nsURIs, with a `Capella_Version_1.4.0` comment); its `sysmodelLibrary_Super.capella` is an empty `xmi:XMI` document, so the reference above does not resolve to an element. That is how the upstream test suite ships it.
+

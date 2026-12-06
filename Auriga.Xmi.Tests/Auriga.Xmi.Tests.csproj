@@ -127,6 +127,10 @@
             <Link>TestData\aida-split-models\%(RecursiveDir)%(Filename)%(Extension)</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+        <None Include="..\TestData\capella-library-chain\**\*.capella;..\TestData\capella-library-chain\**\*.melodymodeller">
+            <Link>TestData\capella-library-chain\%(RecursiveDir)%(Filename)%(Extension)</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
 
 </Project>

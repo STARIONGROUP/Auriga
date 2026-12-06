@@ -131,7 +131,7 @@ and [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) for the
 
 # Installation
 
-The packages are available on NuGet under the `mbse.Auriga` prefix (the `Auriga.` prefix is reserved on nuget.org by another publisher; the assembly names and namespaces remain `Auriga.*`):
+The packages are available on NuGet under the `mbse.Auriga` prefix; the assembly names and namespaces are available as `Auriga.*`:
 
   - `mbse.Auriga` — the Capella object model (`Auriga.Model.*`) and the Sirius/GMF diagram object model (`Auriga.Diagram.*`)
   - `mbse.Auriga.Xmi` — the `.capella` / `.melodymodeller` / `.aird` readers and writers
