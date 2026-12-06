@@ -10,7 +10,7 @@
         <Title>Auriga.Tools</Title>
         <Version>2.0.0</Version>
         <Description>A command line application that exports the diagrams of an Eclipse Capella model to SVG, PNG, JPEG and Excel. Install it as a dotnet tool and run "aurigatools export &lt;model.aird&gt;" — no compiler and no code required.</Description>
-        <PackageId>Auriga.Tools</PackageId>
+        <PackageId>mbse.Auriga.Tools</PackageId>
         <PackAsTool>true</PackAsTool>
         <ToolCommandName>aurigatools</ToolCommandName>
         <AssemblyTitle>Auriga.Tools</AssemblyTitle>

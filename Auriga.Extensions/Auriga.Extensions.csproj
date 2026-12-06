@@ -8,7 +8,7 @@
         <Title>Auriga.Extensions</Title>
         <Version>2.0.0</Version>
         <Description>Query extension methods for the Auriga Capella object model: architecture-layer accessors and LINQ-friendly navigation helpers that respect the Arcadia methodology semantics.</Description>
-        <PackageId>Auriga.Extensions</PackageId>
+        <PackageId>mbse.Auriga.Extensions</PackageId>
         <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
         <AssemblyTitle>Auriga.Extensions</AssemblyTitle>
         <PackageTags>Capella Arcadia Ecore MBSE modeltopia</PackageTags>

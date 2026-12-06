@@ -8,7 +8,7 @@
         <Title>Auriga.Xmi</Title>
         <Version>2.0.0</Version>
         <Description>XMI readers and writers for Eclipse Capella models: .capella / .melodymodeller / .capellafragment semantic documents (Auriga.Xmi.Model.*) and Sirius .aird / .airdfragment diagram documents (Auriga.Xmi.Diagram.*), built on the metamodel-agnostic XMI runtime (Auriga.Xmi.Core.*).</Description>
-        <PackageId>Auriga.Xmi</PackageId>
+        <PackageId>mbse.Auriga.Xmi</PackageId>
         <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
         <AssemblyTitle>Auriga.Xmi</AssemblyTitle>
         <PackageTags>Capella Arcadia Sirius GMF Aird Ecore XMI MBSE modeltopia</PackageTags>

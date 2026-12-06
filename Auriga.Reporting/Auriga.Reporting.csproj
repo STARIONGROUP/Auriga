@@ -8,7 +8,7 @@
         <Title>Auriga.Reporting</Title>
         <Version>2.0.0</Version>
         <Description>Turns Eclipse Capella / Sirius diagrams into the artifacts a reader consumes: SVG, PNG, JPEG and Excel. Built on a renderer-agnostic intermediate model — a Diagram of Boxes and Edges with absolute, persisted coordinates, produced from a parsed .aird by pairing each GMF notation view with its Sirius representation element and resolved Capella semantic element.</Description>
-        <PackageId>Auriga.Reporting</PackageId>
+        <PackageId>mbse.Auriga.Reporting</PackageId>
         <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
         <AssemblyTitle>Auriga.Reporting</AssemblyTitle>
         <PackageTags>Capella Arcadia Sirius GMF Aird Diagram Rendering Reporting SVG PNG MBSE modeltopia</PackageTags>

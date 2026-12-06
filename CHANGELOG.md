@@ -15,13 +15,14 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
-### Auriga
+### mbse.Auriga
 
+- [CHG] the package is renamed from Auriga to mbse.Auriga: the Auriga. package-ID prefix on nuget.org is reserved by another publisher, so every Auriga package is now published under the mbse.Auriga prefix; assembly names, namespaces and the aurigatools command are unchanged
 - [CHG] merge Auriga.Core and Auriga.Sirius into the Auriga package; the Capella model moves to the Auriga.Model.* namespaces and the Sirius/GMF diagram model ships as Auriga.Diagram.*
 - [ADD] Auriga.Core.IEStringToStringMapEntry / EStringToStringMapEntry: the key/value pair an EMap<String, String>-typed feature holds (EMF's inline ecore:EStringToStringMapEntry serialization, e.g. a Sirius DAnnotation's details)
 - [FIX] generated properties initialize from the metamodel's defaultValueLiteral, so an attribute EMF omitted (value equal to the declared default) reads as the declared default instead of the CLR default — e.g. an EdgeStyle without targetArrow is an InputArrow, not NoDecoration
 
-### Auriga.Xmi
+### mbse.Auriga.Xmi
 
 - [CHG] merge Auriga.Xmi.Core and Auriga.Sirius.Xmi into the Auriga.Xmi package; the Capella readers/writers move to Auriga.Xmi.Model.* and the Sirius readers/writers ship as Auriga.Xmi.Diagram.*
 - [CHG] a single XmiReaderBuilder/XmiWriterBuilder now reads and writes both .capella and .aird documents; SiriusXmiReaderBuilder is removed
@@ -33,11 +34,11 @@ that ship no package, so they are not recorded here.
 - [FIX] the generated writers omit attribute values equal to the metamodel's defaultValueLiteral, mirroring EMF, so the new default-initialized properties round-trip without materializing attributes the original file never had
 - [FIX] a reader or writer scope no longer disposes the ILoggerFactory or the settings it was handed; they are registered as externally owned, so a caller can build a second scope from the same logger factory instead of meeting ObjectDisposedException
 
-### Auriga.Extensions
+### mbse.Auriga.Extensions
 
 - [ADD] LINQ query extension methods for functions, components, ports, exchanges, and cross-layer allocation/realization; fixes #16
 
-### Auriga.Reporting
+### mbse.Auriga.Reporting
 
 - [ADD] the intermediate diagram model (Diagram, Box, Edge, Label, Point, Style) and the DiagramBuilder that builds it from a parsed .aird session: persisted GMF geometry paired with the Sirius representation elements and their resolved Capella semantic targets
 - [ADD] style resolution (behind the injectable IStyleResolver / ICapellaDefaultPalette): every built item carries a ResolvedStyle (fill/gradient, stroke color-width-pattern, font, arrows, workspace-image path) resolved from the Sirius owned style, the GMF notation styles and the Capella default palette, with sane fallbacks for unknown or malformed styles
@@ -56,14 +57,14 @@ that ship no package, so they are not recorded here.
 - [ADD] logging through the ILoggerFactory registered with ReportingBuilder.WithLogger: the icon registries trace the paths they do not resolve, the SVG exporter reports each image that rendered as a fallback, the diagram builders report the representations they skipped and the persisted bendpoints and anchor ids that did not parse, and the style resolver traces the style values it could not read; the services take the factory as a constructor parameter
 - [ADD] INodeDiagramBuilder and ISequenceDiagramBuilder: DiagramBuilder now depends on the per-kind builder interfaces (with ITableBuilder) rather than on the concrete builders, so each kind is substitutable
 - [ADD] raster export (behind the injectable IRasterExporter / SkiaRasterExporter, resolved with ReportingBuilder.BuildRasterExporter): rasterize a Diagram or any SVG text to PNG or JPEG (bytes, stream or file, the format taken from the extension) at a scale or DPI, with a choice of background and JPEG quality; the image is the diagram's viewport rounded to whole pixels times the scale. The package consequently carries SkiaSharp and Svg.Skia, and with them a native asset per platform
-- [CHG] the package is renamed from Auriga.Rendering to Auriga.Reporting: it writes Excel workbooks as well as SVG and PNG, so it reports rather than renders, matching uml4net.Reporting. The types move into Model, Builders, Drawing, Generators, Styles and Icons namespaces, and RenderingBuilder / RenderingScope / IRenderingScope become ReportingBuilder / ReportingScope / IReportingScope
+- [CHG] the package is renamed from Auriga.Rendering to mbse.Auriga.Reporting, its namespaces to Auriga.Reporting: it writes Excel workbooks as well as SVG and PNG, so it reports rather than renders, matching uml4net.Reporting. The types move into Model, Builders, Drawing, Generators, Styles and Icons namespaces, and RenderingBuilder / RenderingScope / IRenderingScope become ReportingBuilder / ReportingScope / IReportingScope
 - [ADD] IDiagramReportGenerator / DiagramReportGenerator: load a .aird and write every representation to SVG, PNG, JPEG and Excel in one call, with a format set, a raster scale or DPI, a background and a wildcard name filter (DiagramReportOptions), reporting what it is doing through an optional IProgress. It resolves a model's own artwork against the model's directory, so UsingProjectImages needs no wiring, and Query lists a model's representations without writing anything
 - [FIX] a scope no longer disposes the services it was handed: the ILoggerFactory given to WithLogger, and the palette, style resolver, tooltip resolver and icon registry given to the Using* methods, are registered as externally owned. Disposing one scope previously disposed the caller's logger factory, so a second scope built from the same factory threw ObjectDisposedException
 - [CHG] a raster export whose native Skia library cannot be loaded throws PlatformNotSupportedException naming what is missing and where it has to be, instead of surfacing the SKImageInfo type-initializer failure from inside Svg.Skia; IRasterExporter documents it, and the SVG and Excel exports are unaffected
 
-### Auriga.Tools
+### mbse.Auriga.Tools
 
-- [ADD] a command-line tool, published as a dotnet tool: `dotnet tool install -g Auriga.Tools` then `aurigatools export <model.aird> -o out --format svg,png` writes a picture per diagram with no compiler and no code, and `aurigatools list <model.aird>` names what a model holds without writing anything. Formats, raster scale or DPI, background, JPEG quality and a wildcard name filter are options; progress, a per-format summary and errors are rendered with Spectre.Console
+- [ADD] a command-line tool, published as a dotnet tool: `dotnet tool install -g mbse.Auriga.Tools` then `aurigatools export <model.aird> -o out --format svg,png` writes a picture per diagram with no compiler and no code, and `aurigatools list <model.aird>` names what a model holds without writing anything. Formats, raster scale or DPI, background, JPEG quality and a wildcard name filter are options; progress, a per-format summary and errors are rendered with Spectre.Console
 - [ADD] a standalone executable per platform (Windows, Linux, macOS) attached to every release, so the tool runs on a machine with no .NET installed
 - [ADD] the standalone executables, and the zips they are attached in, carry a signed SLSA build provenance attestation: `gh attestation verify <file> --repo STARIONGROUP/Auriga` proves a download was built by this repository's release workflow and is unmodified; the release notes list each zip's SHA256
 - [ADD] each standalone zip carries THIRD-PARTY-NOTICES.txt, the license notices of the .NET runtime, the NuGet packages, the native Skia and HarfBuzz libraries and the Capella artwork the executable bundles
