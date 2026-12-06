@@ -15,8 +15,6 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
-## [2.0.0] - 2026-12-06
-
 ### Auriga
 
 - [CHG] merge Auriga.Core and Auriga.Sirius into the Auriga package; the Capella model moves to the Auriga.Model.* namespaces and the Sirius/GMF diagram model ships as Auriga.Diagram.*
