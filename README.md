@@ -1,6 +1,4 @@
-<p align="center">
-  <img src="https://raw.githubusercontent.com/STARIONGROUP/Auriga/development/assets/auriga-readme-emblem.png" alt="Auriga — Capella models for .NET" width="480">
-</p>
+![Auriga — Capella models for .NET](https://raw.githubusercontent.com/STARIONGROUP/Auriga/development/assets/auriga-readme-emblem.png)
 
 # Introduction
 
