@@ -243,6 +243,51 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public async Task Verify_that_other_children_of_the_model_information_are_skipped()
+        {
+            var document =
+                $"<org.polarsys.capella.core.data.capellamodeller:Project {Namespaces}>"
+                + "<ownedExtensions xsi:type=\"libraries:ModelInformation\" id=\"mi\">"
+                + "<version id=\"v\"><x><y/></x></version>"
+                + "<ownedReferences xsi:type=\"libraries:LibraryReference\" id=\"r1\" library=\"#lib\"/>"
+                + "<somethingElse/>"
+                + "</ownedExtensions>"
+                + "</org.polarsys.capella.core.data.capellamodeller:Project>";
+
+            // A child the reader does not handle must be stepped over: if it were not, the read would loop.
+            var header = await this.ReadTextAsync(document).WaitAsync(TimeSpan.FromSeconds(10));
+
+            Assert.That(header.ModelInformation!.LibraryReferences.Select(reference => reference.Id).ToList(), Has.Count.EqualTo(1).And.Contains("r1"));
+        }
+
+        [Test]
+        public async Task Verify_that_model_information_declared_by_xmi_type_is_found()
+        {
+            var header = await this.ReadTextAsync(
+                $"<org.polarsys.capella.core.data.capellamodeller:Project {Namespaces}>"
+                + "<ownedExtensions xmi:type=\"libraries:ModelInformation\" id=\"mi\"/>"
+                + "</org.polarsys.capella.core.data.capellamodeller:Project>");
+
+            Assert.That(header.ModelInformation!.Id, Is.EqualTo("mi"));
+        }
+
+        [Test]
+        public async Task Verify_that_an_element_at_the_depth_limit_is_read()
+        {
+            var limited = new CapellaHeaderReader(new CapellaHeaderReaderSettings { MaxElementDepth = 8 });
+
+            // The root is at depth 0 and the extension at depth 1, so seven nested elements put the
+            // innermost exactly at the limit, and an eighth puts it one past.
+            var atLimit = await limited.ReadAsync(ToStream(NestedExtension(7)));
+
+            Assert.That(atLimit.ModelInformation!.Id, Is.EqualTo("mi"));
+
+            var exception = await Assert.ThrowsAsync<ReadLimitExceededException>(async () => await limited.ReadAsync(ToStream(NestedExtension(8))));
+
+            Assert.That(exception!.Limit, Is.EqualTo(8));
+        }
+
+        [Test]
         public async Task Verify_that_a_root_without_model_information_reads_without_one()
         {
             var header = await this.ReadTextAsync(
@@ -423,6 +468,22 @@ namespace Auriga.Xmi.Tests
         private static string FixturePath(string relativePath)
         {
             return Path.Combine(TestContext.CurrentContext.TestDirectory, "TestData", relativePath);
+        }
+
+        /// <summary>
+        /// A project whose first extension holds a chain of nested elements, followed by its
+        /// <c>ModelInformation</c>.
+        /// </summary>
+        /// <param name="levels">the number of nested elements inside the first extension</param>
+        /// <returns>the document</returns>
+        private static string NestedExtension(int levels)
+        {
+            var nesting = string.Concat(Enumerable.Repeat("<n>", levels)) + string.Concat(Enumerable.Repeat("</n>", levels));
+
+            return $"<org.polarsys.capella.core.data.capellamodeller:Project {Namespaces}>"
+                + $"<ownedExtensions xsi:type=\"re:ReNamedElement\">{nesting}</ownedExtensions>"
+                + "<ownedExtensions xsi:type=\"libraries:ModelInformation\" id=\"mi\"/>"
+                + "</org.polarsys.capella.core.data.capellamodeller:Project>";
         }
 
         private static MemoryStream ToStream(string document)
