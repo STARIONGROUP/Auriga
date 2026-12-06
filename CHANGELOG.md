@@ -15,6 +15,8 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-06
+
 ### mbse.Auriga
 
 - [CHG] the package is renamed from Auriga to mbse.Auriga: the Auriga. package-ID prefix on nuget.org is reserved by another publisher, so every Auriga package is now published under the mbse.Auriga prefix; assembly names, namespaces and the aurigatools command are unchanged
