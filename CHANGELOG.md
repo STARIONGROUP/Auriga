@@ -15,6 +15,26 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+### mbse.Auriga
+
+- [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
+
+### mbse.Auriga.Xmi
+
+- [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
+
+### mbse.Auriga.Extensions
+
+- [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
+
+### mbse.Auriga.Reporting
+
+- [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
+
+### mbse.Auriga.Tools
+
+- [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
+
 ## [2.0.0] - 2026-12-06
 
 ### mbse.Auriga
