@@ -39,20 +39,22 @@ A development-time tool, published as no package, that generates both object mod
 
 # Getting Started
 
-Install the packages from NuGet (once published):
+Install the packages from NuGet:
 
 ```
-dotnet add package Auriga
-dotnet add package Auriga.Xmi
-dotnet add package Auriga.Extensions
-dotnet add package Auriga.Reporting
+dotnet add package mbse.Auriga
+dotnet add package mbse.Auriga.Xmi
+dotnet add package mbse.Auriga.Extensions
+dotnet add package mbse.Auriga.Reporting
 ```
 
 Load a Capella project, navigate the Arcadia layers, query it, and write it back:
 
 ```csharp
-using Auriga.Xmi;
+using System.Linq;
+
 using Auriga.Extensions;
+using Auriga.Xmi;
 
 // 1) Load a project — pass the .capella / .melodymodeller file or the project directory.
 //    Referenced .capellafragment files are discovered and resolved into one object graph.
@@ -84,7 +86,10 @@ writer.Write(project.Project!, "out/In-Flight Entertainment System.capella");
 Render the diagrams of a Sirius `.aird` session to SVG, PNG and Excel:
 
 ```csharp
+using System.Linq;
+
 using Auriga.Reporting;
+using Auriga.Reporting.Drawing;
 using Auriga.Xmi;
 
 using var reporting = ReportingBuilder.Create();
@@ -199,7 +204,7 @@ Eclipse Capella™ is a trademark of the Eclipse Foundation. Auriga is an indepe
 
 # Changelog
 
-Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), under `## [Unreleased]`, in the `### <PackageId>` subsection of the package they affect, as a `- [ADD]` (new capability), `- [FIX]` (corrected behaviour) or `- [CHG]` (changed or removed API) bullet. A change confined to the development-time tools (`Auriga.CodeGenerator`), to tests or to documentation needs no entry.
+Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md), under `## [Unreleased]`, in the `### <PackageId>` subsection of the package they affect, as a `- [ADD]` (new capability), `- [FIX]` (corrected behaviour) or `- [CHG]` (changed or removed API) bullet. A change confined to the development-time tools (`Auriga.CodeGenerator`, `Auriga.Samples`), to tests or to documentation needs no entry.
 
 The `<PackageReleaseNotes>` in each `.csproj` is **generated, not written**: the `Nuget-Release` workflow moves the `[Unreleased]` section under the version being released, writes each package's bullets into that package's `.csproj`, and builds the GitHub release body from the same section — so a published package carries exactly the notes of the release it belongs to. Editing those elements by hand has no lasting effect, since the next release overwrites them. The workflow takes a `dry_run` input that renders the release notes and stops, without committing, packing or publishing anything.
 
