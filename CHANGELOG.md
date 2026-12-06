@@ -65,6 +65,7 @@ that ship no package, so they are not recorded here.
 
 - [ADD] a command-line tool, published as a dotnet tool: `dotnet tool install -g Auriga.Tools` then `aurigatools export <model.aird> -o out --format svg,png` writes a picture per diagram with no compiler and no code, and `aurigatools list <model.aird>` names what a model holds without writing anything. Formats, raster scale or DPI, background, JPEG quality and a wildcard name filter are options; progress, a per-format summary and errors are rendered with Spectre.Console
 - [ADD] a standalone executable per platform (Windows, Linux, macOS) attached to every release, so the tool runs on a machine with no .NET installed
+- [ADD] the standalone executables, and the zips they are attached in, carry a signed SLSA build provenance attestation: `gh attestation verify <file> --repo STARIONGROUP/Auriga` proves a download was built by this repository's release workflow and is unmodified; the release notes list each zip's SHA256
 - [FIX] a single-file publish bundles the native Skia and HarfBuzz libraries, so the standalone executable rasterizes when it is moved away from the folder it was published into instead of failing with a missing-library error
 - [FIX] an export that cannot load the native rasterizer reports what is missing as a problem to act on rather than as an unexpected crash with a stack trace
 
