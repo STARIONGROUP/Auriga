@@ -209,12 +209,9 @@ namespace Auriga.Reporting.Drawing
                 }
             }
 
-            foreach (var edge in diagram.Edges)
+            foreach (var iconPath in diagram.Edges.Select(edge => edge.Label?.IconPath).Where(iconPath => this.IsUnresolved(iconPath, reported)))
             {
-                if (this.IsUnresolved(edge.Label?.IconPath, reported))
-                {
-                    this.logger.LogDebug("No icon registry resolved the label icon {Path}; the label was rendered without it", edge.Label!.IconPath);
-                }
+                this.logger.LogDebug("No icon registry resolved the label icon {Path}; the label was rendered without it", iconPath);
             }
         }
 
