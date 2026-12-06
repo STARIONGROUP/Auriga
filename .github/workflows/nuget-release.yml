@@ -177,6 +177,72 @@ jobs:
               -o "standalone/${RID}"
           done
 
+      - name: Generate THIRD-PARTY-NOTICES.txt for the standalone executables
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+
+          # The self-contained, single-file executables bundle every transitive dependency's
+          # bytes, so their attribution and license notices are redistributed alongside them.
+          # Generate them from the Auriga.Tools transitive dependency closure.
+          dotnet tool install --global nuget-license
+          export PATH="$PATH:$HOME/.dotnet/tools"
+
+          nuget-license \
+            --input Auriga.Tools/Auriga.Tools.csproj \
+            --include-transitive \
+            --output Markdown \
+            --file-output standalone/THIRD-PARTY-NOTICES.txt
+
+          # What the PackageReference-based listing above does not enumerate: the .NET runtime
+          # bundled by the self-contained publish, the native Skia and HarfBuzz libraries inside
+          # the SkiaSharp and HarfBuzzSharp packages, and the Capella artwork embedded in the
+          # Auriga.Reporting assembly.
+          printf '%s\n' \
+            '' \
+            '--------------------------------------------------------------------------------' \
+            '' \
+            '.NET Runtime' \
+            'Copyright (c) .NET Foundation and Contributors' \
+            'https://github.com/dotnet/runtime' \
+            'Licensed under the MIT License.' \
+            '' \
+            'The self-contained distribution bundles the .NET runtime and its libraries' \
+            '(Microsoft.NETCore.App). See https://github.com/dotnet/runtime/blob/main/LICENSE.TXT' \
+            'for the full MIT License text.' \
+            '' \
+            '--------------------------------------------------------------------------------' \
+            '' \
+            'Skia' \
+            'Copyright (c) 2011 Google Inc. All rights reserved.' \
+            'https://skia.org/' \
+            'Licensed under the BSD 3-Clause License.' \
+            '' \
+            'HarfBuzz' \
+            'https://github.com/harfbuzz/harfbuzz' \
+            'Licensed under the "Old MIT" License.' \
+            '' \
+            'The native libSkiaSharp and libHarfBuzzSharp libraries bundled with the executable' \
+            'are built from these projects. See' \
+            'https://github.com/mono/SkiaSharp/blob/main/THIRD-PARTY-NOTICES.txt for their full' \
+            'license texts and those of the libraries they in turn include.' \
+            '' \
+            '--------------------------------------------------------------------------------' \
+            '' \
+            'Eclipse Capella diagram artwork' \
+            'https://github.com/eclipse-capella/capella (tag v7.0.0)' \
+            'Licensed under the Eclipse Public License v. 2.0 (EPL-2.0).' \
+            '' \
+            'The Capella diagram and metaclass icons embedded in the Auriga.Reporting assembly are' \
+            'redistributed unmodified. The source code of these files is available at the URL' \
+            'above; see https://www.eclipse.org/legal/epl-2.0 for the full license text, and' \
+            'https://github.com/STARIONGROUP/Auriga/tree/development/Auriga.Reporting/Assets/CapellaIcons' \
+            'for the per-file provenance.' \
+            >> standalone/THIRD-PARTY-NOTICES.txt
+
+          echo "----- THIRD-PARTY-NOTICES.txt (head) -----"
+          head -n 40 standalone/THIRD-PARTY-NOTICES.txt
+
       - name: Zip the standalone executables
         if: ${{ !inputs.dry_run }}
         run: |
@@ -187,8 +253,9 @@ jobs:
             if [ "$RID" = "win-x64" ]; then
               BIN="${BIN}.exe"
             fi
-            # The executable alone: with the native libraries bundled it is the whole program.
-            zip -j "standalone/zips/aurigatools-${VERSION}-${RID}.zip" "$BIN"
+            # The executable, with the native libraries bundled the whole program, and the notices
+            # of everything it bundles.
+            zip -j "standalone/zips/aurigatools-${VERSION}-${RID}.zip" "$BIN" standalone/THIRD-PARTY-NOTICES.txt
           done
 
       # Signed SLSA build provenance for the zips attached to the GitHub release and for the
@@ -236,4 +303,4 @@ jobs:
         if: ${{ !inputs.dry_run }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "${VERSION}" standalone/zips/*.zip
+        run: gh release upload "${VERSION}" standalone/zips/*.zip standalone/THIRD-PARTY-NOTICES.txt

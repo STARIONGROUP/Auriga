@@ -33,7 +33,7 @@ aurigatools list "In-Flight Entertainment System.aird"
 aurigatools export "In-Flight Entertainment System.aird" -o out --format svg,png --scale 2
 ```
 
-`list` shows the representations a model holds; `export` writes them (`--format svg|png|jpeg|xlsx`, `--scale`/`--dpi`, `--name` to filter by wildcard). Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
+`list` shows the representations a model holds; `export` writes them (`--format svg|png|jpeg|xlsx`, `--scale`/`--dpi`, `--name` to filter by wildcard). Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each zip also holds `THIRD-PARTY-NOTICES.txt`, the license notices of everything the executable bundles. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
 
 ## Auriga.CodeGenerator
 
@@ -128,7 +128,7 @@ and [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) for the
 
 # Installation
 
-Auriga is in early development and has not yet had its first release. Once published, the packages will be available on NuGet:
+The packages are available on NuGet:
 
   - `Auriga` — the Capella object model (`Auriga.Model.*`) and the Sirius/GMF diagram object model (`Auriga.Diagram.*`)
   - `Auriga.Xmi` — the `.capella` / `.melodymodeller` / `.aird` readers and writers
@@ -211,7 +211,7 @@ That rendering is done by [`tools/SyncReleaseNotes.cs`](tools/SyncReleaseNotes.c
 dotnet run tools/SyncReleaseNotes.cs -- --version 1.1.0
 ```
 
-It rewrites `CHANGELOG.md`, the four packable `.csproj` files and `RELEASE_NOTES.md` in the working tree and commits nothing, so `git diff` shows the whole of what a release would change, and `git checkout .` undoes it.
+It rewrites `CHANGELOG.md`, the five packable `.csproj` files and `RELEASE_NOTES.md` in the working tree and commits nothing, so `git diff` shows the whole of what a release would change, and `git checkout .` undoes it.
 
 # Contributions
 
