@@ -21,6 +21,13 @@ change, in the same voice as the entries already there.
 
 No entry is needed for a change confined to the development-time tools (`Auriga.CodeGenerator`, `Auriga.Samples`), to tests, or to documentation.
 
+## Vulnerable packages fail the restore
+
+`dotnet restore` fails on high and critical vulnerabilities (NU1903/NU1904) in any package, transitive
+included, locally too (NuGetAudit in `Directory.Build.props`). Fix one by overriding the transitive
+package: its version in `Directory.Packages.props` and a `PackageReference` in the project that brings
+it in. See `SECURITY.md`.
+
 ## Never edit `<PackageReleaseNotes>`
 
 That element is generated. `tools/SyncReleaseNotes.cs`, run by the `Nuget-Release` workflow
