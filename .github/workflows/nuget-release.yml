@@ -2,8 +2,11 @@ name: Nuget-Release
 
 # Manual, versioned release of the Auriga NuGet packages, published under the mbse.Auriga prefix
 # (mbse.Auriga, mbse.Auriga.Xmi, mbse.Auriga.Extensions, mbse.Auriga.Reporting and the
-# mbse.Auriga.Tools dotnet tool). Auriga.CodeGenerator and Auriga.Samples are IsPackable=false, so
-# `dotnet pack` on the solution produces exactly these packages (plus their .snupkg symbol packages).
+# mbse.Auriga.Tools dotnet tool), each with its .snupkg symbol package. A release publishes the
+# packages that CHANGELOG.md names under [Unreleased], each at the <Version> of its csproj; the
+# others stay at the version already on nuget.org. The first step checks this, and that the
+# release does not exist yet, before anything is committed, tagged or published; the release commit
+# reaches the default branch only once everything that can fail before publishing has passed.
 # Packaging metadata, SBOM generation (Microsoft.Sbom.Targets) and SourceLink are configured in
 # Directory.Build.props. The release also carries a CycloneDX SBOM of the packages, the packages
 # themselves and a signed attestation binding every .nupkg to that SBOM.
@@ -83,6 +86,73 @@ jobs:
           DATE=$(date +'%Y-%m-%d')
           echo "DATE=$DATE" >> $GITHUB_ENV
 
+      # Everything that can be checked before the release is made: fail here rather than after a
+      # commit, a tag or a push. A package is released when CHANGELOG.md has a "### <PackageId>"
+      # subsection under [Unreleased]; its <Version> must not be on nuget.org yet (a forgotten
+      # bump). A package without one is left out of the release; its <Version> must be on
+      # nuget.org already (otherwise it was bumped without a changelog entry). Runs on a dry run
+      # too, so a rehearsal reports the same problems.
+      - name: Check the release can be made
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          fail=0
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${VERSION}" > /dev/null; then
+            echo "::error::Tag ${VERSION} already exists. A released version cannot be released again: release the next version."
+            fail=1
+          fi
+          if gh release view "${VERSION}" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
+            echo "::error::A GitHub release ${VERSION} already exists, perhaps the draft of a failed run. Delete the draft, or release the next version."
+            fail=1
+          fi
+
+          changed="$(awk '/^## \[Unreleased\]/ {f = 1; next} /^## \[/ {f = 0} f && /^### / {sub(/^### /, ""); sub(/[ \t\r]+$/, ""); print}' CHANGELOG.md)"
+          packages="${RUNNER_TEMP}/release-packages.tsv"
+          : > "$packages"
+          ids=""
+
+          for csproj in $(git ls-files '*.csproj' | xargs grep -l '<PackageReleaseNotes>' | sort); do
+            props="$(dotnet msbuild "$csproj" -getProperty:PackageId -getProperty:Version)"
+            id="$(jq -r '.Properties.PackageId' <<< "$props")"
+            version="$(jq -r '.Properties.Version' <<< "$props")"
+            ids="${ids}${id}"$'\n'
+            published="$( (curl -fsSL "https://api.nuget.org/v3-flatcontainer/${id,,}/index.json" || echo '{"versions": []}') | jq -r '.versions[]')"
+
+            if grep -qxF "$id" <<< "$changed"; then
+              if grep -qxF "${version,,}" <<< "$published"; then
+                echo "::error file=${csproj}::${id} ${version} is already on nuget.org. Raise <Version> in ${csproj}."
+                fail=1
+              else
+                printf '%s\t%s\t%s\n' "$csproj" "$id" "$version" >> "$packages"
+                echo "${id} ${version}: released"
+                if [ "$version" != "$VERSION" ]; then
+                  echo "::warning file=${csproj}::${id} is released as ${version}, the release is ${VERSION}."
+                fi
+              fi
+            elif grep -qxF "${version,,}" <<< "$published"; then
+              echo "${id} ${version}: unchanged, already on nuget.org, not released"
+            else
+              echo "::error file=${csproj}::${id} ${version} is not on nuget.org, but CHANGELOG.md has no '### ${id}' subsection under [Unreleased]. Add its entries, or restore its released <Version>."
+              fail=1
+            fi
+          done
+
+          while IFS= read -r name; do
+            if [ -n "$name" ] && ! grep -qxF "$name" <<< "$ids"; then
+              echo "::error file=CHANGELOG.md::'### ${name}' under [Unreleased] names no package. The packages are: $(echo $ids)."
+              fail=1
+            fi
+          done <<< "$changed"
+
+          if [ -z "$changed" ]; then
+            echo "::error file=CHANGELOG.md::No package to release: CHANGELOG.md has no '### <PackageId>' subsection under [Unreleased]."
+            fail=1
+          fi
+
+          exit "$fail"
+
       - name: Update CITATION.cff (version + date)
         run: |
           set -euo pipefail
@@ -122,7 +192,10 @@ jobs:
           echo "Dry run: nothing was committed, packed, published or tagged." >> "$GITHUB_STEP_SUMMARY"
           echo "The rendered release notes and the edited files are attached as an artifact." >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Commit the release metadata to the default branch
+      # The release commit is made here but pushed only once everything that can fail has passed,
+      # so a failed run leaves nothing on the default branch. Packing after the commit makes Source
+      # Link point at the release commit.
+      - name: Commit the release metadata
         if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
@@ -132,25 +205,28 @@ jobs:
 
           if ! git diff --cached --quiet; then
             git commit -m "chore: release ${VERSION} (CITATION.cff, CHANGELOG.md, package release notes)"
-            git push origin HEAD:${DEFAULT_BRANCH}
           else
             echo "No release metadata changed."
           fi
 
+      # Only the packages this release changes, as listed by the check above
       - name: Pack
         if: ${{ !inputs.dry_run }}
-        run: dotnet pack -c Release -o ReleaseBuilds Auriga.sln /p:ContinuousIntegrationBuild=true
+        run: |
+          set -euo pipefail
+          while IFS=$'\t' read -r csproj id version; do
+            dotnet pack "$csproj" -c Release -o ReleaseBuilds /p:ContinuousIntegrationBuild=true
+          done < "${RUNNER_TEMP}/release-packages.tsv"
+          ls ReleaseBuilds
 
-      # A CycloneDX SBOM of the packed projects only: a solution filter lists the projects with a
-      # PackageId that are not IsPackable=false (Auriga.CodeGenerator), so the test and development
-      # projects and their packages are left out. grep -L exits with 1 when no file matches, hence
-      # the "|| true" under pipefail.
+      # A CycloneDX SBOM of the packages this release changes: a solution filter lists their projects,
+      # so the test and development projects and the unchanged packages are left out.
       - name: Generate SBOM
         if: ${{ !inputs.dry_run }}
         run: |
           set -euo pipefail
           dotnet tool install --global CycloneDX --version 6.3.2
-          git ls-files '*.csproj' | xargs grep -l '<PackageId>' | { xargs grep -L '<IsPackable>false</IsPackable>' || true; } | sort \
+          cut -f1 "${RUNNER_TEMP}/release-packages.tsv" \
             | jq -R . | jq -s '{solution: {path: "Auriga.sln", projects: .}}' > Auriga.packages.slnf
           jq -r '.solution.projects[]' Auriga.packages.slnf
           dotnet-CycloneDX Auriga.packages.slnf \
@@ -171,29 +247,6 @@ jobs:
         with:
           subject-path: ReleaseBuilds/*.nupkg
           sbom-path: ReleaseBuilds/Auriga.${{ env.VERSION }}.cdx.json
-
-      # Trusted publishing: nuget.org trusts this workflow file in this repository through a policy
-      # set up on nuget.org, and trades the job's OIDC token for an API key that is valid for one
-      # hour. NUGET_USER is the nuget.org profile name (not the e-mail address) of the policy owner.
-      - name: Log in to NuGet (trusted publishing)
-        if: ${{ !inputs.dry_run }}
-        id: nuget-login
-        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
-        with:
-          user: ${{ secrets.NUGET_USER }}
-
-      - name: Push to NuGet
-        if: ${{ !inputs.dry_run }}
-        env:
-          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
-        run: dotnet nuget push ReleaseBuilds/*.nupkg -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json --skip-duplicate
-
-      - name: Create annotated tag at this commit
-        if: ${{ !inputs.dry_run }}
-        run: |
-          set -euo pipefail
-          git tag -a "${VERSION}" -m "Release ${VERSION}"
-          git push origin "refs/tags/${VERSION}"
 
       # A standalone aurigatools for a machine with no .NET installed. Each publish is
       # self-contained and single-file, and Auriga.Tools.csproj sets
@@ -322,6 +375,43 @@ jobs:
             echo "Verify a NuGet package attached to this release against the SBOM \`Auriga.${VERSION}.cdx.json\`: \`gh attestation verify <package>.nupkg --repo STARIONGROUP/Auriga --predicate-type https://cyclonedx.org/bom\`"
           } >> RELEASE_NOTES.md
           cat RELEASE_NOTES.md
+
+      # Trusted publishing: nuget.org trusts this workflow file in this repository through a policy
+      # set up on nuget.org, and trades the job's OIDC token for an API key that is valid for one
+      # hour. NUGET_USER is the nuget.org profile name (not the e-mail address) of the policy owner.
+      - name: Log in to NuGet (trusted publishing)
+        if: ${{ !inputs.dry_run }}
+        id: nuget-login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      # Everything that can fail before publishing has passed: the release commit goes to the
+      # default branch. This fails, before anything is published, when the branch moved on since
+      # the run started; run the release again.
+      - name: Push the release commit to the default branch
+        if: ${{ !inputs.dry_run }}
+        run: git push origin "HEAD:${DEFAULT_BRANCH}"
+
+      # Each package by name, without --skip-duplicate: the check above already left out the
+      # packages that are on nuget.org, so a conflict here is an error. dotnet nuget push sends the
+      # .snupkg next to each .nupkg to the symbol server.
+      - name: Push to NuGet
+        if: ${{ !inputs.dry_run }}
+        env:
+          NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+        run: |
+          set -euo pipefail
+          while IFS=$'\t' read -r csproj id version; do
+            dotnet nuget push "ReleaseBuilds/${id}.${version}.nupkg" -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json
+          done < "${RUNNER_TEMP}/release-packages.tsv"
+
+      - name: Create annotated tag at this commit
+        if: ${{ !inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          git tag -a "${VERSION}" -m "Release ${VERSION}"
+          git push origin "refs/tags/${VERSION}"
 
       - name: Create draft GitHub release
         if: ${{ !inputs.dry_run }}
