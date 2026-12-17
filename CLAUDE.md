@@ -21,6 +21,23 @@ change, in the same voice as the entries already there.
 
 No entry is needed for a change confined to the development-time tools (`Auriga.CodeGenerator`, `Auriga.Samples`), to tests, or to documentation.
 
+## Vulnerable packages fail the restore
+
+`dotnet restore` fails on high and critical vulnerabilities (NU1903/NU1904) in any package, transitive
+included, locally too (NuGetAudit in `Directory.Build.props`). Fix one by overriding the transitive
+package: its version in `Directory.Packages.props` and a `PackageReference` in the project that brings
+it in. See `SECURITY.md`.
+
+## A release publishes the packages named under [Unreleased]
+
+The `Nuget-Release` workflow releases exactly the packages that have a `### <PackageId>` subsection
+under `## [Unreleased]`, each at the `<Version>` of its `.csproj`, so raise that `<Version>` in the same
+pull request as the first entry of a release. Its first step fails the run, before anything is
+committed, tagged or published, when a named package's version is already on nuget.org, when a
+package's version is not on nuget.org but the package is not named, when a subsection names no
+package, or when the release already exists. Run the workflow with `dry_run` to see that check and
+the release notes without releasing anything.
+
 ## Never edit `<PackageReleaseNotes>`
 
 That element is generated. `tools/SyncReleaseNotes.cs`, run by the `Nuget-Release` workflow
