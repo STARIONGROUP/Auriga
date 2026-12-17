@@ -17,7 +17,7 @@
         <PackageTags>Capella Arcadia Sirius Aird Diagram SVG PNG CLI dotnet-tool MBSE modeltopia</PackageTags>
         <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
         <PackageReleaseNotes>
-            [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
+            [CHG] depends on mbse.Auriga.Xmi 2.1.0
         </PackageReleaseNotes>
     </PropertyGroup>
 

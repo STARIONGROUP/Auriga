@@ -14,7 +14,7 @@
         <PackageTags>Capella Arcadia Ecore MBSE modeltopia</PackageTags>
         <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
         <PackageReleaseNotes>
-            [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
+            [CHG] released at 2.1.0 together with the other Auriga packages; no changes
         </PackageReleaseNotes>
     </PropertyGroup>
 

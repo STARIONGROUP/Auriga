@@ -14,7 +14,7 @@
         <PackageTags>Capella Arcadia Sirius GMF Aird Ecore XMI MBSE modeltopia</PackageTags>
         <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
         <PackageReleaseNotes>
-            [FIX] the package README's install commands name the mbse.Auriga package IDs, and its code samples carry the using directives they need to compile
+            [ADD] CapellaHeaderReader.ReadAsync reads the header of a .capella / .melodymodeller document from a stream without loading the model: the root project or library (id, name, summary, description), the library references of its ModelInformation (target as written, access policy), the Capella metamodel version of its namespace and whether Auriga recognises it, and the Capella release in its version comment. The read stops after the header, so a document of any size is accepted; it takes a CancellationToken, prohibits DTDs, and bounds the header's size and element depth (CapellaHeaderReaderSettings), failing with an XmlException for an oversized header and a ReadLimitExceededException for too-deep nesting
         </PackageReleaseNotes>
     </PropertyGroup>
 
