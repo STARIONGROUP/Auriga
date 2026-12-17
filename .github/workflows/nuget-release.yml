@@ -393,9 +393,12 @@ jobs:
         if: ${{ !inputs.dry_run }}
         run: git push origin "HEAD:${DEFAULT_BRANCH}"
 
-      # Each package by name, without --skip-duplicate: the check above already left out the
-      # packages that are on nuget.org, so a conflict here is an error. dotnet nuget push sends the
-      # .snupkg next to each .nupkg to the symbol server.
+      # Each package by name, tried up to three times so that a dropped connection or a short
+      # nuget.org outage does not end the run halfway. --skip-duplicate only makes a retry safe: the
+      # check above proved that none of these versions was on nuget.org when the run started, so a
+      # conflict here means an earlier attempt of this step was accepted. A forgotten <Version> bump
+      # is caught by the check, not here. dotnet nuget push sends the .snupkg next to each .nupkg to
+      # the symbol server.
       - name: Push to NuGet
         if: ${{ !inputs.dry_run }}
         env:
@@ -403,7 +406,17 @@ jobs:
         run: |
           set -euo pipefail
           while IFS=$'\t' read -r csproj id version; do
-            dotnet nuget push "ReleaseBuilds/${id}.${version}.nupkg" -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json
+            for attempt in 1 2 3; do
+              if dotnet nuget push "ReleaseBuilds/${id}.${version}.nupkg" -k "$NUGET_API_KEY" -s https://api.nuget.org/v3/index.json --skip-duplicate; then
+                break
+              fi
+              if [ "$attempt" = 3 ]; then
+                echo "::error::Pushing ${id} ${version} failed three times."
+                exit 1
+              fi
+              echo "::warning::Pushing ${id} ${version} failed (attempt ${attempt} of 3), trying again in 30 seconds."
+              sleep 30
+            done
           done < "${RUNNER_TEMP}/release-packages.tsv"
 
       - name: Create annotated tag at this commit
