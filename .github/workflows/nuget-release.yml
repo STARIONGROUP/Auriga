@@ -118,7 +118,7 @@ jobs:
             id="$(jq -r '.Properties.PackageId' <<< "$props")"
             version="$(jq -r '.Properties.Version' <<< "$props")"
             ids="${ids}${id}"$'\n'
-            published="$( (curl -fsSL "https://api.nuget.org/v3-flatcontainer/${id,,}/index.json" || echo '{"versions": []}') | jq -r '.versions[]')"
+            published="$( (curl --proto '=https' --tlsv1.2 -fsSL "https://api.nuget.org/v3-flatcontainer/${id,,}/index.json" || echo '{"versions": []}') | jq -r '.versions[]')"
 
             if grep -qxF "$id" <<< "$changed"; then
               if grep -qxF "${version,,}" <<< "$published"; then
