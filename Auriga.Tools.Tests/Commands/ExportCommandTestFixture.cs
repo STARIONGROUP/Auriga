@@ -13,12 +13,15 @@ namespace Auriga.Tools.Tests.Commands
     using System.Collections.Generic;
     using System.CommandLine;
     using System.IO;
+    using System.IO.Compression;
+    using System.Linq;
     using System.Threading;
     using System.Threading.Tasks;
 
     using Auriga.Reporting.Generators;
     using Auriga.Tools.Commands;
     using Auriga.Tools.Services;
+    using Auriga.Xmi.Sources;
 
     using Moq;
 
@@ -39,6 +42,8 @@ namespace Auriga.Tools.Tests.Commands
         private Mock<IVersionChecker> versionChecker = null!;
 
         private ExportCommand.Handler handler = null!;
+
+        private RecordingConsole console = null!;
 
         private CancellationTokenSource cancellation = null!;
 
@@ -63,7 +68,8 @@ namespace Auriga.Tools.Tests.Commands
                 .Setup(generator => generator.Generate(It.IsAny<FileInfo>(), It.IsAny<DirectoryInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<IProgress<DiagramReportProgress>>()))
                 .Returns(new List<FileInfo> { new(this.model) });
 
-            this.handler = new ExportCommand.Handler(this.generator.Object, this.versionChecker.Object);
+            this.console = new RecordingConsole();
+            this.handler = new ExportCommand.Handler(this.generator.Object, this.versionChecker.Object, this.console.Console);
         }
 
         [TearDown]
@@ -77,8 +83,9 @@ namespace Auriga.Tools.Tests.Commands
         {
             Assert.Multiple(() =>
             {
-                Assert.That(() => new ExportCommand.Handler(null!, this.versionChecker.Object), Throws.ArgumentNullException);
-                Assert.That(() => new ExportCommand.Handler(this.generator.Object, null!), Throws.ArgumentNullException);
+                Assert.That(() => new ExportCommand.Handler(null!, this.versionChecker.Object, this.console.Console), Throws.ArgumentNullException);
+                Assert.That(() => new ExportCommand.Handler(this.generator.Object, null!, this.console.Console), Throws.ArgumentNullException);
+                Assert.That(() => new ExportCommand.Handler(this.generator.Object, this.versionChecker.Object, null!), Throws.ArgumentNullException);
                 Assert.That(() => new ExportCommand(), Throws.Nothing);
             });
         }
@@ -150,6 +157,7 @@ namespace Auriga.Tools.Tests.Commands
             Assert.Multiple(() =>
             {
                 Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("That Capella model does not exist."));
 
                 this.generator.Verify(
                     generator => generator.Generate(It.IsAny<FileInfo>(), It.IsAny<DirectoryInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<IProgress<DiagramReportProgress>>()),
@@ -178,7 +186,11 @@ namespace Auriga.Tools.Tests.Commands
 
             var result = await this.handler.InvokeAsync(this.Parse("--no-logo"), this.cancellation.Token);
 
-            Assert.That(result, Is.EqualTo(-1));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("The export could not complete.").And.Contain("the disk is full"));
+            });
         }
 
         [Test]
@@ -190,7 +202,11 @@ namespace Auriga.Tools.Tests.Commands
 
             var result = await this.handler.InvokeAsync(this.Parse("--no-logo", "--name", "matches nothing"), this.cancellation.Token);
 
-            Assert.That(result, Is.EqualTo(0), "a filter that admits nothing is a choice, not an error");
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(0), "a filter that admits nothing is a choice, not an error");
+                Assert.That(this.console.Output, Does.Contain("Nothing matched, so nothing was written.").And.Contain("matches nothing"));
+            });
         }
 
         /// <summary>
@@ -198,6 +214,95 @@ namespace Auriga.Tools.Tests.Commands
         /// </summary>
         /// <param name="arguments">the arguments following the model</param>
         /// <returns>the parse result</returns>
+        [Test]
+        public async Task Verify_that_a_zip_model_is_exported_from_the_archive()
+        {
+            var archive = this.ZipModel("export-coffee.zip");
+            IDocumentSource? captured = null;
+            string? capturedPath = null;
+
+            this.generator
+                .Setup(generator => generator.Generate(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DirectoryInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<IProgress<DiagramReportProgress>>()))
+                .Callback<IDocumentSource, string, DirectoryInfo, DiagramReportOptions?, IProgress<DiagramReportProgress>?>((source, path, _, _, _) =>
+                {
+                    captured = source;
+                    capturedPath = path;
+                })
+                .Returns(new List<FileInfo> { new(this.model) });
+
+            var result = await this.handler.InvokeAsync(
+                this.root.Parse(new[] { "export", archive, "--output", this.output, "--no-logo", "--entry", "coffee-machine/coffee-machine-demo.aird" }),
+                this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(0));
+                Assert.That(captured, Is.TypeOf<ZipDocumentSource>());
+                Assert.That(capturedPath, Is.EqualTo("coffee-machine/coffee-machine-demo.aird"));
+                this.generator.Verify(
+                    generator => generator.Generate(It.IsAny<FileInfo>(), It.IsAny<DirectoryInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<IProgress<DiagramReportProgress>>()),
+                    Times.Never);
+            });
+        }
+
+        [Test]
+        public async Task Verify_that_an_entry_for_a_model_that_is_not_a_zip_is_refused()
+        {
+            var result = await this.handler.InvokeAsync(this.Parse("--no-logo", "--entry", "x"), this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("--entry"));
+                this.generator.Verify(
+                    generator => generator.Generate(It.IsAny<FileInfo>(), It.IsAny<DirectoryInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<IProgress<DiagramReportProgress>>()),
+                    Times.Never);
+                this.generator.Verify(
+                    generator => generator.Generate(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DirectoryInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<IProgress<DiagramReportProgress>>()),
+                    Times.Never);
+            });
+        }
+
+        [Test]
+        public async Task Verify_that_a_real_zip_model_exports_the_same_files_as_the_model_on_disk()
+        {
+            var archive = this.ZipModel("export-coffee-real.zip");
+            var real = new ExportCommand.Handler(new DiagramReportGenerator(), this.versionChecker.Object, this.console.Console);
+            var fromZip = Path.Combine(TestContext.CurrentContext.WorkDirectory, "export-command-zip");
+            var fromDisk = Path.Combine(TestContext.CurrentContext.WorkDirectory, "export-command-disk");
+
+            foreach (var directory in new[] { fromZip, fromDisk }.Where(Directory.Exists))
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+
+            var zipResult = await real.InvokeAsync(this.root.Parse(new[] { "export", archive, "--output", fromZip, "--no-logo", "--format", "svg" }), this.cancellation.Token);
+            var diskResult = await real.InvokeAsync(this.root.Parse(new[] { "export", this.model, "--output", fromDisk, "--no-logo", "--format", "svg" }), this.cancellation.Token);
+
+            var zipFiles = Directory.GetFiles(fromZip).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal).ToList();
+            var diskFiles = Directory.GetFiles(fromDisk).Select(Path.GetFileName).OrderBy(name => name, StringComparer.Ordinal).ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(zipResult, Is.EqualTo(0));
+                Assert.That(diskResult, Is.EqualTo(0));
+                Assert.That(diskFiles, Is.Not.Empty);
+                Assert.That(zipFiles, Is.EqualTo(diskFiles));
+            });
+        }
+
+        private string ZipModel(string name)
+        {
+            var archive = Path.Combine(TestContext.CurrentContext.WorkDirectory, name);
+            File.Delete(archive);
+
+            using var zip = ZipFile.Open(archive, ZipArchiveMode.Create);
+            zip.CreateEntryFromFile(this.model, "coffee-machine/coffee-machine-demo.aird");
+            zip.CreateEntryFromFile(Path.ChangeExtension(this.model, ".capella"), "coffee-machine/coffee-machine-demo.capella");
+
+            return archive;
+        }
+
         private ParseResult Parse(params string[] arguments)
         {
             var line = new List<string> { "export", this.model, "--output", this.output };

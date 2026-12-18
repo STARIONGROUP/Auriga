@@ -311,6 +311,16 @@ namespace Auriga.Xmi.Tests.Diagram
         }
 
         [Test]
+        public void Verify_that_a_project_directory_with_a_semantic_model_but_no_diagram_file_is_reported_clearly()
+        {
+            File.WriteAllText(
+                Path.Combine(this.temporaryRoot, "model.capella"),
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<org.polarsys.capella.core.data.capellamodeller:Project xmi:version=\"2.0\" xmlns:xmi=\"http://www.omg.org/XMI\" xmlns:org.polarsys.capella.core.data.capellamodeller=\"http://www.polarsys.org/capella/core/modeller/7.0.0\" id=\"p\" name=\"p\"/>");
+
+            Assert.That(() => XmiReaderBuilder.Create().BuildAirdModelLoader().Load(this.temporaryRoot), Throws.InstanceOf<FileNotFoundException>());
+        }
+
+        [Test]
         public void Verify_that_a_directory_with_several_diagram_files_is_reported_clearly()
         {
             File.WriteAllText(Path.Combine(this.temporaryRoot, "one.aird"), "<root/>");

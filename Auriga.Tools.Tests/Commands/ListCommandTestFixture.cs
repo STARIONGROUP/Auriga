@@ -12,6 +12,7 @@ namespace Auriga.Tools.Tests.Commands
     using System.Collections.Generic;
     using System.CommandLine;
     using System.IO;
+    using System.IO.Compression;
     using System.Threading;
     using System.Threading.Tasks;
 
@@ -19,6 +20,7 @@ namespace Auriga.Tools.Tests.Commands
     using Auriga.Reporting.Model;
     using Auriga.Tools.Commands;
     using Auriga.Tools.Services;
+    using Auriga.Xmi.Sources;
 
     using Moq;
 
@@ -38,6 +40,8 @@ namespace Auriga.Tools.Tests.Commands
         private Mock<IVersionChecker> versionChecker = null!;
 
         private ListCommand.Handler handler = null!;
+
+        private RecordingConsole console = null!;
 
         private CancellationTokenSource cancellation = null!;
 
@@ -63,7 +67,8 @@ namespace Auriga.Tools.Tests.Commands
                     new("_two", new List<Box>(), new List<Edge>(), null, null),
                 });
 
-            this.handler = new ListCommand.Handler(this.generator.Object, this.versionChecker.Object);
+            this.console = new RecordingConsole();
+            this.handler = new ListCommand.Handler(this.generator.Object, this.versionChecker.Object, this.console.Console);
         }
 
         [TearDown]
@@ -77,8 +82,9 @@ namespace Auriga.Tools.Tests.Commands
         {
             Assert.Multiple(() =>
             {
-                Assert.That(() => new ListCommand.Handler(null!, this.versionChecker.Object), Throws.ArgumentNullException);
-                Assert.That(() => new ListCommand.Handler(this.generator.Object, null!), Throws.ArgumentNullException);
+                Assert.That(() => new ListCommand.Handler(null!, this.versionChecker.Object, this.console.Console), Throws.ArgumentNullException);
+                Assert.That(() => new ListCommand.Handler(this.generator.Object, null!, this.console.Console), Throws.ArgumentNullException);
+                Assert.That(() => new ListCommand.Handler(this.generator.Object, this.versionChecker.Object, null!), Throws.ArgumentNullException);
                 Assert.That(() => new ListCommand(), Throws.Nothing);
             });
         }
@@ -91,6 +97,7 @@ namespace Auriga.Tools.Tests.Commands
             Assert.Multiple(() =>
             {
                 Assert.That(result, Is.EqualTo(0));
+                Assert.That(this.console.Output, Does.Contain("[SAB] Overview").And.Contain("(unnamed)").And.Contain("2 representation(s)"));
                 this.generator.Verify(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()), Times.Once);
                 this.versionChecker.Verify(checker => checker.ExecuteAsync(It.IsAny<CancellationToken>()), Times.Once);
             });
@@ -133,6 +140,7 @@ namespace Auriga.Tools.Tests.Commands
             Assert.Multiple(() =>
             {
                 Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("That Capella model does not exist.").And.Contain("nope.aird"));
                 this.generator.Verify(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()), Times.Never);
             });
         }
@@ -146,7 +154,135 @@ namespace Auriga.Tools.Tests.Commands
 
             var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", this.model, "--no-logo" }), this.cancellation.Token);
 
-            Assert.That(result, Is.EqualTo(-1));
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("That model could not be read.").And.Contain("that is not a Sirius model"));
+            });
+        }
+
+        [Test]
+        public async Task Verify_that_a_zip_model_is_read_from_the_archive_root_without_extracting_it()
+        {
+            var archive = this.ZipModel("coffee.zip", "coffee-machine/");
+            IDocumentSource? captured = null;
+            string? capturedPath = null;
+            var foundTheModel = false;
+
+            this.generator
+                .Setup(generator => generator.Query(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DiagramReportOptions>()))
+                .Callback<IDocumentSource, string, DiagramReportOptions?>((source, path, _) =>
+                {
+                    captured = source;
+                    capturedPath = path;
+                    foundTheModel = source.FileExists("/coffee-machine/coffee-machine-demo.aird");
+                })
+                .Returns(new List<Diagram>());
+
+            var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", archive, "--no-logo" }), this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(0));
+                Assert.That(captured, Is.TypeOf<ZipDocumentSource>());
+                Assert.That(capturedPath, Is.EqualTo("/"));
+                Assert.That(foundTheModel, Is.True);
+                this.generator.Verify(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()), Times.Never);
+            });
+        }
+
+        [Test]
+        public async Task Verify_that_the_entry_names_the_model_inside_a_zip()
+        {
+            var archive = this.ZipModel("coffee-entry.zip", "coffee-machine/");
+            string? capturedPath = null;
+
+            this.generator
+                .Setup(generator => generator.Query(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DiagramReportOptions>()))
+                .Callback<IDocumentSource, string, DiagramReportOptions?>((_, path, _) => capturedPath = path)
+                .Returns(new List<Diagram>());
+
+            await this.handler.InvokeAsync(this.root.Parse(new[] { "list", archive, "--no-logo", "--entry", "coffee-machine" }), this.cancellation.Token);
+
+            Assert.That(capturedPath, Is.EqualTo("coffee-machine"));
+        }
+
+        [Test]
+        public async Task Verify_that_an_entry_for_a_model_that_is_not_a_zip_is_refused()
+        {
+            var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", this.model, "--no-logo", "--entry", "x" }), this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("--entry"));
+                this.generator.Verify(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()), Times.Never);
+            });
+        }
+
+        [Test]
+        public async Task Verify_that_a_zip_that_is_not_an_archive_is_reported()
+        {
+            var archive = Path.Combine(TestContext.CurrentContext.WorkDirectory, "not-a-zip.zip");
+            await File.WriteAllTextAsync(archive, "this is not an archive");
+
+            var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", archive, "--no-logo" }), this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("That model could not be read."));
+            });
+        }
+
+        [Test]
+        public async Task Verify_that_a_zip_with_an_entry_outside_the_archive_is_reported()
+        {
+            var archive = Path.Combine(TestContext.CurrentContext.WorkDirectory, "escaping.zip");
+            File.Delete(archive);
+
+            using (var zip = ZipFile.Open(archive, ZipArchiveMode.Create))
+            {
+                using var writer = new StreamWriter(zip.CreateEntry("../x.aird").Open());
+                await writer.WriteAsync("<x/>");
+            }
+
+            var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", archive, "--no-logo" }), this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("That model could not be read.").And.Contain("outside the archive"));
+            });
+        }
+
+        [Test]
+        public async Task Verify_that_a_real_zip_model_lists_its_diagrams()
+        {
+            var archive = this.ZipModel("coffee-real.zip", "coffee-machine/");
+            var real = new ListCommand.Handler(new DiagramReportGenerator(), this.versionChecker.Object, this.console.Console);
+            var expected = new DiagramReportGenerator().Query(new FileInfo(this.model));
+
+            var result = await real.InvokeAsync(this.root.Parse(new[] { "list", archive, "--no-logo" }), this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(0));
+                Assert.That(expected, Is.Not.Empty);
+                Assert.That(this.console.Output, Does.Contain($"{expected.Count} representation(s)"));
+            });
+        }
+
+        private string ZipModel(string name, string prefix)
+        {
+            var archive = Path.Combine(TestContext.CurrentContext.WorkDirectory, name);
+            File.Delete(archive);
+
+            using var zip = ZipFile.Open(archive, ZipArchiveMode.Create);
+            zip.CreateEntryFromFile(this.model, prefix + "coffee-machine-demo.aird");
+            zip.CreateEntryFromFile(Path.ChangeExtension(this.model, ".capella"), prefix + "coffee-machine-demo.capella");
+
+            return archive;
         }
     }
 }

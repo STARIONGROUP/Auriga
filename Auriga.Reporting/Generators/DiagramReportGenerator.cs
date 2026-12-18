@@ -20,6 +20,7 @@ namespace Auriga.Reporting.Generators
     using Auriga.Reporting.Model;
     using Auriga.Xmi;
     using Auriga.Xmi.Core.Readers;
+    using Auriga.Xmi.Sources;
 
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Logging.Abstractions;
@@ -98,77 +99,42 @@ namespace Auriga.Reporting.Generators
                 throw new ArgumentNullException(nameof(aird));
             }
 
-            if (output == null)
+            return this.GenerateCore(aird.Name, () => this.Load(FileSystemDocumentSource.Instance, aird.FullName), ProjectDirectoryOf(aird), output, options, progress);
+        }
+
+        /// <summary>
+        /// Loads the model from a document source, such as a <see cref="ZipDocumentSource"/> over an
+        /// uploaded archive, builds its representations and writes the requested artifacts, as
+        /// <see cref="Generate(FileInfo, DirectoryInfo, DiagramReportOptions?, IProgress{DiagramReportProgress}?)"/>
+        /// does from disk. Nothing but the artifacts is written to disk.
+        /// </summary>
+        /// <remarks>
+        /// The artwork a project carries itself (a workspace image inside the project) is not read
+        /// from the source: those nodes are drawn without it. Capella's own icons are unaffected.
+        /// </remarks>
+        /// <param name="source">the source the model's documents are read from</param>
+        /// <param name="path">the <c>.aird</c> file in the source, the project folder holding it, or a folder of projects whose main model has one beside it</param>
+        /// <param name="output">the directory the artifacts are written to; created when absent</param>
+        /// <param name="options">what to write and how, or <c>null</c> for an SVG and a PNG of every representation</param>
+        /// <param name="progress">receives what the run is doing, or <c>null</c> to report nothing</param>
+        /// <returns>the files written, in the order they were produced</returns>
+        /// <exception cref="ArgumentNullException">the source, the path or the output directory is null</exception>
+        /// <exception cref="ArgumentException">no format was asked for</exception>
+        /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
+        /// <exception cref="InvalidDataException">the path names no single Sirius model, or a document cannot be read</exception>
+        public IReadOnlyList<FileInfo> Generate(IDocumentSource source, string path, DirectoryInfo output, DiagramReportOptions? options = null, IProgress<DiagramReportProgress>? progress = null)
+        {
+            if (source == null)
             {
-                throw new ArgumentNullException(nameof(output));
+                throw new ArgumentNullException(nameof(source));
             }
 
-            options ??= new DiagramReportOptions();
-
-            if (options.Formats == DiagramFormats.None)
+            if (path == null)
             {
-                throw new ArgumentException("No format was requested, so there is nothing to write.", nameof(options));
+                throw new ArgumentNullException(nameof(path));
             }
 
-            progress?.Report(new DiagramReportProgress(DiagramReportStage.Loading, aird.Name, 0, 0));
-
-            var session = this.Load(aird);
-
-            using var reporting = ReportingBuilder.Create()
-                .UsingProjectImages(ProjectDirectoryOf(aird))
-                .WithLogger(this.loggerFactory);
-
-            progress?.Report(new DiagramReportProgress(DiagramReportStage.Building, aird.Name, 0, 0));
-
-            var diagrams = Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values), options);
-
-            output.Create();
-
-            var written = new List<FileInfo>();
-            var svgExporter = reporting.BuildSvgExporter();
-            var rasterExporter = reporting.BuildRasterExporter();
-            var completed = 0;
-
-            foreach (var diagram in diagrams)
-            {
-                var name = FileNameOf(diagram);
-
-                progress?.Report(new DiagramReportProgress(DiagramReportStage.Writing, diagram.Name ?? name, completed, diagrams.Count));
-
-                if (options.Formats.HasFlag(DiagramFormats.Svg))
-                {
-                    written.Add(Write(output, name, ".svg", path => svgExporter.ExportToFile(diagram, path)));
-                }
-
-                if (options.Formats.HasFlag(DiagramFormats.Png))
-                {
-                    written.Add(Write(output, name, ".png", path => rasterExporter.ExportToFile(diagram, path, options.Raster)));
-                }
-
-                if (options.Formats.HasFlag(DiagramFormats.Jpeg))
-                {
-                    written.Add(Write(output, name, ".jpg", path => rasterExporter.ExportToFile(diagram, path, options.Raster)));
-                }
-
-                completed++;
-                progress?.Report(new DiagramReportProgress(DiagramReportStage.Writing, diagram.Name ?? name, completed, diagrams.Count));
-            }
-
-            if (options.Formats.HasFlag(DiagramFormats.Xlsx))
-            {
-                progress?.Report(new DiagramReportProgress(DiagramReportStage.WritingWorkbook, aird.Name, completed, diagrams.Count));
-
-                written.AddRange(this.WriteWorkbook(session, reporting, output));
-            }
-
-            this.logger.LogInformation(
-                "Wrote {Count} file(s) for {Diagrams} representation(s) of {Model} to {Output}",
-                written.Count,
-                diagrams.Count,
-                aird.Name,
-                output.FullName);
-
-            return written;
+            return this.GenerateCore(NameOf(path), () => this.Load(source, path), null, output, options, progress);
         }
 
         /// <summary>
@@ -186,13 +152,33 @@ namespace Auriga.Reporting.Generators
                 throw new ArgumentNullException(nameof(aird));
             }
 
-            var session = this.Load(aird);
+            return this.QueryCore(this.Load(FileSystemDocumentSource.Instance, aird.FullName), ProjectDirectoryOf(aird), options);
+        }
 
-            using var reporting = ReportingBuilder.Create()
-                .UsingProjectImages(ProjectDirectoryOf(aird))
-                .WithLogger(this.loggerFactory);
+        /// <summary>
+        /// The representations a model in a document source holds, without writing anything, as
+        /// <see cref="Query(FileInfo, DiagramReportOptions?)"/> lists them from disk.
+        /// </summary>
+        /// <param name="source">the source the model's documents are read from</param>
+        /// <param name="path">the <c>.aird</c> file in the source, the project folder holding it, or a folder of projects whose main model has one beside it</param>
+        /// <param name="options">the options whose name filter narrows the list, or <c>null</c> for all of them</param>
+        /// <returns>the representations, in the order the model holds them</returns>
+        /// <exception cref="ArgumentNullException">the source or the path is null</exception>
+        /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
+        /// <exception cref="InvalidDataException">the path names no single Sirius model, or a document cannot be read</exception>
+        public IReadOnlyList<Diagram> Query(IDocumentSource source, string path, DiagramReportOptions? options = null)
+        {
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
+            }
 
-            return Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values), options ?? new DiagramReportOptions());
+            if (path == null)
+            {
+                throw new ArgumentNullException(nameof(path));
+            }
+
+            return this.QueryCore(this.Load(source, path), null, options);
         }
 
         /// <summary>
@@ -272,13 +258,136 @@ namespace Auriga.Reporting.Generators
         /// <summary>
         /// Loads the Sirius model and the Capella documents its representations reference.
         /// </summary>
-        /// <param name="aird">the path the caller supplied</param>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the path the caller supplied</param>
         /// <returns>the read session</returns>
-        private XmiReaderResult Load(FileInfo aird)
+        private XmiReaderResult Load(IDocumentSource source, string path)
         {
             using var readers = XmiReaderBuilder.Create().WithLogger(this.loggerFactory);
 
-            return readers.BuildAirdModelLoader().Load(aird.FullName);
+            return readers.BuildAirdModelLoader().Load(source, path);
+        }
+
+        /// <summary>
+        /// Builds the representations of a loaded model and writes the requested artifacts.
+        /// </summary>
+        /// <param name="modelName">the model's name, for progress and the log</param>
+        /// <param name="load">loads the model</param>
+        /// <param name="projectRoot">the directory the model's own artwork resolves against, or <c>null</c> to resolve none</param>
+        /// <param name="output">the directory the artifacts are written to</param>
+        /// <param name="options">what to write and how</param>
+        /// <param name="progress">receives what the run is doing</param>
+        /// <returns>the files written</returns>
+        private IReadOnlyList<FileInfo> GenerateCore(string modelName, Func<XmiReaderResult> load, string? projectRoot, DirectoryInfo output, DiagramReportOptions? options, IProgress<DiagramReportProgress>? progress)
+        {
+            if (output == null)
+            {
+                throw new ArgumentNullException(nameof(output));
+            }
+
+            options ??= new DiagramReportOptions();
+
+            if (options.Formats == DiagramFormats.None)
+            {
+                throw new ArgumentException("No format was requested, so there is nothing to write.", nameof(options));
+            }
+
+            progress?.Report(new DiagramReportProgress(DiagramReportStage.Loading, modelName, 0, 0));
+
+            var session = load();
+
+            using var reporting = this.Compose(projectRoot);
+
+            progress?.Report(new DiagramReportProgress(DiagramReportStage.Building, modelName, 0, 0));
+
+            var diagrams = Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values), options);
+
+            output.Create();
+
+            var written = new List<FileInfo>();
+            var svgExporter = reporting.BuildSvgExporter();
+            var rasterExporter = reporting.BuildRasterExporter();
+            var completed = 0;
+
+            foreach (var diagram in diagrams)
+            {
+                var name = FileNameOf(diagram);
+
+                progress?.Report(new DiagramReportProgress(DiagramReportStage.Writing, diagram.Name ?? name, completed, diagrams.Count));
+
+                if (options.Formats.HasFlag(DiagramFormats.Svg))
+                {
+                    written.Add(Write(output, name, ".svg", path => svgExporter.ExportToFile(diagram, path)));
+                }
+
+                if (options.Formats.HasFlag(DiagramFormats.Png))
+                {
+                    written.Add(Write(output, name, ".png", path => rasterExporter.ExportToFile(diagram, path, options.Raster)));
+                }
+
+                if (options.Formats.HasFlag(DiagramFormats.Jpeg))
+                {
+                    written.Add(Write(output, name, ".jpg", path => rasterExporter.ExportToFile(diagram, path, options.Raster)));
+                }
+
+                completed++;
+                progress?.Report(new DiagramReportProgress(DiagramReportStage.Writing, diagram.Name ?? name, completed, diagrams.Count));
+            }
+
+            if (options.Formats.HasFlag(DiagramFormats.Xlsx))
+            {
+                progress?.Report(new DiagramReportProgress(DiagramReportStage.WritingWorkbook, modelName, completed, diagrams.Count));
+
+                written.AddRange(this.WriteWorkbook(session, reporting, output));
+            }
+
+            this.logger.LogInformation(
+                "Wrote {Count} file(s) for {Diagrams} representation(s) of {Model} to {Output}",
+                written.Count,
+                diagrams.Count,
+                modelName,
+                output.FullName);
+
+            return written;
+        }
+
+        /// <summary>
+        /// The representations of a loaded model that the options admit.
+        /// </summary>
+        /// <param name="session">the read session</param>
+        /// <param name="projectRoot">the directory the model's own artwork resolves against, or <c>null</c> to resolve none</param>
+        /// <param name="options">the options carrying the filter, or <c>null</c></param>
+        /// <returns>the representations</returns>
+        private IReadOnlyList<Diagram> QueryCore(XmiReaderResult session, string? projectRoot, DiagramReportOptions? options)
+        {
+            using var reporting = this.Compose(projectRoot);
+
+            return Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values), options ?? new DiagramReportOptions());
+        }
+
+        /// <summary>
+        /// Composes the reporting pipeline, with the model's own artwork when it is on disk.
+        /// </summary>
+        /// <param name="projectRoot">the directory the model's own artwork resolves against, or <c>null</c> to resolve none</param>
+        /// <returns>the composed pipeline</returns>
+        private ReportingScope Compose(string? projectRoot)
+        {
+            var reporting = ReportingBuilder.Create().WithLogger(this.loggerFactory);
+
+            return projectRoot == null ? reporting : reporting.UsingProjectImages(projectRoot);
+        }
+
+        /// <summary>
+        /// The name a path in a document source is reported under: its last segment, or the path
+        /// itself for the source's root.
+        /// </summary>
+        /// <param name="path">the path</param>
+        /// <returns>the name</returns>
+        private static string NameOf(string path)
+        {
+            var name = Path.GetFileName(path.TrimEnd('/', '\\'));
+
+            return string.IsNullOrEmpty(name) ? path : name;
         }
 
         /// <summary>

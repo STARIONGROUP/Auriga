@@ -14,6 +14,7 @@ namespace Auriga.Xmi
     using Autofac;
 
     using Auriga.Xmi.Core.Readers;
+    using Auriga.Xmi.Sources;
 
     using Microsoft.Extensions.Logging;
 
@@ -87,6 +88,30 @@ namespace Auriga.Xmi
             }
 
             scope.ContainerBuilder.RegisterInstance(loggerFactory).As<ILoggerFactory>().ExternallyOwned();
+            return scope;
+        }
+
+        /// <summary>
+        /// Configures the model loaders to find the main model of a workspace folder with the supplied
+        /// <see cref="IMainModelLocator"/>, replacing the default <see cref="MainModelLocator"/>. The
+        /// loaders ask it only for a folder in a source other than the file system, such as an archive.
+        /// </summary>
+        /// <param name="scope">the scope to register the locator on</param>
+        /// <param name="mainModelLocator">the locator</param>
+        /// <returns>the same scope, for chaining</returns>
+        public static XmiReaderScope WithMainModelLocator(this XmiReaderScope scope, IMainModelLocator mainModelLocator)
+        {
+            if (scope == null)
+            {
+                throw new ArgumentNullException(nameof(scope));
+            }
+
+            if (mainModelLocator == null)
+            {
+                throw new ArgumentNullException(nameof(mainModelLocator));
+            }
+
+            scope.ContainerBuilder.RegisterInstance(mainModelLocator).As<IMainModelLocator>().ExternallyOwned();
             return scope;
         }
 

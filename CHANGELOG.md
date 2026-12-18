@@ -15,6 +15,21 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+### mbse.Auriga.Xmi
+
+- [ADD] a Capella project, its fragments, the library projects it references and its .aird can be loaded from a zip archive: ZipDocumentSource opens an archive for the readers, and ICapellaModelLoader.Load, IAirdModelLoader.Load, IXmiReader.Read and CapellaProject.Load take it with the path of the model file, or of the folder that holds it, inside the archive. The result is the same as loading the extracted files from disk, and nothing is written to disk. Opening the archive rejects, with an InvalidDataException, an entry whose path is absolute or resolves outside the archive, two entries at the same path, and entries whose uncompressed sizes add up to more than a limit (1 GiB by default)
+- [ADD] ICapellaModelLoader.Load, IAirdModelLoader.Load and CapellaProject.Load, given a folder with no model file directly in it in a document source other than the file system, such as the root of a ZipDocumentSource archive that holds a project and its library projects, find the main model: the Capella project below it that no other model references as a library, a project being preferred to a library, and the .aird loader takes the .aird beside it. When no single model qualifies, the load fails with an InvalidDataException that lists the candidates. A folder on disk is not searched: loading one with no model file directly in it fails, as before, with a FileNotFoundException, which now names the folders directly below it that hold one. The choice is made by an IMainModelLocator, which logs why each model is or is not the main one; XmiReaderBuilder.WithMainModelLocator, or the loaders' new optional constructor parameter, replaces the default MainModelLocator
+- [CHG] IXmiReader, ICapellaModelLoader and IAirdModelLoader gain an overload that takes an IDocumentSource; a class that implements one of them must add it. FileSystemDocumentSource.Instance gives the file-system behaviour of the path-only overloads
+
+### mbse.Auriga.Reporting
+
+- [ADD] IDiagramReportGenerator.Generate and Query take an IDocumentSource, such as a ZipDocumentSource, with the path of the .aird, or of the folder that holds the project, inside it, so diagrams are rendered and listed from a zip archive without extracting it. A project's own workspace images are not read from the source: a node that uses one is drawn without it; Capella's own icons are unaffected
+- [CHG] IDiagramReportGenerator gains the Generate and Query overloads that take an IDocumentSource; a class that implements it must add them
+
+### mbse.Auriga.Tools
+
+- [ADD] export and list take a .zip archive of a Capella project, with its fragments, library projects and .aird, and read it without extracting it. The main model is looked for from the archive's root; --entry names the .aird, or the project folder that holds it, inside the archive instead. An archive that is not a zip, or holds an entry outside the archive, is reported as a problem
+
 ## [2.1.0] - 2026-12-17
 
 ### mbse.Auriga.Xmi

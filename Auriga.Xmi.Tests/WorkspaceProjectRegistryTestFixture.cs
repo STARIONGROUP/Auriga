@@ -11,8 +11,10 @@ namespace Auriga.Xmi.Tests
 {
     using System;
     using System.IO;
+    using System.IO.Compression;
 
     using Auriga.Xmi.Core;
+    using Auriga.Xmi.Sources;
 
     using NUnit.Framework;
 
@@ -114,6 +116,51 @@ namespace Auriga.Xmi.Tests
             {
                 Assert.That(resolved, Is.True);
                 Assert.That(fullPath, Is.EqualTo(Path.Combine(overrideDirectory, "library.capella")));
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_relative_registration_on_disk_keeps_the_folder_it_named_when_registered()
+        {
+            var registry = new WorkspaceProjectRegistry();
+            var current = Directory.GetCurrentDirectory();
+
+            try
+            {
+                Directory.SetCurrentDirectory(this.workspaceRoot);
+                registry.Register("CapellaLibraryFixture", Path.GetFileName(this.libraryDirectory));
+            }
+            finally
+            {
+                Directory.SetCurrentDirectory(current);
+            }
+
+            var resolved = registry.TryResolveDocument(
+                "platform:/resource/CapellaLibraryFixture/library.capella", out _, out var fullPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(resolved, Is.True);
+                Assert.That(fullPath, Is.EqualTo(Path.Combine(this.libraryDirectory, "library.capella")));
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_registration_is_read_in_the_archive_the_registry_is_anchored_in()
+        {
+            using var archive = new ZipArchive(new MemoryStream(ZipTestArchives.CreateArchiveBytes(("lib/library.capella", "<a/>"))), ZipArchiveMode.Read);
+            var registry = new WorkspaceProjectRegistry();
+            registry.Register("CapellaLibraryFixture", "/lib");
+            registry.SetAnchor(new ZipDocumentSource(archive), "/client");
+
+            var resolved = registry.TryResolveDocument(
+                "platform:/resource/CapellaLibraryFixture/library.capella", out var canonicalName, out var fullPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(resolved, Is.True);
+                Assert.That(fullPath, Is.EqualTo("/lib/library.capella"));
+                Assert.That(canonicalName, Is.EqualTo("../lib/library.capella"));
             });
         }
 

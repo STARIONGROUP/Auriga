@@ -16,6 +16,7 @@ namespace Auriga.Xmi
 
     using Auriga.Xmi.Core.Readers;
     using Auriga.Xmi.Core.ReferenceResolver;
+    using Auriga.Xmi.Sources;
 
     using Microsoft.Extensions.Logging;
 
@@ -114,13 +115,26 @@ namespace Auriga.Xmi
         /// <returns>the wrapped, fully resolved project</returns>
         public static CapellaProject Load(string path, ILoggerFactory? loggerFactory = null)
         {
+            return Load(FileSystemDocumentSource.Instance, path, loggerFactory);
+        }
+
+        /// <summary>
+        /// Loads a Capella project from a document source, such as a <see cref="ZipDocumentSource"/>, and
+        /// wraps it, as <see cref="Load(string, ILoggerFactory)"/> does from disk.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the semantic model file path, or the project directory path, in the source</param>
+        /// <param name="loggerFactory">the logger factory, or <c>null</c> to disable logging</param>
+        /// <returns>the wrapped project</returns>
+        public static CapellaProject Load(IDocumentSource source, string path, ILoggerFactory? loggerFactory = null)
+        {
             using var scope = XmiReaderBuilder.Create();
             if (loggerFactory != null)
             {
                 scope.WithLogger(loggerFactory);
             }
 
-            return new CapellaProject(scope.BuildCapellaModelLoader().Load(path));
+            return new CapellaProject(scope.BuildCapellaModelLoader().Load(source, path));
         }
 
         /// <summary>

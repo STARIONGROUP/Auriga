@@ -18,7 +18,8 @@ namespace Auriga.Tools.Presentation
 
     /// <summary>
     /// The console vocabulary the commands share: the splash screen, section rules, the way a
-    /// failure is reported, and the byte and duration formats.
+    /// failure is reported, and the byte and duration formats. It writes to the
+    /// <see cref="IAnsiConsole"/> it is given, so a test can read back what a command wrote.
     /// </summary>
     /// <remarks>
     /// Everything a model supplies goes through <see cref="Escape"/>. Spectre's markup uses square
@@ -26,30 +27,45 @@ namespace Auriga.Tools.Presentation
     /// Overview</c> — so an unescaped name is at best swallowed and at worst throws while rendering
     /// the very output that was meant to explain what happened.
     /// </remarks>
-    public static class Ui
+    public sealed class Ui
     {
+        /// <summary>
+        /// The console written to.
+        /// </summary>
+        private readonly IAnsiConsole console;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="Ui"/> class.
+        /// </summary>
+        /// <param name="console">the console written to</param>
+        /// <exception cref="ArgumentNullException">the console is null</exception>
+        public Ui(IAnsiConsole console)
+        {
+            this.console = console ?? throw new ArgumentNullException(nameof(console));
+        }
+
         /// <summary>
         /// Writes the splash screen, unless the caller asked for quiet.
         /// </summary>
         /// <param name="suppress">whether <c>--no-logo</c> was given</param>
-        public static void Logo(bool suppress)
+        public void Logo(bool suppress)
         {
             if (suppress)
             {
                 return;
             }
 
-            AnsiConsole.Write(new Markup($"[blue]{Escape(ResourceLoader.QueryLogo())}[/]"));
-            AnsiConsole.WriteLine();
+            this.console.Write(new Markup($"[blue]{Escape(ResourceLoader.QueryLogo())}[/]"));
+            this.console.WriteLine();
         }
 
         /// <summary>
         /// Writes a section heading.
         /// </summary>
         /// <param name="title">the heading</param>
-        public static void Section(string title)
+        public void Section(string title)
         {
-            AnsiConsole.Write(new Rule($"[yellow]{Escape(title)}[/]").LeftJustified().RuleStyle("grey"));
+            this.console.Write(new Rule($"[yellow]{Escape(title)}[/]").LeftJustified().RuleStyle("grey"));
         }
 
         /// <summary>
@@ -67,28 +83,28 @@ namespace Auriga.Tools.Presentation
         /// </summary>
         /// <param name="message">what went wrong</param>
         /// <param name="detail">the offending value, or <c>null</c></param>
-        public static void Problem(string message, string? detail = null)
+        public void Problem(string message, string? detail = null)
         {
-            AnsiConsole.WriteLine();
-            AnsiConsole.Write(new Panel(new Markup($"[red]{Escape(message)}[/]" + (detail == null ? string.Empty : $"\n[grey]{Escape(detail)}[/]")))
+            this.console.WriteLine();
+            this.console.Write(new Panel(new Markup($"[red]{Escape(message)}[/]" + (detail == null ? string.Empty : $"\n[grey]{Escape(detail)}[/]")))
                 .Header("[red] problem [/]")
                 .BorderColor(Color.Red)
                 .RoundedBorder());
-            AnsiConsole.WriteLine();
+            this.console.WriteLine();
         }
 
         /// <summary>
         /// Reports an unexpected failure, with the exception rendered and a link to report it.
         /// </summary>
         /// <param name="exception">the failure</param>
-        public static void Crash(Exception exception)
+        public void Crash(Exception exception)
         {
-            AnsiConsole.WriteLine();
-            AnsiConsole.MarkupLine("[red]Something went wrong that should not have.[/]");
-            AnsiConsole.MarkupLine("[grey]Please report it at[/] [link]https://github.com/STARIONGROUP/Auriga/issues[/]");
-            AnsiConsole.WriteLine();
-            AnsiConsole.WriteException(exception, ExceptionFormats.ShortenPaths | ExceptionFormats.ShortenTypes);
-            AnsiConsole.WriteLine();
+            this.console.WriteLine();
+            this.console.MarkupLine("[red]Something went wrong that should not have.[/]");
+            this.console.MarkupLine("[grey]Please report it at[/] [link]https://github.com/STARIONGROUP/Auriga/issues[/]");
+            this.console.WriteLine();
+            this.console.WriteException(exception, ExceptionFormats.ShortenPaths | ExceptionFormats.ShortenTypes);
+            this.console.WriteLine();
         }
 
         /// <summary>

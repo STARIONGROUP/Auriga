@@ -120,15 +120,28 @@ namespace Auriga.Tools.Commands
             private readonly IVersionChecker versionChecker;
 
             /// <summary>
+            /// The console the command writes to.
+            /// </summary>
+            private readonly IAnsiConsole console;
+
+            /// <summary>
+            /// The shared console vocabulary, writing to <see cref="console"/>.
+            /// </summary>
+            private readonly Ui ui;
+
+            /// <summary>
             /// Initializes a new instance of the <see cref="Handler"/> class.
             /// </summary>
             /// <param name="generator">the generator that loads the model and writes the pictures</param>
             /// <param name="versionChecker">the check for a newer release of the tool</param>
-            /// <exception cref="ArgumentNullException">the generator or the version checker is null</exception>
-            public Handler(IDiagramReportGenerator generator, IVersionChecker versionChecker)
+            /// <param name="console">the console the command writes to</param>
+            /// <exception cref="ArgumentNullException">the generator, the version checker or the console is null</exception>
+            public Handler(IDiagramReportGenerator generator, IVersionChecker versionChecker, IAnsiConsole console)
             {
                 this.generator = generator ?? throw new ArgumentNullException(nameof(generator));
                 this.versionChecker = versionChecker ?? throw new ArgumentNullException(nameof(versionChecker));
+                this.console = console ?? throw new ArgumentNullException(nameof(console));
+                this.ui = new Ui(console);
             }
 
             /// <summary>
@@ -144,13 +157,22 @@ namespace Auriga.Tools.Commands
                 var model = parseResult.GetValue<FileInfo>("model")!;
                 var output = parseResult.GetValue<DirectoryInfo>("--output")!;
 
-                Ui.Logo(parseResult.GetValue<bool>("--no-logo"));
+                this.ui.Logo(parseResult.GetValue<bool>("--no-logo"));
 
                 await this.versionChecker.ExecuteAsync(cancellationToken);
 
                 if (!model.Exists && !Directory.Exists(model.FullName))
                 {
-                    Ui.Problem("That Capella model does not exist.", model.FullName);
+                    this.ui.Problem("That Capella model does not exist.", model.FullName);
+
+                    return -1;
+                }
+
+                var entry = parseResult.GetValue<string>("--entry");
+
+                if (entry != null && !ModelArchive.IsArchive(model))
+                {
+                    this.ui.Problem("--entry names a model inside a .zip archive, and the model is not one.", model.FullName);
 
                     return -1;
                 }
@@ -163,50 +185,50 @@ namespace Auriga.Tools.Commands
                 }
                 catch (ArgumentException exception)
                 {
-                    Ui.Problem(exception.Message);
+                    this.ui.Problem(exception.Message);
 
                     return -1;
                 }
 
-                WriteSettings(model, output, options, parseResult.GetValue<string>("--format")!);
+                this.WriteSettings(model, output, options, parseResult.GetValue<string>("--format")!);
 
                 try
                 {
                     var stopwatch = Stopwatch.StartNew();
-                    var written = this.Run(model, output, options);
+                    var written = this.Run(model, entry, output, options);
                     stopwatch.Stop();
 
                     if (written.Count == 0)
                     {
-                        Ui.Problem("Nothing matched, so nothing was written.", options.NameFilter);
+                        this.ui.Problem("Nothing matched, so nothing was written.", options.NameFilter);
 
                         return 0;
                     }
 
-                    WriteSummary(written, output, stopwatch.Elapsed);
+                    this.WriteSummary(written, output, stopwatch.Elapsed);
 
                     if (parseResult.GetValue<bool>("--open"))
                     {
-                        Open(output);
+                        this.Open(output);
                     }
 
                     return 0;
                 }
                 catch (OperationCanceledException)
                 {
-                    AnsiConsole.MarkupLine("[yellow]Cancelled — the pictures written so far are in place.[/]");
+                    this.console.MarkupLine("[yellow]Cancelled — the pictures written so far are in place.[/]");
 
                     throw;
                 }
                 catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or PlatformNotSupportedException)
                 {
-                    Ui.Problem("The export could not complete.", exception.Message);
+                    this.ui.Problem("The export could not complete.", exception.Message);
 
                     return -1;
                 }
                 catch (Exception exception)
                 {
-                    Ui.Crash(exception);
+                    this.ui.Crash(exception);
 
                     return -1;
                 }
@@ -216,14 +238,15 @@ namespace Auriga.Tools.Commands
             /// Runs the export behind a progress display driven by the generator's own reports.
             /// </summary>
             /// <param name="model">the model to export</param>
+            /// <param name="entry">the model inside a .zip model, or <c>null</c> for the archive's root</param>
             /// <param name="output">the directory the pictures are written to</param>
             /// <param name="options">what to write and how</param>
             /// <returns>the files written</returns>
-            private IReadOnlyList<FileInfo> Run(FileInfo model, DirectoryInfo output, DiagramReportOptions options)
+            private IReadOnlyList<FileInfo> Run(FileInfo model, string? entry, DirectoryInfo output, DiagramReportOptions options)
             {
                 IReadOnlyList<FileInfo> written = Array.Empty<FileInfo>();
 
-                AnsiConsole.Progress()
+                this.console.Progress()
                     .AutoClear(false)
                     .HideCompleted(false)
                     .Columns(
@@ -271,7 +294,9 @@ namespace Auriga.Tools.Commands
                             }
                         });
 
-                        written = this.generator.Generate(model, output, options, progress);
+                        written = ModelArchive.IsArchive(model)
+                            ? ModelArchive.Read(model, entry, (source, path) => this.generator.Generate(source, path, output, options, progress))
+                            : this.generator.Generate(model, output, options, progress);
 
                         reading.Value = 1;
 
@@ -323,7 +348,7 @@ namespace Auriga.Tools.Commands
             /// <param name="output">the directory the pictures go to</param>
             /// <param name="options">the options in force</param>
             /// <param name="formats">the formats as the caller wrote them</param>
-            private static void WriteSettings(FileInfo model, DirectoryInfo output, DiagramReportOptions options, string formats)
+            private void WriteSettings(FileInfo model, DirectoryInfo output, DiagramReportOptions options, string formats)
             {
                 var grid = new Grid()
                     .AddColumn(new GridColumn().NoWrap().PadRight(3))
@@ -340,8 +365,8 @@ namespace Auriga.Tools.Commands
                     grid.AddRow("[grey]filter[/]", Ui.Escape(options.NameFilter));
                 }
 
-                AnsiConsole.Write(new Panel(grid).Header("[bold] exporting [/]").RoundedBorder().BorderColor(Color.Grey));
-                AnsiConsole.WriteLine();
+                this.console.Write(new Panel(grid).Header("[bold] exporting [/]").RoundedBorder().BorderColor(Color.Grey));
+                this.console.WriteLine();
             }
 
             /// <summary>
@@ -350,10 +375,10 @@ namespace Auriga.Tools.Commands
             /// <param name="written">the files written</param>
             /// <param name="output">the directory they went to</param>
             /// <param name="elapsed">how long the run took</param>
-            private static void WriteSummary(IReadOnlyList<FileInfo> written, DirectoryInfo output, TimeSpan elapsed)
+            private void WriteSummary(IReadOnlyList<FileInfo> written, DirectoryInfo output, TimeSpan elapsed)
             {
-                AnsiConsole.WriteLine();
-                Ui.Section("result");
+                this.console.WriteLine();
+                this.ui.Section("result");
 
                 var table = new Table()
                     .SimpleBorder()
@@ -376,10 +401,10 @@ namespace Auriga.Tools.Commands
                     $"[bold]{written.Count.ToString(CultureInfo.InvariantCulture)}[/]",
                     $"[bold]{Ui.Size(written.Sum(file => file.Length))}[/]");
 
-                AnsiConsole.Write(table);
-                AnsiConsole.WriteLine();
-                AnsiConsole.MarkupLine($"[green]Done[/] in {Ui.Duration(elapsed)} — written to [bold]{Ui.Escape(output.FullName)}[/]");
-                AnsiConsole.WriteLine();
+                this.console.Write(table);
+                this.console.WriteLine();
+                this.console.MarkupLine($"[green]Done[/] in {Ui.Duration(elapsed)} — written to [bold]{Ui.Escape(output.FullName)}[/]");
+                this.console.WriteLine();
             }
 
             /// <summary>
@@ -398,7 +423,7 @@ namespace Auriga.Tools.Commands
             /// Opens the output directory in the desktop's file manager, on a best-effort basis.
             /// </summary>
             /// <param name="output">the directory to open</param>
-            private static void Open(DirectoryInfo output)
+            private void Open(DirectoryInfo output)
             {
                 try
                 {
@@ -406,7 +431,7 @@ namespace Auriga.Tools.Commands
                 }
                 catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException or PlatformNotSupportedException)
                 {
-                    AnsiConsole.MarkupLine($"[yellow]The output directory could not be opened: {Ui.Escape(exception.Message)}[/]");
+                    this.console.MarkupLine($"[yellow]The output directory could not be opened: {Ui.Escape(exception.Message)}[/]");
                 }
             }
 

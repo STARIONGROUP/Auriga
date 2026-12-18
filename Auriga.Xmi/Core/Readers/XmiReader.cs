@@ -19,6 +19,7 @@ namespace Auriga.Xmi.Core.Readers
     using Auriga.Xmi.Core.Cache;
     using Auriga.Xmi.Core.Namespaces;
     using Auriga.Xmi.Core.ReferenceResolver;
+    using Auriga.Xmi.Sources;
 
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Logging.Abstractions;
@@ -140,9 +141,7 @@ namespace Auriga.Xmi.Core.Readers
                 throw new ArgumentException("The path must be provided.", nameof(path));
             }
 
-            var mainPath = Path.GetFullPath(path);
-
-            return this.Read(mainPath, this.configuredFragmentExtensions ?? DeriveFragmentExtensions(mainPath));
+            return this.Read(FileSystemDocumentSource.Instance, path);
         }
 
         /// <summary>
@@ -162,6 +161,55 @@ namespace Auriga.Xmi.Core.Readers
         /// <returns>the read result</returns>
         public XmiReaderResult Read(string path, IReadOnlyCollection<string> referencedDocumentExtensions)
         {
+            return this.Read(FileSystemDocumentSource.Instance, path, referencedDocumentExtensions);
+        }
+
+        /// <summary>
+        /// Reads the model whose main document is at the supplied path in a document source, such as a
+        /// <see cref="ZipDocumentSource"/>. It loads what <see cref="Read(string)"/> loads from disk: the
+        /// fragment documents of the main document's family and the library projects it references,
+        /// taken from the same source.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the path of the main document in the source</param>
+        /// <returns>the read result</returns>
+        /// <exception cref="ArgumentNullException">thrown when <paramref name="source"/> is <c>null</c></exception>
+        /// <exception cref="FileNotFoundException">thrown when the source holds no document at <paramref name="path"/></exception>
+        public XmiReaderResult Read(IDocumentSource source, string path)
+        {
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
+            }
+
+            if (string.IsNullOrEmpty(path))
+            {
+                throw new ArgumentException("The path must be provided.", nameof(path));
+            }
+
+            return this.Read(source, path, this.configuredFragmentExtensions ?? DeriveFragmentExtensions(path));
+        }
+
+        /// <summary>
+        /// Reads the model whose main document is at the supplied path in a document source, transitively
+        /// loading every referenced document of the supplied extensions from the same source, as
+        /// <see cref="Read(string, IReadOnlyCollection{string})"/> does from disk.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the path of the main document in the source</param>
+        /// <param name="referencedDocumentExtensions">
+        /// the file extensions of the referenced documents to load transitively into the session
+        /// </param>
+        /// <returns>the read result</returns>
+        /// <exception cref="ArgumentNullException">thrown when <paramref name="source"/> or <paramref name="referencedDocumentExtensions"/> is <c>null</c></exception>
+        /// <exception cref="FileNotFoundException">thrown when the source holds no document at <paramref name="path"/></exception>
+        public XmiReaderResult Read(IDocumentSource source, string path, IReadOnlyCollection<string> referencedDocumentExtensions)
+        {
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
+            }
+
             if (string.IsNullOrEmpty(path))
             {
                 throw new ArgumentException("The path must be provided.", nameof(path));
@@ -172,23 +220,28 @@ namespace Auriga.Xmi.Core.Readers
                 throw new ArgumentNullException(nameof(referencedDocumentExtensions));
             }
 
-            var mainPath = Path.GetFullPath(path);
-            var baseDirectory = Path.GetDirectoryName(mainPath) ?? string.Empty;
+            var mainPath = source.GetFullPath(path);
+            var baseDirectory = source.GetDirectoryName(mainPath) ?? string.Empty;
+
+            if (!source.FileExists(mainPath))
+            {
+                throw new FileNotFoundException($"No document was found at '{mainPath}'.", mainPath);
+            }
 
             this.cache.Clear();
 
             // Anchor the workspace registry at the model's project folder, so platform:/resource library
             // hrefs resolve against its sibling projects and are named relative to it (matching the source
             // document the co-loaded library elements are tagged with).
-            this.workspaceRegistry.SetAnchorDirectory(baseDirectory);
+            this.workspaceRegistry.SetAnchor(source, baseDirectory);
 
             var loaded = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            var root = this.LoadDocument(mainPath, baseDirectory, loaded, isMain: true)!;
+            var root = this.LoadDocument(source, mainPath, baseDirectory, loaded, isMain: true)!;
 
             // Transitively load every referenced document of the requested extensions into the same cache
             // before resolving, so an href whose target lives in another document resolves against the
             // merged object graph.
-            var pending = new Queue<string>(this.DiscoverReferencedDocuments(baseDirectory, loaded, referencedDocumentExtensions));
+            var pending = new Queue<string>(this.DiscoverReferencedDocuments(source, baseDirectory, loaded, referencedDocumentExtensions));
             while (pending.Count > 0)
             {
                 var documentPath = pending.Dequeue();
@@ -197,9 +250,9 @@ namespace Auriga.Xmi.Core.Readers
                     continue;
                 }
 
-                this.LoadDocument(documentPath, baseDirectory, loaded, isMain: false);
+                this.LoadDocument(source, documentPath, baseDirectory, loaded, isMain: false);
 
-                foreach (var referenced in this.DiscoverReferencedDocuments(baseDirectory, loaded, referencedDocumentExtensions))
+                foreach (var referenced in this.DiscoverReferencedDocuments(source, baseDirectory, loaded, referencedDocumentExtensions))
                 {
                     pending.Enqueue(referenced);
                 }
@@ -327,26 +380,27 @@ namespace Auriga.Xmi.Core.Readers
         /// a fragment that is missing or fails to parse is logged and skipped so one bad fragment does not
         /// abort the load.
         /// </summary>
+        /// <param name="source">the source the documents are read from</param>
         /// <param name="fullPath">the absolute path of the document</param>
         /// <param name="baseDirectory">the directory of the main document, used to name the source</param>
         /// <param name="loaded">the set of already-loaded document paths, to which this path is added</param>
         /// <param name="isMain">whether this is the model's main document</param>
         /// <returns>the root element of the document, or <c>null</c> when a fragment could not be loaded</returns>
-        private IAurigaElement? LoadDocument(string fullPath, string baseDirectory, HashSet<string> loaded, bool isMain)
+        private IAurigaElement? LoadDocument(IDocumentSource source, string fullPath, string baseDirectory, HashSet<string> loaded, bool isMain)
         {
             loaded.Add(fullPath);
 
-            if (!File.Exists(fullPath))
+            if (!source.FileExists(fullPath))
             {
                 this.logger.LogWarning("Referenced fragment document {Document} was not found", fullPath);
                 return null;
             }
 
-            var documentName = RelativeDocumentName(baseDirectory, fullPath);
+            var documentName = source.GetRelativePath(baseDirectory, fullPath);
 
             try
             {
-                using var stream = File.OpenRead(fullPath);
+                using var stream = source.OpenRead(fullPath);
                 return this.ReadDocument(stream, documentName);
             }
             catch (Exception exception) when (!isMain)
@@ -383,11 +437,12 @@ namespace Auriga.Xmi.Core.Readers
         /// relative to the directory of the document that owns it, so a fragment referencing another
         /// fragment (or referencing back to the main file) resolves correctly.
         /// </summary>
+        /// <param name="source">the source the documents are read from</param>
         /// <param name="baseDirectory">the directory of the model's main document</param>
         /// <param name="loaded">the set of already-loaded document paths</param>
         /// <param name="fragmentExtensions">the fragment extensions followed in this session</param>
         /// <returns>the absolute paths of the not-yet-loaded referenced documents</returns>
-        private IEnumerable<string> DiscoverReferencedDocuments(string baseDirectory, HashSet<string> loaded, IReadOnlyCollection<string> fragmentExtensions)
+        private IEnumerable<string> DiscoverReferencedDocuments(IDocumentSource source, string baseDirectory, HashSet<string> loaded, IReadOnlyCollection<string> fragmentExtensions)
         {
             var documents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -395,14 +450,14 @@ namespace Auriga.Xmi.Core.Readers
             {
                 foreach (var token in element.SingleValueReferencePropertyIdentifiers.Values)
                 {
-                    this.AddReferencedDocument(element.SourceDocument, token, baseDirectory, loaded, documents, fragmentExtensions);
+                    this.AddReferencedDocument(source, element.SourceDocument, token, baseDirectory, loaded, documents, fragmentExtensions);
                 }
 
                 foreach (var tokens in element.MultiValueReferencePropertyIdentifiers.Values)
                 {
                     foreach (var token in tokens)
                     {
-                        this.AddReferencedDocument(element.SourceDocument, token, baseDirectory, loaded, documents, fragmentExtensions);
+                        this.AddReferencedDocument(source, element.SourceDocument, token, baseDirectory, loaded, documents, fragmentExtensions);
                     }
                 }
             }
@@ -420,6 +475,7 @@ namespace Auriga.Xmi.Core.Readers
         /// unregistered library projects, and other cross-document forms (<c>hlink://</c> rich text,
         /// <c>platform:/plugin</c> tooling links) are ignored — and stay reported as unresolved.
         /// </summary>
+        /// <param name="source">the source the documents are read from</param>
         /// <param name="referringDocument">the document that owns the reference, whose directory the href
         /// path is resolved relative to</param>
         /// <param name="token">the collected reference token</param>
@@ -427,7 +483,7 @@ namespace Auriga.Xmi.Core.Readers
         /// <param name="loaded">the set of already-loaded document paths</param>
         /// <param name="documents">the set the referenced document path is added to</param>
         /// <param name="fragmentExtensions">the fragment extensions followed in this session</param>
-        private void AddReferencedDocument(string? referringDocument, string token, string baseDirectory, HashSet<string> loaded, HashSet<string> documents, IReadOnlyCollection<string> fragmentExtensions)
+        private void AddReferencedDocument(IDocumentSource source, string? referringDocument, string token, string baseDirectory, HashSet<string> loaded, HashSet<string> documents, IReadOnlyCollection<string> fragmentExtensions)
         {
             var (documentPath, _) = HrefReference.Parse(token);
             if (documentPath.Length == 0)
@@ -452,7 +508,7 @@ namespace Auriga.Xmi.Core.Readers
                 return;
             }
 
-            var fullPath = Path.GetFullPath(Path.Combine(baseDirectory, canonical));
+            var fullPath = source.GetFullPath(source.Combine(baseDirectory, canonical));
 
             if (!loaded.Contains(fullPath))
             {
@@ -488,19 +544,6 @@ namespace Auriga.Xmi.Core.Readers
         private static bool HasAnyExtension(string canonical, IReadOnlyCollection<string> extensions)
         {
             return extensions.Any(extension => canonical.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
-        }
-
-        /// <summary>
-        /// Names a loaded document relative to the model's base directory, with forward slashes, for use
-        /// as the elements' <see cref="IAurigaElement.SourceDocument"/>.
-        /// </summary>
-        /// <param name="baseDirectory">the directory of the main document</param>
-        /// <param name="fullPath">the absolute path of the loaded document</param>
-        /// <returns>the document name relative to the base directory</returns>
-        private static string RelativeDocumentName(string baseDirectory, string fullPath)
-        {
-            var relative = Path.GetRelativePath(baseDirectory, fullPath);
-            return relative.Replace(Path.DirectorySeparatorChar, '/');
         }
 
         /// <summary>

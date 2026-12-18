@@ -15,6 +15,7 @@ namespace Auriga.Reporting.Generators
 
     using Auriga.Reporting.Builders;
     using Auriga.Reporting.Model;
+    using Auriga.Xmi.Sources;
 
     /// <summary>
     /// Turns a Capella project into the pictures of its diagrams, in one call: it loads the
@@ -47,6 +48,27 @@ namespace Auriga.Reporting.Generators
         IReadOnlyList<FileInfo> Generate(FileInfo aird, DirectoryInfo output, DiagramReportOptions? options = null, IProgress<DiagramReportProgress>? progress = null);
 
         /// <summary>
+        /// Loads the model from a document source, such as a <see cref="ZipDocumentSource"/> over an
+        /// uploaded archive, builds its representations and writes the requested artifacts. Nothing
+        /// but the artifacts is written to disk.
+        /// </summary>
+        /// <remarks>
+        /// The artwork a project carries itself (a workspace image inside the project) is not read
+        /// from the source: those nodes are drawn without it. Capella's own icons are unaffected.
+        /// </remarks>
+        /// <param name="source">the source the model's documents are read from</param>
+        /// <param name="path">the <c>.aird</c> file in the source, the project folder holding it, or a folder of projects whose main model has one beside it</param>
+        /// <param name="output">the directory the artifacts are written to; created when absent</param>
+        /// <param name="options">what to write and how, or <c>null</c> for an SVG and a PNG of every representation</param>
+        /// <param name="progress">receives what the run is doing, or <c>null</c> to report nothing</param>
+        /// <returns>the files written, in the order they were produced</returns>
+        /// <exception cref="ArgumentNullException">the source, the path or the output directory is null</exception>
+        /// <exception cref="ArgumentException">no format was asked for</exception>
+        /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
+        /// <exception cref="InvalidDataException">the path names no single Sirius model, or a document cannot be read</exception>
+        IReadOnlyList<FileInfo> Generate(IDocumentSource source, string path, DirectoryInfo output, DiagramReportOptions? options = null, IProgress<DiagramReportProgress>? progress = null);
+
+        /// <summary>
         /// The representations the model holds, without writing anything — what a caller shows
         /// before choosing what to export.
         /// </summary>
@@ -56,5 +78,17 @@ namespace Auriga.Reporting.Generators
         /// <exception cref="ArgumentNullException">the model path is null</exception>
         /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
         IReadOnlyList<Diagram> Query(FileInfo aird, DiagramReportOptions? options = null);
+
+        /// <summary>
+        /// The representations a model in a document source holds, without writing anything.
+        /// </summary>
+        /// <param name="source">the source the model's documents are read from</param>
+        /// <param name="path">the <c>.aird</c> file in the source, the project folder holding it, or a folder of projects whose main model has one beside it</param>
+        /// <param name="options">the options whose <see cref="DiagramReportOptions.NameFilter"/> narrows the list, or <c>null</c> for all of them</param>
+        /// <returns>the representations, in the order the model holds them</returns>
+        /// <exception cref="ArgumentNullException">the source or the path is null</exception>
+        /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
+        /// <exception cref="InvalidDataException">the path names no single Sirius model, or a document cannot be read</exception>
+        IReadOnlyList<Diagram> Query(IDocumentSource source, string path, DiagramReportOptions? options = null);
     }
 }

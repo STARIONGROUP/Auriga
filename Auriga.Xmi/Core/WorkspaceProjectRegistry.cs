@@ -14,6 +14,8 @@ namespace Auriga.Xmi.Core
     using System.IO;
     using System.Xml.Linq;
 
+    using Auriga.Xmi.Sources;
+
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Logging.Abstractions;
 
@@ -28,12 +30,14 @@ namespace Auriga.Xmi.Core
     /// <remarks>
     /// The registry is seeded two ways, explicit registrations taking precedence: a caller may
     /// <see cref="Register"/> a project explicitly, and — anchored at the model's own project folder via
-    /// <see cref="SetAnchorDirectory"/> — it lazily scans the sibling folders of that project (the Eclipse
+    /// <see cref="SetAnchor"/> — it lazily scans the sibling folders of that project (the Eclipse
     /// workspace root) for <c>.project</c> files, reading each declared name. A name that resolves to no
     /// registered project leaves the href unresolved: it is reported, never silently dropped.
     /// One instance is shared, per read session, by the reader (which discovers the library documents to
     /// load) and the reference resolver (which keys the collected tokens against the loaded elements), so
-    /// both derive the same canonical document name for a given library href.
+    /// both derive the same canonical document name for a given library href. The folders and
+    /// <c>.project</c> files are looked up in the <see cref="IDocumentSource"/> of the anchor, so a
+    /// workspace inside a zip archive resolves the same way as one on disk.
     /// </remarks>
     public sealed class WorkspaceProjectRegistry
     {
@@ -48,6 +52,13 @@ namespace Auriga.Xmi.Core
         /// the scanned projects, so a caller can override or supplement the workspace scan.
         /// </summary>
         private readonly Dictionary<string, string> explicitProjects = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The explicitly registered project folders resolved on disk when they were registered, keyed by
+        /// declared name, so a relative folder on disk keeps the meaning it had at registration even when
+        /// the current directory changes before a read.
+        /// </summary>
+        private readonly Dictionary<string, string> explicitProjectsOnDisk = new Dictionary<string, string>(StringComparer.Ordinal);
 
         /// <summary>
         /// Projects discovered by scanning the anchor's sibling folders for <c>.project</c> files, keyed by
@@ -65,6 +76,11 @@ namespace Auriga.Xmi.Core
         /// (canonicalized) and whose parent is scanned for sibling projects. Null until an anchor is set.
         /// </summary>
         private string? anchorDirectory;
+
+        /// <summary>
+        /// The source the anchor, the explicit registrations and the sibling projects are looked up in.
+        /// </summary>
+        private IDocumentSource source = FileSystemDocumentSource.Instance;
 
         /// <summary>
         /// Whether the anchor's sibling folders have been scanned for the current <see cref="anchorDirectory"/>.
@@ -85,7 +101,11 @@ namespace Auriga.Xmi.Core
         /// registration takes precedence over any same-named project found by the sibling scan.
         /// </summary>
         /// <param name="projectName">the declared project name (as it appears in a <c>platform:/resource</c> href)</param>
-        /// <param name="projectDirectory">the absolute or relative path of the project folder</param>
+        /// <param name="projectDirectory">
+        /// the absolute or relative path of the project folder. On disk a relative path is resolved against
+        /// the current directory when it is registered; in another source, such as a zip archive, it is read
+        /// in that source's path space when the reference is looked up
+        /// </param>
         public void Register(string projectName, string projectDirectory)
         {
             if (string.IsNullOrEmpty(projectName))
@@ -98,7 +118,8 @@ namespace Auriga.Xmi.Core
                 throw new ArgumentException("The project directory must be provided.", nameof(projectDirectory));
             }
 
-            this.explicitProjects[projectName] = Path.GetFullPath(projectDirectory);
+            this.explicitProjects[projectName] = projectDirectory;
+            this.explicitProjectsOnDisk[projectName] = Path.GetFullPath(projectDirectory);
         }
 
         /// <summary>
@@ -107,13 +128,33 @@ namespace Auriga.Xmi.Core
         /// Moving the anchor discards the previous sibling scan so a reused registry resolves against the
         /// new model's workspace.
         /// </summary>
-        /// <param name="directory">the model's project folder (the directory of its main document)</param>
+        /// <param name="directory">the model's project folder (the directory of its main document) on disk</param>
         public void SetAnchorDirectory(string? directory)
         {
-            var resolved = string.IsNullOrEmpty(directory) ? null : Path.GetFullPath(directory);
+            this.SetAnchor(FileSystemDocumentSource.Instance, directory);
+        }
 
-            if (!string.Equals(resolved, this.anchorDirectory, StringComparison.OrdinalIgnoreCase))
+        /// <summary>
+        /// Anchors the registry at the model's own project folder in a document source: library documents
+        /// are named relative to it, and its sibling folders in the same source are scanned for
+        /// <c>.project</c> files. Moving the anchor, or changing the source, discards the previous sibling
+        /// scan.
+        /// </summary>
+        /// <param name="documentSource">the source the model is read from</param>
+        /// <param name="directory">the model's project folder (the directory of its main document)</param>
+        /// <exception cref="ArgumentNullException">thrown when <paramref name="documentSource"/> is <c>null</c></exception>
+        public void SetAnchor(IDocumentSource documentSource, string? directory)
+        {
+            if (documentSource == null)
             {
+                throw new ArgumentNullException(nameof(documentSource));
+            }
+
+            var resolved = string.IsNullOrEmpty(directory) ? null : documentSource.GetFullPath(directory!);
+
+            if (!ReferenceEquals(documentSource, this.source) || !string.Equals(resolved, this.anchorDirectory, StringComparison.OrdinalIgnoreCase))
+            {
+                this.source = documentSource;
                 this.anchorDirectory = resolved;
                 this.scannedProjects.Clear();
                 this.scanned = false;
@@ -148,7 +189,7 @@ namespace Auriga.Xmi.Core
             }
 
             var relative = Uri.UnescapeDataString(projectRelativePath).Replace('\\', '/');
-            fullPath = Path.GetFullPath(Path.Combine(projectDirectory, relative));
+            fullPath = this.source.GetFullPath(this.source.Combine(this.source.GetFullPath(projectDirectory), relative));
             canonicalName = this.Canonicalize(fullPath);
             return true;
         }
@@ -162,7 +203,8 @@ namespace Auriga.Xmi.Core
         /// <returns>true when a project with the name is known</returns>
         private bool TryGetProjectDirectory(string projectName, out string projectDirectory)
         {
-            if (this.explicitProjects.TryGetValue(projectName, out projectDirectory))
+            var registered = this.source is FileSystemDocumentSource ? this.explicitProjectsOnDisk : this.explicitProjects;
+            if (registered.TryGetValue(projectName, out projectDirectory))
             {
                 return true;
             }
@@ -185,7 +227,7 @@ namespace Auriga.Xmi.Core
                 return fullPath.Replace(Path.DirectorySeparatorChar, '/');
             }
 
-            return Path.GetRelativePath(this.anchorDirectory, fullPath).Replace(Path.DirectorySeparatorChar, '/');
+            return this.source.GetRelativePath(this.anchorDirectory, fullPath);
         }
 
         /// <summary>
@@ -207,8 +249,8 @@ namespace Auriga.Xmi.Core
                 return;
             }
 
-            var workspaceRoot = Path.GetDirectoryName(this.anchorDirectory);
-            if (string.IsNullOrEmpty(workspaceRoot) || !Directory.Exists(workspaceRoot))
+            var workspaceRoot = this.source.GetDirectoryName(this.anchorDirectory);
+            if (string.IsNullOrEmpty(workspaceRoot) || !this.source.DirectoryExists(workspaceRoot!))
             {
                 return;
             }
@@ -216,7 +258,7 @@ namespace Auriga.Xmi.Core
             IEnumerable<string> siblingDirectories;
             try
             {
-                siblingDirectories = Directory.EnumerateDirectories(workspaceRoot);
+                siblingDirectories = this.source.EnumerateDirectories(workspaceRoot!);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -238,8 +280,8 @@ namespace Auriga.Xmi.Core
         /// <param name="directory">the sibling folder to inspect</param>
         private void ScanSiblingProject(string directory)
         {
-            var descriptor = Path.Combine(directory, ProjectDescriptionFileName);
-            if (!File.Exists(descriptor))
+            var descriptor = this.source.Combine(directory, ProjectDescriptionFileName);
+            if (!this.source.FileExists(descriptor))
             {
                 return;
             }
@@ -247,7 +289,8 @@ namespace Auriga.Xmi.Core
             string? declaredName;
             try
             {
-                declaredName = XDocument.Load(descriptor).Root?.Element("name")?.Value.Trim();
+                using var stream = this.source.OpenRead(descriptor);
+                declaredName = XDocument.Load(stream).Root?.Element("name")?.Value.Trim();
             }
             catch (Exception exception) when (exception is IOException or System.Xml.XmlException)
             {
@@ -266,7 +309,7 @@ namespace Auriga.Xmi.Core
                 return;
             }
 
-            this.scannedProjects[declaredName] = Path.GetFullPath(directory);
+            this.scannedProjects[declaredName] = this.source.GetFullPath(directory);
         }
     }
 }

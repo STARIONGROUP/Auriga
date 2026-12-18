@@ -30,10 +30,18 @@ namespace Auriga.Tools.Commands
         {
             var model = new Argument<FileInfo>("model")
             {
-                Description = "The Sirius .aird file of the Capella project, or the project directory holding exactly one",
+                Description = "The Sirius .aird file of the Capella project, the project directory holding exactly one, or a .zip archive of the project and the library projects it references, read without extracting it",
             };
 
             this.Arguments.Add(model);
+
+            var entry = new Option<string>(name: "--entry")
+            {
+                Description = "With a .zip model: the .aird file, or the project folder holding it, inside the archive, as in \"MyProject\". By default the main model is looked for from the archive's root",
+                Required = false,
+            };
+
+            this.Options.Add(entry);
 
             var nameFilter = new Option<string>(name: "--name")
             {

@@ -58,15 +58,28 @@ namespace Auriga.Tools.Commands
             private readonly IVersionChecker versionChecker;
 
             /// <summary>
+            /// The console the command writes to.
+            /// </summary>
+            private readonly IAnsiConsole console;
+
+            /// <summary>
+            /// The shared console vocabulary, writing to <see cref="console"/>.
+            /// </summary>
+            private readonly Ui ui;
+
+            /// <summary>
             /// Initializes a new instance of the <see cref="Handler"/> class.
             /// </summary>
             /// <param name="generator">the generator that reads the model</param>
             /// <param name="versionChecker">the check for a newer release of the tool</param>
-            /// <exception cref="ArgumentNullException">the generator or the version checker is null</exception>
-            public Handler(IDiagramReportGenerator generator, IVersionChecker versionChecker)
+            /// <param name="console">the console the command writes to</param>
+            /// <exception cref="ArgumentNullException">the generator, the version checker or the console is null</exception>
+            public Handler(IDiagramReportGenerator generator, IVersionChecker versionChecker, IAnsiConsole console)
             {
                 this.generator = generator ?? throw new ArgumentNullException(nameof(generator));
                 this.versionChecker = versionChecker ?? throw new ArgumentNullException(nameof(versionChecker));
+                this.console = console ?? throw new ArgumentNullException(nameof(console));
+                this.ui = new Ui(console);
             }
 
             /// <summary>
@@ -82,13 +95,22 @@ namespace Auriga.Tools.Commands
                 var model = parseResult.GetValue<FileInfo>("model")!;
                 var filter = parseResult.GetValue<string>("--name");
 
-                Ui.Logo(parseResult.GetValue<bool>("--no-logo"));
+                this.ui.Logo(parseResult.GetValue<bool>("--no-logo"));
 
                 await this.versionChecker.ExecuteAsync(cancellationToken);
 
                 if (!model.Exists && !Directory.Exists(model.FullName))
                 {
-                    Ui.Problem("That Capella model does not exist.", model.FullName);
+                    this.ui.Problem("That Capella model does not exist.", model.FullName);
+
+                    return -1;
+                }
+
+                var entry = parseResult.GetValue<string>("--entry");
+
+                if (entry != null && !ModelArchive.IsArchive(model))
+                {
+                    this.ui.Problem("--entry names a model inside a .zip archive, and the model is not one.", model.FullName);
 
                     return -1;
                 }
@@ -97,17 +119,23 @@ namespace Auriga.Tools.Commands
                 {
                     var stopwatch = Stopwatch.StartNew();
 
-                    var diagrams = AnsiConsole.Status()
+                    var diagrams = this.console.Status()
                         .Spinner(Spinner.Known.Dots)
                         .SpinnerStyle(Style.Parse("green"))
                         .Start($"Reading {Ui.Escape(model.Name)}…", _ =>
-                            this.generator.Query(model, new DiagramReportOptions { NameFilter = filter }));
+                        {
+                            var options = new DiagramReportOptions { NameFilter = filter };
+
+                            return ModelArchive.IsArchive(model)
+                                ? ModelArchive.Read(model, entry, (source, path) => this.generator.Query(source, path, options))
+                                : this.generator.Query(model, options);
+                        });
 
                     stopwatch.Stop();
 
                     if (diagrams.Count == 0)
                     {
-                        Ui.Problem(
+                        this.ui.Problem(
                             filter == null
                                 ? "That model holds no representation this tool can render."
                                 : "No representation of that model matches the filter.",
@@ -116,25 +144,25 @@ namespace Auriga.Tools.Commands
                         return 0;
                     }
 
-                    Render(diagrams, model, filter, stopwatch.Elapsed);
+                    this.Render(diagrams, model, filter, stopwatch.Elapsed);
 
                     return 0;
                 }
                 catch (OperationCanceledException)
                 {
-                    AnsiConsole.MarkupLine("[yellow]Cancelled.[/]");
+                    this.console.MarkupLine("[yellow]Cancelled.[/]");
 
                     throw;
                 }
                 catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException)
                 {
-                    Ui.Problem("That model could not be read.", exception.Message);
+                    this.ui.Problem("That model could not be read.", exception.Message);
 
                     return -1;
                 }
                 catch (Exception exception)
                 {
-                    Ui.Crash(exception);
+                    this.ui.Crash(exception);
 
                     return -1;
                 }
@@ -147,7 +175,7 @@ namespace Auriga.Tools.Commands
             /// <param name="model">the model they came from</param>
             /// <param name="filter">the filter that narrowed them, or <c>null</c></param>
             /// <param name="elapsed">how long reading took</param>
-            private static void Render(System.Collections.Generic.IReadOnlyList<Diagram> diagrams, FileInfo model, string? filter, TimeSpan elapsed)
+            private void Render(System.Collections.Generic.IReadOnlyList<Diagram> diagrams, FileInfo model, string? filter, TimeSpan elapsed)
             {
                 var table = new Table()
                     .RoundedBorder()
@@ -173,11 +201,11 @@ namespace Auriga.Tools.Commands
 
                 table.Caption($"[grey]{diagrams.Count} representation(s){(filter == null ? string.Empty : $", filtered by {Ui.Escape(filter)}")}, read in {Ui.Duration(elapsed)}[/]");
 
-                AnsiConsole.WriteLine();
-                AnsiConsole.Write(table);
-                AnsiConsole.WriteLine();
-                AnsiConsole.MarkupLine("[grey]Export them with[/] [bold]aurigatools export[/] [grey]— see[/] [bold]aurigatools export --help[/]");
-                AnsiConsole.WriteLine();
+                this.console.WriteLine();
+                this.console.Write(table);
+                this.console.WriteLine();
+                this.console.MarkupLine("[grey]Export them with[/] [bold]aurigatools export[/] [grey]— see[/] [bold]aurigatools export --help[/]");
+                this.console.WriteLine();
             }
         }
     }

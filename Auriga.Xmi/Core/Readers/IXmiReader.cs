@@ -12,6 +12,8 @@ namespace Auriga.Xmi.Core.Readers
     using System.Collections.Generic;
     using System.IO;
 
+    using Auriga.Xmi.Sources;
+
     /// <summary>
     /// Reads an XMI document — a Capella <c>.melodymodeller</c> / <c>.capella</c> semantic model or a
     /// Sirius <c>.aird</c> diagram model — into a fully-typed and reference-resolved Auriga object graph.
@@ -40,6 +42,28 @@ namespace Auriga.Xmi.Core.Readers
         /// </param>
         /// <returns>the read result</returns>
         XmiReaderResult Read(string path, IReadOnlyCollection<string> referencedDocumentExtensions);
+
+        /// <summary>
+        /// Reads the XMI document at the supplied path in a document source, such as a zip archive,
+        /// transitively loading from the same source the fragment documents of the main document's family
+        /// and the library projects it references.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the path of the main document in the source</param>
+        /// <returns>the read result</returns>
+        XmiReaderResult Read(IDocumentSource source, string path);
+
+        /// <summary>
+        /// Reads the XMI document at the supplied path in a document source, transitively loading from the
+        /// same source every referenced document that carries one of the supplied extensions.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the path of the main document in the source</param>
+        /// <param name="referencedDocumentExtensions">
+        /// the file extensions of the referenced documents to load transitively into the session
+        /// </param>
+        /// <returns>the read result</returns>
+        XmiReaderResult Read(IDocumentSource source, string path, IReadOnlyCollection<string> referencedDocumentExtensions);
 
         /// <summary>
         /// Reads the XMI document from the supplied stream.

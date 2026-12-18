@@ -27,6 +27,8 @@ namespace Auriga.Tools
     using Serilog.Core;
     using Serilog.Events;
 
+    using Spectre.Console;
+
     /// <summary>
     /// The entry point of the command line tool.
     /// </summary>
@@ -88,6 +90,7 @@ namespace Auriga.Tools
                 {
                     services.AddHttpClient();
 
+                    services.AddSingleton(AnsiConsole.Console);
                     services.AddSingleton<IVersionChecker, VersionChecker>();
                     services.AddSingleton<IDiagramReportGenerator, DiagramReportGenerator>();
                 });
@@ -115,7 +118,8 @@ namespace Auriga.Tools
 
                 var handler = new ExportCommand.Handler(
                     scope.ServiceProvider.GetRequiredService<IDiagramReportGenerator>(),
-                    scope.ServiceProvider.GetRequiredService<IVersionChecker>());
+                    scope.ServiceProvider.GetRequiredService<IVersionChecker>(),
+                    scope.ServiceProvider.GetRequiredService<IAnsiConsole>());
 
                 return await handler.InvokeAsync(parseResult, cancellationToken);
             });
@@ -132,7 +136,8 @@ namespace Auriga.Tools
 
                 var handler = new ListCommand.Handler(
                     scope.ServiceProvider.GetRequiredService<IDiagramReportGenerator>(),
-                    scope.ServiceProvider.GetRequiredService<IVersionChecker>());
+                    scope.ServiceProvider.GetRequiredService<IVersionChecker>(),
+                    scope.ServiceProvider.GetRequiredService<IAnsiConsole>());
 
                 return await handler.InvokeAsync(parseResult, cancellationToken);
             });

@@ -16,6 +16,11 @@ namespace Auriga.Tools.Tests
     using Auriga.Tools.Commands;
     using Auriga.Tools.Presentation;
     using Auriga.Tools.Resources;
+    using Auriga.Tools.Services;
+
+    using Microsoft.Extensions.Logging.Abstractions;
+
+    using Moq;
 
     using NUnit.Framework;
 
@@ -126,6 +131,45 @@ namespace Auriga.Tools.Tests
 
                 Assert.That(Ui.Duration(System.TimeSpan.FromMilliseconds(373)), Is.EqualTo("373 ms"));
                 Assert.That(Ui.Duration(System.TimeSpan.FromSeconds(5)), Is.EqualTo("5.0 s"));
+            });
+        }
+
+        [Test]
+        public void Verify_that_the_ui_writes_to_the_console_it_is_given()
+        {
+            var console = new RecordingConsole();
+            var ui = new Ui(console.Console);
+
+            ui.Logo(suppress: true);
+            var afterSuppressedLogo = console.Output;
+
+            ui.Logo(suppress: false);
+            ui.Section("[result]");
+            ui.Problem("The [SAB] model is gone.", "C:/models/[SAB].aird");
+            ui.Problem("No detail.");
+            ui.Crash(new System.InvalidOperationException("boom"));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(afterSuppressedLogo, Is.Empty, "--no-logo writes nothing");
+                Assert.That(console.Output, Does.Contain("stariongroup.eu"));
+                Assert.That(console.Output, Does.Contain("[result]"));
+                Assert.That(console.Output, Does.Contain("The [SAB] model is gone.").And.Contain("C:/models/[SAB].aird"));
+                Assert.That(console.Output, Does.Contain("No detail."));
+                Assert.That(console.Output, Does.Contain("Something went wrong that should not have.").And.Contain("boom"));
+                Assert.That(() => new Ui(null!), Throws.ArgumentNullException);
+            });
+        }
+
+        [Test]
+        public void Verify_that_the_version_checker_needs_a_console()
+        {
+            var clientFactory = new Mock<System.Net.Http.IHttpClientFactory>().Object;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(() => new VersionChecker(clientFactory, NullLoggerFactory.Instance, null!), Throws.ArgumentNullException);
+                Assert.That(() => new VersionChecker(clientFactory, NullLoggerFactory.Instance, new RecordingConsole().Console), Throws.Nothing);
             });
         }
     }

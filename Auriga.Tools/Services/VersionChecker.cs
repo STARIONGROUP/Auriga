@@ -49,18 +49,26 @@ namespace Auriga.Tools.Services
         private readonly ILogger<VersionChecker> logger;
 
         /// <summary>
+        /// The console the note about a newer release is written to.
+        /// </summary>
+        private readonly IAnsiConsole console;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="VersionChecker"/> class.
         /// </summary>
         /// <param name="clientFactory">the factory the check's client comes from</param>
         /// <param name="loggerFactory">the factory the checker creates its logger from</param>
-        /// <exception cref="ArgumentNullException">the client factory or the logger factory is null</exception>
-        public VersionChecker(IHttpClientFactory clientFactory, ILoggerFactory loggerFactory)
+        /// <param name="console">the console the note about a newer release is written to</param>
+        /// <exception cref="ArgumentNullException">the client factory, the logger factory or the console is null</exception>
+        public VersionChecker(IHttpClientFactory clientFactory, ILoggerFactory loggerFactory, IAnsiConsole console)
         {
             ArgumentNullException.ThrowIfNull(clientFactory);
             ArgumentNullException.ThrowIfNull(loggerFactory);
+            ArgumentNullException.ThrowIfNull(console);
 
             this.clientFactory = clientFactory;
             this.logger = loggerFactory.CreateLogger<VersionChecker>();
+            this.console = console;
         }
 
         /// <summary>
@@ -90,10 +98,10 @@ namespace Auriga.Tools.Services
                     return;
                 }
 
-                AnsiConsole.MarkupLine(
+                this.console.MarkupLine(
                     $"[yellow]A newer version of Auriga.Tools is available: [bold]{Ui.Escape(release.TagName)}[/] (running {Ui.Escape(running.ToString())})[/]");
-                AnsiConsole.MarkupLine("[grey]Update with[/] [bold]dotnet tool update -g Auriga.Tools[/]");
-                AnsiConsole.WriteLine();
+                this.console.MarkupLine("[grey]Update with[/] [bold]dotnet tool update -g Auriga.Tools[/]");
+                this.console.WriteLine();
             }
             catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or NotSupportedException or InvalidOperationException)
             {

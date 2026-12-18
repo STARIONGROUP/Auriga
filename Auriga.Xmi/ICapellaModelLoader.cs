@@ -10,6 +10,7 @@
 namespace Auriga.Xmi
 {
     using Auriga.Xmi.Core.Readers;
+    using Auriga.Xmi.Sources;
 
     /// <summary>
     /// The project-level entry point that loads an on-disk Capella project — given the semantic model
@@ -23,10 +24,26 @@ namespace Auriga.Xmi
         /// Loads the Capella project identified by <paramref name="path"/>. The path may be the semantic
         /// model file itself (<c>.capella</c> / <c>.melodymodeller</c>) or the project directory that
         /// contains exactly one such file (its diagram <c>.aird</c> and metadata <c>.afm</c> siblings are
-        /// ignored).
+        /// ignored). A directory with no model file directly in it is not searched: the load fails with a
+        /// <see cref="System.IO.FileNotFoundException"/> that names the folders directly below it holding a model.
         /// </summary>
         /// <param name="path">the semantic model file path, or the project directory path</param>
         /// <returns>the fully resolved object graph, including any referenced fragments</returns>
         XmiReaderResult Load(string path);
+
+        /// <summary>
+        /// Loads the Capella project at <paramref name="path"/> in a document source, such as a
+        /// <see cref="ZipDocumentSource"/>, as <see cref="Load(string)"/> loads it from disk: the path may
+        /// be the model file or the directory that holds it, and every referenced document is taken from
+        /// the same source. In a source other than the file system, such as an archive, a folder with no
+        /// model file directly in it is taken as a workspace: the main model is found in the folders below
+        /// it, the one no other model there references as a library. On the file system
+        /// (<see cref="FileSystemDocumentSource"/>) such a folder is not searched, as with
+        /// <see cref="Load(string)"/>.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the model file path, or the project directory path, in the source</param>
+        /// <returns>the fully resolved object graph</returns>
+        XmiReaderResult Load(IDocumentSource source, string path);
     }
 }

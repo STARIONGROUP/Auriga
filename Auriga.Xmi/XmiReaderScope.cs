@@ -16,6 +16,7 @@ namespace Auriga.Xmi
     using Auriga.Xmi.Core.Namespaces;
     using Auriga.Xmi.Core.Readers;
     using Auriga.Xmi.Core.ReferenceResolver;
+    using Auriga.Xmi.Sources;
 
     using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Logging.Abstractions;
@@ -125,15 +126,21 @@ namespace Auriga.Xmi
                 .As<IXmiReader>();
 
             this.ContainerBuilder
+                .Register(context => new MainModelLocator(context.Resolve<ILoggerFactory>()))
+                .As<IMainModelLocator>();
+
+            this.ContainerBuilder
                 .Register(context => new CapellaModelLoader(
                     context.Resolve<IXmiReader>(),
-                    context.Resolve<ILoggerFactory>()))
+                    context.Resolve<ILoggerFactory>(),
+                    context.Resolve<IMainModelLocator>()))
                 .As<ICapellaModelLoader>();
 
             this.ContainerBuilder
                 .Register(context => new AirdModelLoader(
                     context.Resolve<IXmiReader>(),
-                    context.Resolve<ILoggerFactory>()))
+                    context.Resolve<ILoggerFactory>(),
+                    context.Resolve<IMainModelLocator>()))
                 .As<IAirdModelLoader>();
         }
 
