@@ -1,0 +1,237 @@
+// ------------------------------------------------------------------------------------------------
+// <copyright file="PersistedRouteTestFixture.cs" company="Starion Group S.A.">
+//
+//   Copyright 2026 Starion Group S.A.
+//   SPDX-License-Identifier: Apache-2.0
+//
+// </copyright>
+// ------------------------------------------------------------------------------------------------
+
+namespace Auriga.Reporting.Tests
+{
+    using System;
+    using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+
+    using Auriga.Reporting.Model;
+
+    using Auriga.Xmi;
+
+    using NUnit.Framework;
+
+    using Notation = Auriga.Diagram.Notation;
+    using SiriusDescription = Auriga.Diagram.Viewpoint.Description;
+    using SiriusDiagram = Auriga.Diagram.Diagram;
+
+    /// <summary>
+    /// The persisted-route tests: a Manhattan edge follows all of its persisted bendpoints, the
+    /// contents of a container are inset from its corner, and a straight edge between two ports
+    /// that are slightly out of line is levelled. Together these keep an exchange that is horizontal
+    /// or vertical in Capella horizontal or vertical in the rendered diagram.
+    /// </summary>
+    [TestFixture]
+    public class PersistedRouteTestFixture : ReportingTestFixtureBase
+    {
+        private const string Manhattan = "manhattan";
+
+        private IReadOnlyList<Diagram> diagrams = null!;
+
+        [OneTimeSetUp]
+        public void SetUp()
+        {
+            var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "TestData", "In-Flight Entertainment System.aird");
+            using var scope = XmiReaderBuilder.Create();
+            var result = scope.BuildAirdModelLoader().Load(path);
+
+            this.diagrams = this.DiagramBuilder.BuildAll(result.Elements.Values).ToList();
+        }
+
+        [TestCase("[SFCD] Resume VOD Movie")]
+        [TestCase("[PFCD] Resume VOD Movie")]
+        [TestCase("[PFCD] PFC AND")]
+        [TestCase("[PFCD] Broadcast VOD Movie")]
+        [TestCase("[OAIB] Watch Movie")]
+        [TestCase("[PDFB] [CTX] Play Video Stream on Cabin Screen")]
+        [TestCase("[PDFB] [CTX] Run Services")]
+        [TestCase("[LDFB] [CTX] Run Passenger Services")]
+        public void Verify_that_every_exchange_is_horizontal_or_vertical(string name)
+        {
+            var edges = this.Diagram(name).Edges;
+
+            Assert.That(edges, Is.Not.Empty);
+            Assert.That(edges.Where(edge => !IsRectilinear(edge.Route)).Select(edge => $"{edge.Label?.Text}: {string.Join(" ", edge.Route)}"), Is.Empty);
+        }
+
+        [TestCase("[PFCD] Resume VOD Movie", "VOD Movie Status")]
+        [TestCase("[PFCD] Resume VOD Movie", "Video Frames")]
+        [TestCase("[OAIB] Watch Movie", "Imposed Movie")]
+        public void Verify_that_an_edge_between_aligned_boxes_is_one_straight_line(string name, string label)
+        {
+            Assert.That(this.Diagram(name).Edges.Single(edge => edge.Label?.Text == label).Route, Has.Count.EqualTo(2));
+        }
+
+        [Test]
+        public void Verify_that_ports_far_out_of_line_keep_their_slanted_link()
+        {
+            var links = this.Diagram("[PAB] Focus on Network Transport").Edges.Where(edge => edge.Label?.Text == "Ethernet Connector");
+
+            Assert.That(links.Any(edge => !IsRectilinear(edge.Route)), Is.True, "Capella draws the link between the offset ports as a diagonal");
+        }
+
+        [Test]
+        public void Verify_that_a_manhattan_edge_keeps_its_first_and_last_bendpoint()
+        {
+            // Down out of the source, then left into the target, 4 beside the source's centre.
+            var route = this.Route(Bounds(300, 0, 100, 60), Bounds(0, 100, 100, 60), "[4, 30, 304, -70]$[4, 105, 304, 5]$[-250, 105, 50, 5]", Manhattan);
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(354, 60), new Point(354, 135), new Point(100, 135) }));
+        }
+
+        [Test]
+        public void Verify_that_a_pixel_of_rounding_does_not_bend_a_manhattan_edge()
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(200, 0, 100, 60), "[50, 10, -150, 10]$[150, 11, -50, 11]", Manhattan);
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(100, 40), new Point(200, 40) }));
+        }
+
+        [Test]
+        public void Verify_that_a_manhattan_edge_reaches_a_target_that_moved()
+        {
+            // The entries place the target 20 higher than it is: the last segment follows the target.
+            var route = this.Route(Bounds(300, 0, 100, 60), Bounds(0, 100, 100, 60), "[0, 30, 300, -50]$[0, 80, 300, 0]$[-250, 80, 50, 0]", Manhattan);
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(350, 60), new Point(350, 130), new Point(100, 130) }));
+        }
+
+        [TestCase("[0, 200, 0, 90]$[0, 260, 0, 150]", TestName = "Verify_that_a_persisted_route_away_from_its_boxes_is_not_used")]
+        [TestCase("[0, 0, 0, 0]$[0, 0, 0, 0]", TestName = "Verify_that_a_persisted_route_without_length_is_not_used")]
+        [TestCase("[0, 0, 0, 0]$[40, 70, 20, 30]", TestName = "Verify_that_a_slanted_persisted_route_is_not_used")]
+        [TestCase("", TestName = "Verify_that_a_manhattan_edge_needs_no_persisted_route")]
+        public void Verify_the_route_between_facing_sides(string points)
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(0, 110, 100, 60), points, Manhattan);
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(50, 60), new Point(50, 110) }));
+        }
+
+        [Test]
+        public void Verify_that_anchors_on_the_other_sides_do_not_attach_an_edge_at_the_corners()
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(0, 110, 100, 60), string.Empty, Manhattan, "(1.0,0.5)", "(0.0,0.5)");
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(50, 60), new Point(50, 110) }));
+        }
+
+        [Test]
+        public void Verify_that_a_custom_anchor_keeps_its_fraction()
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(0, 110, 100, 60), string.Empty, Manhattan, "(0.25,0.5) custom", "(0.25,0.5) custom");
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(25, 60), new Point(25, 110) }));
+        }
+
+        [TestCase(5, 0, TestName = "Verify_that_ports_out_of_line_by_half_a_port_are_joined_by_a_level_line")]
+        [TestCase(6, 6, TestName = "Verify_that_ports_further_out_of_line_are_joined_by_a_slanted_line")]
+        public void Verify_the_line_between_two_ports(int offset, double expectedRise)
+        {
+            var source = Port("src", 90, 20);
+            var target = Port("tgt", 0, 20 + offset);
+
+            var left = Container("left", 0, 0, SiriusDiagram.ContainerLayout.FreeForm);
+            left.PersistedChildren.Add(source);
+            var right = Container("right", 200, 0, SiriusDiagram.ContainerLayout.FreeForm);
+            right.PersistedChildren.Add(target);
+
+            var route = this.DiagramBuilder.Build(Representation(new[] { left, right }, Edge(source, target, "[5, 0, -100, 0]$[105, 0, 0, 0]"))).Edges.Single().Route;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(route[^1].Y - route[0].Y, expectedRise == 0 ? Is.EqualTo(0).Within(0.001) : Is.GreaterThan(1));
+                Assert.That(route[^1].Y, Is.EqualTo(25 + offset).Within(1), "the line enters the target at its centre");
+            });
+        }
+
+        [TestCase(SiriusDiagram.ContainerLayout.FreeForm, 25, 36, TestName = "Verify_that_the_contents_of_a_container_are_inset")]
+        [TestCase(SiriusDiagram.ContainerLayout.VerticalStack, 20, 30, TestName = "Verify_that_the_regions_of_a_stack_are_not_inset")]
+        public void Verify_the_position_of_a_nested_box(SiriusDiagram.ContainerLayout layout, double expectedX, double expectedY)
+        {
+            var container = Container("outer", 0, 0, layout);
+            var compartment = new Notation.Node { Id = "n-compartment", Type = "7001" };
+            var nested = new Notation.Node { Id = "n-nested", Type = "3008", Element = new SiriusDiagram.DNodeContainer { Id = "nested" }, LayoutConstraint = Bounds(20, 30, 40, 40) };
+            var port = Port("port", 90, 20);
+            compartment.PersistedChildren.Add(nested);
+            container.PersistedChildren.Add(compartment);
+            container.PersistedChildren.Add(port);
+
+            var boxes = this.DiagramBuilder.Build(Representation(new[] { container })).QueryAllBoxes().ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(boxes.Single(box => box.NotationView == nested).Position, Is.EqualTo(new Point(expectedX, expectedY)));
+                Assert.That(boxes.Single(box => box.NotationView == port).Position, Is.EqualTo(new Point(90, 20)), "a border node sits on the container itself");
+            });
+        }
+
+        private static bool IsRectilinear(IReadOnlyList<Point> route)
+        {
+            return route.Zip(route.Skip(1), (from, to) => Math.Abs(from.X - to.X) < 0.001 || Math.Abs(from.Y - to.Y) < 0.001).All(square => square);
+        }
+
+        private static Notation.Bounds Bounds(int x, int y, int width, int height)
+        {
+            return new Notation.Bounds { X = x, Y = y, Width = width, Height = height };
+        }
+
+        private static Notation.Node Container(string id, int x, int y, SiriusDiagram.ContainerLayout layout)
+        {
+            return new Notation.Node { Id = $"n-{id}", Type = "2002", Element = new SiriusDiagram.DNodeContainer { Id = id, ChildrenPresentation = layout }, LayoutConstraint = Bounds(x, y, 100, 100) };
+        }
+
+        private static Notation.Node Port(string id, int x, int y)
+        {
+            return new Notation.Node { Id = $"n-{id}", Type = "3012", Element = new SiriusDiagram.DNode { Id = id }, LayoutConstraint = Bounds(x, y, 10, 10) };
+        }
+
+        private static Notation.Edge Edge(Notation.INode source, Notation.INode target, string points)
+        {
+            return new Notation.Edge { Id = "n-edge", Source = source, Target = target, Bendpoints = new Notation.RelativeBendpoints { Points = points } };
+        }
+
+        private static SiriusDiagram.DSemanticDiagram Representation(Notation.INode[] nodes, params Notation.IEdge[] edges)
+        {
+            var notationDiagram = new Notation.Diagram { Id = "notation" };
+            foreach (var node in nodes)
+            {
+                notationDiagram.PersistedChildren.Add(node);
+            }
+
+            foreach (var edge in edges)
+            {
+                notationDiagram.PersistedEdges.Add(edge);
+            }
+
+            var representation = new SiriusDiagram.DSemanticDiagram { Id = "representation" };
+            representation.OwnedAnnotationEntries.Add(new SiriusDescription.AnnotationEntry { Source = "GMF_DIAGRAMS", Data = notationDiagram });
+            return representation;
+        }
+
+        private Diagram Diagram(string name)
+        {
+            return this.diagrams.Single(diagram => diagram.Name == name);
+        }
+
+        private IReadOnlyList<Point> Route(Notation.Bounds source, Notation.Bounds target, string points, string routing, string? sourceAnchor = null, string? targetAnchor = null)
+        {
+            var sourceNode = new Notation.Node { Id = "n-source", Element = new SiriusDiagram.DNode { Id = "source" }, LayoutConstraint = source };
+            var targetNode = new Notation.Node { Id = "n-target", Element = new SiriusDiagram.DNode { Id = "target" }, LayoutConstraint = target };
+            var edge = Edge(sourceNode, targetNode, points);
+            edge.Element = new SiriusDiagram.DEdge { Id = "edge", OwnedStyle = new SiriusDiagram.EdgeStyle { RoutingStyle = Enum.Parse<SiriusDiagram.EdgeRouting>(routing, ignoreCase: true) } };
+            edge.SourceAnchor = sourceAnchor == null ? null : new Notation.IdentityAnchor { Id = sourceAnchor };
+            edge.TargetAnchor = targetAnchor == null ? null : new Notation.IdentityAnchor { Id = targetAnchor };
+
+            return this.DiagramBuilder.Build(Representation(new[] { sourceNode, targetNode }, edge)).Edges.Single().Route;
+        }
+    }
+}

@@ -123,11 +123,11 @@ namespace Auriga.Reporting.Tests
                 Assert.That(edge.Style.Resolved.TargetArrow, Is.EqualTo(Auriga.Diagram.Diagram.EdgeArrows.InputFillClosedArrow), "the exchange arrowhead is filled");
 
                 // sourceAnchor (0.0, 0.3225806451612903) of the 41x31 box at (380, 237) is
-                // (380, 247) on the box's left edge; the edge heads away from the box, so the
-                // slidable-anchor endpoint is the reference point itself.
+                // (380, 247) on the box's left edge. The edge is a Manhattan one whose bendpoints,
+                // "[2, 5, 51, 5]$[-49, 5, 0, 5]", put its horizontal run 5 below that reference.
                 Assert.That(edge.Route, Is.Not.Empty);
                 Assert.That(edge.Route[0].X, Is.EqualTo(380).Within(0.0001));
-                Assert.That(edge.Route[0].Y, Is.EqualTo(247).Within(0.0001));
+                Assert.That(edge.Route[0].Y, Is.EqualTo(252).Within(0.0001));
             });
         }
 

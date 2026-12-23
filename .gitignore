@@ -436,5 +436,8 @@ report/
 report-output/
 HtmlDocs/index.html
 
+# The page and renders tools/CompareDiagrams.cs writes.
+/diagram-comparison/
+
 # The rolling log Auriga.Tools writes beside wherever it is run.
 auriga*.logs

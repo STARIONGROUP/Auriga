@@ -129,6 +129,22 @@ and [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) for the
 [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=STARIONGROUP_Auriga&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=STARIONGROUP_Auriga)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=STARIONGROUP_Auriga&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=STARIONGROUP_Auriga)
 
+# Comparing the diagrams with Capella
+
+`TestData/in-flight-entertainment-system/diagrams` holds the diagrams of the In-Flight Entertainment System model as exported from Capella. [`tools/CompareDiagrams.cs`](tools/CompareDiagrams.cs) renders the same model with `Auriga.Reporting` and writes a page that shows each diagram next to its Capella export:
+
+```bash
+dotnet run tools/CompareDiagrams.cs
+```
+
+Open `diagram-comparison/index.html` in a browser. To see what a change does to the diagrams, keep the renders from before it and pass them in the next run; the page then shows all three and lists the diagrams that changed:
+
+```bash
+dotnet run tools/CompareDiagrams.cs -- --output diagram-comparison/before
+# make the change
+dotnet run tools/CompareDiagrams.cs -- --before diagram-comparison/before/rendered
+```
+
 # Installation
 
 The packages are available on NuGet under the `mbse.Auriga` prefix; the assembly names and namespaces are available as `Auriga.*`:

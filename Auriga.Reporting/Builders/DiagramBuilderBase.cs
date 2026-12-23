@@ -667,10 +667,45 @@ namespace Auriga.Reporting.Builders
                 viewToBox[node] = parentBox;
             }
 
+            var childOrigin = IsFreeFormCompartment(node, parentSiriusElement) ? position + CompartmentInset : position;
+
             foreach (var child in node.PersistedChildren)
             {
-                this.BuildNode(child, position, parentBox, parentSiriusElement, siblings, viewToBox);
+                this.BuildNode(child, childOrigin, parentBox, parentSiriusElement, siblings, viewToBox);
             }
+        }
+
+        /// <summary>
+        /// The offset between a container's top-left corner and the origin its compartment's
+        /// children are positioned against: the border and margin Sirius draws around the content.
+        /// It is not persisted, but the bendpoints of an edge record each point relative to both
+        /// ends, and between a nested and a top-level element those differ by exactly this much.
+        /// </summary>
+        private static readonly Point CompartmentInset = new(5, 6);
+
+        /// <summary>
+        /// The GMF visual id of the compartment of a top-level Sirius container.
+        /// </summary>
+        private const string ContainerCompartmentType = "7001";
+
+        /// <summary>
+        /// The GMF visual id of the compartment of a Sirius container nested in another container.
+        /// </summary>
+        private const string NestedContainerCompartmentType = "7002";
+
+        /// <summary>
+        /// Whether an auxiliary node is the compartment of a container whose children carry their
+        /// own positions. The regions of a stack are placed by the stack instead, and a border node
+        /// is a child of the container itself, so neither is inset.
+        /// </summary>
+        /// <param name="node">the auxiliary notation node</param>
+        /// <param name="siriusElement">the Sirius element the enclosing view displays</param>
+        /// <returns>true when the node's children are inset from the container's corner</returns>
+        private static bool IsFreeFormCompartment(NotationModel.INode node, object? siriusElement)
+        {
+            return node.Type is ContainerCompartmentType or NestedContainerCompartmentType
+                && siriusElement is SiriusDiagramModel.IDNodeContainer container
+                && container.ChildrenPresentation is not (SiriusDiagramModel.ContainerLayout.VerticalStack or SiriusDiagramModel.ContainerLayout.HorizontalStack);
         }
 
         /// <summary>
@@ -889,7 +924,9 @@ namespace Auriga.Reporting.Builders
         /// persisted anchor ratio, center by default) toward the adjacent route point with the
         /// node's bounds (GMF's slidable-anchor rule), so the persisted first and last entries are
         /// stale artifacts. Only the entries between them are real bends, resolved against the
-        /// source reference. When only one end resolves to a box, the artifact offsets are kept
+        /// source reference. A Manhattan edge is the exception: its first and last entries are the
+        /// ends Capella draws, so its route keeps every entry (see <see cref="ManhattanRoute"/>).
+        /// When only one end resolves to a box, the artifact offsets are kept
         /// for the unknown end and the known end is clipped to its box; without any resolvable
         /// end the route is empty.
         /// </summary>
@@ -919,11 +956,12 @@ namespace Auriga.Reporting.Builders
 
             if (sourceReference is { } refSource && targetReference is { } refTarget)
             {
-                // A Manhattan edge with no real bendpoints is rectilinear: Capella routes it between
-                // the facing side centres, not the anchor-reference line that clips to a diagonal
-                // corner. Only bendpoint-less edges take this — a Manhattan edge with its own bends
-                // keeps them.
-                if (routing == SiriusDiagramModel.EdgeRouting.Manhattan && bendpoints.Count <= 2 && OrthogonalRoute(source!, target!, refSource, refTarget) is { } orthogonal)
+                // A Manhattan edge follows its persisted route, ends included. Without a usable one
+                // it is still rectilinear, between the facing sides of the two boxes, and not the
+                // anchor-reference line that clips to a diagonal corner.
+                if (routing == SiriusDiagramModel.EdgeRouting.Manhattan
+                    && (ManhattanRoute(source!, target!, refSource, refTarget, bendpoints)
+                        ?? (bendpoints.Count <= 2 ? OrthogonalRoute(source!, target!, refSource, refTarget) : null)) is { } orthogonal)
                 {
                     return orthogonal;
                 }
@@ -932,6 +970,11 @@ namespace Auriga.Reporting.Builders
                 for (var i = 1; i < bendpoints.Count - 1; i++)
                 {
                     intermediates.Add(refSource + bendpoints[i].SourceRelative);
+                }
+
+                if (intermediates.Count == 0)
+                {
+                    refSource = LevelWithTarget(source!, target!, refSource, refTarget);
                 }
 
                 var route = new List<Point>
@@ -959,6 +1002,55 @@ namespace Auriga.Reporting.Builders
             }
 
             return Array.Empty<Point>();
+        }
+
+        /// <summary>
+        /// The GMF visual id of a border node on a Sirius node.
+        /// </summary>
+        private const string NodeBorderNodeType = "3001";
+
+        /// <summary>
+        /// The GMF visual id of a border node on a Sirius container.
+        /// </summary>
+        private const string ContainerBorderNodeType = "3012";
+
+        /// <summary>
+        /// Levels a straight edge between two border nodes that are slightly out of line. Capella
+        /// draws it exactly horizontal or vertical through the centre of the target as long as that
+        /// line still meets the source; further apart, the edge keeps its slant.
+        /// </summary>
+        /// <param name="source">the source box</param>
+        /// <param name="target">the target box</param>
+        /// <param name="sourceReference">the source anchor reference point</param>
+        /// <param name="targetReference">the target anchor reference point</param>
+        /// <returns>the reference point to route from: levelled with the target, or the given one</returns>
+        private static Point LevelWithTarget(Box source, Box target, Point sourceReference, Point targetReference)
+        {
+            if (!IsBorderNode(source) || !IsBorderNode(target))
+            {
+                return sourceReference;
+            }
+
+            if (IsVertical(sourceReference, targetReference))
+            {
+                return Math.Abs(targetReference.X - sourceReference.X) <= (source.Width ?? 0) / 2
+                    ? new Point(targetReference.X, sourceReference.Y)
+                    : sourceReference;
+            }
+
+            return Math.Abs(targetReference.Y - sourceReference.Y) <= (source.Height ?? 0) / 2
+                ? new Point(sourceReference.X, targetReference.Y)
+                : sourceReference;
+        }
+
+        /// <summary>
+        /// Whether a box is a border node: a port, or another pin on the border of its parent.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <returns>true when the notation view is a border node</returns>
+        private static bool IsBorderNode(Box box)
+        {
+            return box.NotationView.Type is NodeBorderNodeType or ContainerBorderNodeType;
         }
 
         /// <summary>
@@ -1013,9 +1105,165 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// The rectilinear route of a bendpoint-less Manhattan edge: the connector leaves the
-        /// source's facing side and enters the target's facing side — the side chosen by which gap
-        /// the boxes sit across — at each end's persisted anchor position along that side, turning
+        /// The deviation, in pixels, up to which a persisted segment counts as axis-aligned and the
+        /// two ends of a route count as agreeing: GMF persists bendpoints as whole pixels.
+        /// </summary>
+        private const double RouteTolerance = 2;
+
+        /// <summary>
+        /// The persisted route of a Manhattan edge, every bendpoint entry included. The first and
+        /// last entries are where Capella attaches the edge, which is generally not where a line
+        /// from the anchor would leave the box: dropping them slants the outer segments. Each entry
+        /// is resolved against the source, and the last one against the target, so an edge between
+        /// boxes whose rendered distance differs from the persisted one (an auto-sized box) still
+        /// reaches both.
+        /// </summary>
+        /// <param name="source">the source box</param>
+        /// <param name="target">the target box</param>
+        /// <param name="sourceReference">the source anchor reference point</param>
+        /// <param name="targetReference">the target anchor reference point</param>
+        /// <param name="bendpoints">the persisted bendpoints</param>
+        /// <returns>
+        /// the rectilinear route, or <c>null</c> when fewer than two entries are persisted, when they
+        /// are not rectilinear, or when an end does not lie at its box
+        /// </returns>
+        private static IReadOnlyList<Point>? ManhattanRoute(Box source, Box target, Point sourceReference, Point targetReference, List<(Point SourceRelative, Point TargetRelative)> bendpoints)
+        {
+            if (bendpoints.Count < 2)
+            {
+                return null;
+            }
+
+            var route = SquareRoute(bendpoints.Select(bendpoint => sourceReference + bendpoint.SourceRelative).ToList());
+            if (route == null)
+            {
+                return null;
+            }
+
+            var end = targetReference + bendpoints[^1].TargetRelative;
+            var vertical = IsVertical(route[^2], route[^1]);
+
+            if (route.Count > 2)
+            {
+                // Move the last segment onto the target's end; the segment before it runs across,
+                // so it only changes length.
+                route[^2] = vertical ? new Point(end.X, route[^2].Y) : new Point(route[^2].X, end.Y);
+                route[^1] = end;
+            }
+            else if (Math.Abs(vertical ? end.X - route[0].X : end.Y - route[0].Y) <= RouteTolerance)
+            {
+                route[^1] = vertical ? new Point(route[0].X, end.Y) : new Point(end.X, route[0].Y);
+            }
+            else
+            {
+                route = Elbow(route[0].X, route[0].Y, end.X, end.Y, vertical).ToList();
+            }
+
+            if (!SnapStart(source, route))
+            {
+                return null;
+            }
+
+            route.Reverse();
+            var attached = SnapStart(target, route);
+            route.Reverse();
+
+            return attached ? SimplifyRoute(route) : null;
+        }
+
+        /// <summary>
+        /// Makes a persisted route exactly rectilinear, levelling the pixel of rounding a segment
+        /// can carry and dropping entries that repeat the point before them.
+        /// </summary>
+        /// <param name="points">the absolute persisted points</param>
+        /// <returns>the levelled route, or <c>null</c> when it is not rectilinear or has no length</returns>
+        private static List<Point>? SquareRoute(List<Point> points)
+        {
+            var route = new List<Point> { points[0] };
+
+            foreach (var point in points.Skip(1))
+            {
+                var last = route[^1];
+                var deltaX = Math.Abs(point.X - last.X);
+                var deltaY = Math.Abs(point.Y - last.Y);
+
+                if (deltaX < 0.001 && deltaY < 0.001)
+                {
+                    continue;
+                }
+
+                if (Math.Min(deltaX, deltaY) > RouteTolerance)
+                {
+                    return null;
+                }
+
+                route.Add(deltaX <= deltaY ? new Point(last.X, point.Y) : new Point(point.X, last.Y));
+            }
+
+            return route.Count < 2 ? null : route;
+        }
+
+        /// <summary>
+        /// Moves the start of a rectilinear route along its first segment onto the side of the box
+        /// the segment leaves through, first dropping the leading points a bend inside the box
+        /// makes redundant.
+        /// </summary>
+        /// <param name="box">the box the route starts at</param>
+        /// <param name="route">the route, changed in place</param>
+        /// <returns>false when the first segment does not leave through a side of the box</returns>
+        private static bool SnapStart(Box box, List<Point> route)
+        {
+            var left = box.Position.X;
+            var top = box.Position.Y;
+            var right = left + (box.Width ?? 0);
+            var bottom = top + (box.Height ?? 0);
+
+            while (route.Count > 2 && route[1].X > left && route[1].X < right && route[1].Y > top && route[1].Y < bottom)
+            {
+                route.RemoveAt(0);
+            }
+
+            var start = route[0];
+            var next = route[1];
+
+            if (IsVertical(start, next))
+            {
+                var side = next.Y > start.Y ? bottom : top;
+                if (start.X < left - RouteTolerance || start.X > right + RouteTolerance || (next.Y - side) * (next.Y - start.Y) < 0)
+                {
+                    return false;
+                }
+
+                route[0] = new Point(start.X, side);
+                return true;
+            }
+
+            var edge = next.X > start.X ? right : left;
+            if (start.Y < top - RouteTolerance || start.Y > bottom + RouteTolerance || (next.X - edge) * (next.X - start.X) < 0)
+            {
+                return false;
+            }
+
+            route[0] = new Point(edge, start.Y);
+            return true;
+        }
+
+        /// <summary>
+        /// Whether the segment between two points of a rectilinear route is vertical.
+        /// </summary>
+        /// <param name="from">the segment's start</param>
+        /// <param name="to">the segment's end</param>
+        /// <returns>true when the segment runs more along y than along x</returns>
+        private static bool IsVertical(Point from, Point to)
+        {
+            return Math.Abs(to.Y - from.Y) > Math.Abs(to.X - from.X);
+        }
+
+        /// <summary>
+        /// The rectilinear route of a Manhattan edge without a usable persisted route: the connector
+        /// leaves the source's facing side and enters the target's facing side — the side chosen by
+        /// which gap the boxes sit across — at each end's persisted anchor position along that side
+        /// (its middle when the anchor lies on another side, and so says nothing about it), turning
         /// once on the mid-line between them. So a stacked pair with aligned anchors joins by a
         /// clean vertical (or a side-by-side pair by a horizontal), a pair with offset anchors by a
         /// rectilinear step, and neither by a diagonal corner-to-corner line — while the persisted
@@ -1034,27 +1282,46 @@ namespace Auriga.Reporting.Builders
             var targetRight = target.Position.X + (target.Width ?? 0);
             var targetBottom = target.Position.Y + (target.Height ?? 0);
 
+            var sourceX = AlongSide(sourceAnchor.X, source.Position.X, sourceRight);
+            var targetX = AlongSide(targetAnchor.X, target.Position.X, targetRight);
+
             if (target.Position.Y >= sourceBottom)
             {
-                return Elbow(sourceAnchor.X, sourceBottom, targetAnchor.X, target.Position.Y, vertical: true);
+                return Elbow(sourceX, sourceBottom, targetX, target.Position.Y, vertical: true);
             }
 
             if (source.Position.Y >= targetBottom)
             {
-                return Elbow(sourceAnchor.X, source.Position.Y, targetAnchor.X, targetBottom, vertical: true);
+                return Elbow(sourceX, source.Position.Y, targetX, targetBottom, vertical: true);
             }
+
+            var sourceY = AlongSide(sourceAnchor.Y, source.Position.Y, sourceBottom);
+            var targetY = AlongSide(targetAnchor.Y, target.Position.Y, targetBottom);
 
             if (target.Position.X >= sourceRight)
             {
-                return Elbow(sourceRight, sourceAnchor.Y, target.Position.X, targetAnchor.Y, vertical: false);
+                return Elbow(sourceRight, sourceY, target.Position.X, targetY, vertical: false);
             }
 
             if (source.Position.X >= targetRight)
             {
-                return Elbow(source.Position.X, sourceAnchor.Y, targetRight, targetAnchor.Y, vertical: false);
+                return Elbow(source.Position.X, sourceY, targetRight, targetY, vertical: false);
             }
 
             return null;
+        }
+
+        /// <summary>
+        /// The position at which an edge attaches along a side of a box: that of the anchor, or the
+        /// middle when the anchor lies at either end of the side, which would be a corner.
+        /// </summary>
+        /// <param name="anchor">the anchor's coordinate along the side</param>
+        /// <param name="start">the coordinate at which the side starts</param>
+        /// <param name="end">the coordinate at which the side ends</param>
+        /// <returns>the coordinate to attach at</returns>
+        private static double AlongSide(double anchor, double start, double end)
+        {
+            return anchor <= start + 0.001 || anchor >= end - 0.001 ? (start + end) / 2 : anchor;
         }
 
         /// <summary>
@@ -1240,7 +1507,9 @@ namespace Auriga.Reporting.Builders
 
         /// <summary>
         /// Parses a GMF <c>IdentityAnchor</c> id of the form <c>(0.25,0.5)</c> into its fraction,
-        /// or <c>null</c> when no identity anchor is persisted or the value is malformed.
+        /// or <c>null</c> when no identity anchor is persisted or the value is malformed. Sirius
+        /// marks some anchors with text after the fraction, <c>(0.25,0.5) custom</c>, which does not
+        /// change the position.
         /// </summary>
         /// <param name="anchor">the persisted anchor, or <c>null</c></param>
         /// <returns>the anchor fraction of the view's size, or <c>null</c></returns>
@@ -1253,7 +1522,8 @@ namespace Auriga.Reporting.Builders
                 return null;
             }
 
-            var parts = anchorId.Trim('(', ')').Split(',');
+            var end = anchorId!.IndexOf(')');
+            var parts = (end < 0 ? anchorId : anchorId.Substring(0, end)).TrimStart('(').Split(',');
             if (parts.Length == 2
                 && double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out var x)
                 && double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var y))
