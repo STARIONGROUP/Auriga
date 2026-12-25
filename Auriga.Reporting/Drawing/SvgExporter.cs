@@ -312,7 +312,7 @@ namespace Auriga.Reporting.Drawing
 
         /// <summary>
         /// The estimated bounding box of a rendered <c>&lt;text&gt;</c> element: its width from the
-        /// longest line's glyph count and font size (the same 0.6 ratio the wrapping uses), placed
+        /// longest line, measured the same way as for the wrapping, placed
         /// by its <c>text-anchor</c>, and its height from the font size across its wrapped lines
         /// (one <c>&lt;tspan&gt;</c> each, advancing one line height). The estimate errs wide so a
         /// label never falls outside the viewBox.
@@ -327,8 +327,8 @@ namespace Auriga.Reporting.Drawing
 
             var spans = text.Elements(Svg + "tspan").ToList();
             var lines = spans.Count > 0 ? spans.Select(span => span.Value).ToList() : new List<string> { text.Value };
-            var longest = lines.Max(line => line.Length);
-            var width = longest * fontSize * LabelGlyphRatio;
+            var bold = (string?)text.Attribute("font-weight") == "bold";
+            var width = lines.Max(line => TextMetrics.Width(line, TextMetrics.ToPoints(fontSize), bold));
 
             double left;
             double right;
@@ -572,8 +572,8 @@ namespace Auriga.Reporting.Drawing
         /// <returns>the tab path element</returns>
         private static XElement BuildLabelTab(Box box, ResolvedStyle style)
         {
-            var width = (box.Label!.Text.Trim().Length * style.FontSize * 0.6) + 12;
-            var height = style.FontSize + 6;
+            var width = TextMetrics.Width(box.Label!.Text.Trim(), style.FontSize, style.Bold) + 12;
+            var height = TextMetrics.ToPixels(style.FontSize) + 6;
             var x = box.Position.X;
             var y = box.Position.Y;
 
@@ -586,21 +586,10 @@ namespace Auriga.Reporting.Drawing
         }
 
         /// <summary>
-        /// The effective width a widthless label wraps at: wide enough that no line word-wraps, so
-        /// only the label's explicit line breaks split it into rows.
+        /// The distance between the top of a box and a title pinned to it: the border, and the
+        /// space Capella leaves below that.
         /// </summary>
-        private const double NoWrapWidth = 100000;
-
-        /// <summary>
-        /// The distance a top-pinned container title's first line drops below the box top.
-        /// </summary>
-        private const double TitleTopPadding = 3;
-
-        /// <summary>
-        /// The estimated width of a glyph as a fraction of the font size, matching the wrapping
-        /// estimate; used to center an icon-and-text block.
-        /// </summary>
-        private const double LabelGlyphRatio = 0.6;
+        private const double TitleTopPadding = 6;
 
         /// <summary>
         /// Adds the label of a box to its group: at the persisted label geometry when one was
@@ -617,14 +606,14 @@ namespace Auriga.Reporting.Drawing
         {
             var label = box.Label!;
             var icon = label.IconPath == null ? null : this.iconRegistry.Resolve(label.IconPath);
-            var iconSpace = icon == null ? 0 : DiagramBuilderBase.LabelIconSpace;
+            var iconSpace = icon == null ? 0 : TextMetrics.IconSpace;
 
             if (label.Position is { } position)
             {
-                var baseline = position.Y + style.FontSize;
+                var baseline = position.Y + TextMetrics.ToPixels(style.FontSize);
                 if (icon != null)
                 {
-                    group.Add(BuildLabelIcon(icon, position.X, baseline));
+                    group.Add(BuildLabelIcon(icon, position.X, baseline - TextMetrics.MiddleToBaseline(style.FontSize)));
                 }
 
                 var text = BuildText(label.Text, position.X + iconSpace, baseline, "start", style);
@@ -632,67 +621,105 @@ namespace Auriga.Reporting.Drawing
                 // A persisted-width label word-wraps; a widthless one still splits on its explicit
                 // line breaks (a note paragraph, a "Foo\nBar" name) into one tspan per line instead
                 // of collapsing the newline into a single run.
-                AddWrappedLines(text, WrapLines(label.Text, label.Width ?? NoWrapWidth, style), position.X + iconSpace);
+                AddWrappedLines(text, TextMetrics.Wrap(label.Text, label.Width ?? double.PositiveInfinity, style.FontSize, style.Bold), position.X + iconSpace);
 
                 group.Add(text);
                 return;
             }
 
             var width = box.Width ?? DefaultBoxSize;
+            var height = box.Height ?? DefaultBoxSize;
             var centerX = box.Position.X + (width / 2);
 
-            var lines = WrapLines(label.Text, Math.Max(1, width - 4 - iconSpace), style);
-            var lineHeight = style.FontSize * 1.2;
+            // A label may use its box up to the border.
+            var available = label.PinTop ? TitleHeight(box, label) : height;
+            var lines = TextMetrics.Wrap(label.Text, Math.Max(1, width - 2 - iconSpace), style.FontSize, style.Bold, available);
 
-            double firstBaseline;
-            if (label.PinTop)
-            {
-                firstBaseline = box.Position.Y + TitleTopPadding + style.FontSize;
-            }
-            else
-            {
-                var centerY = box.Position.Y + ((box.Height ?? DefaultBoxSize) / 2);
-                firstBaseline = centerY + (style.FontSize / 2) - ((lines.Count - 1) * lineHeight / 2);
-            }
+            // A pinned title takes at least the height of an icon, whether or not it has one. It moves
+            // up when it needs the space above it to stay clear of the contents of the box.
+            var titleBlock = Math.Max(TextMetrics.IconSize, lines.Count * TextMetrics.LineHeight(style.FontSize));
+            var titleTop = Math.Max(0, Math.Min(TitleTopPadding, (available - titleBlock) / 2));
+            var centerY = box.Position.Y + (label.PinTop ? titleTop + (titleBlock / 2) : height / 2);
 
             // Center the icon and text as one block, clamped inside the box so the icon does not
             // land on a border port when the estimated text width exceeds the box.
-            var longest = lines.Count == 0 ? 0 : lines.Max(line => line.Length) * style.FontSize * LabelGlyphRatio;
-            var blockLeft = Math.Max(box.Position.X + 2, centerX - ((iconSpace + longest) / 2));
-            var textCenter = blockLeft + iconSpace + (longest / 2);
+            var longest = LongestLine(lines, style);
+            var blockLeft = Math.Max(box.Position.X + 1, centerX - ((iconSpace + longest) / 2));
 
-            if (icon != null)
-            {
-                group.Add(BuildLabelIcon(icon, blockLeft, firstBaseline));
-            }
-
-            var centered = BuildText(label.Text, textCenter, firstBaseline, MiddleAnchor, style);
-            AddWrappedLines(centered, lines, textCenter);
-
-            group.Add(centered);
+            AddTextBlock(group, lines, new Point(blockLeft + iconSpace + (longest / 2), centerY), icon, style);
         }
 
         /// <summary>
-        /// The rendered size of a label's metaclass icon, scaled to sit beside the diagram fonts.
+        /// The height available to a title that is pinned to the top of its box: its own band when the
+        /// layout reserved one, or else the space above the contents of the box. Ports are on the border
+        /// and not contents: a box with nothing else has its full height for its title.
         /// </summary>
-        private const double LabelIconSize = 12;
+        /// <param name="box">the box</param>
+        /// <param name="label">the title of the box</param>
+        /// <returns>the height, in pixels</returns>
+        private static double TitleHeight(Box box, Label label)
+        {
+            if (label.Height is { } band)
+            {
+                return band;
+            }
+
+            var contents = box.Children.Where(child => !DiagramBuilderBase.IsBorderNode(child)).ToList();
+
+            return contents.Count == 0
+                ? box.Height ?? DefaultBoxSize
+                : contents.Min(child => child.Position.Y) - box.Position.Y;
+        }
 
         /// <summary>
-        /// Builds the small metaclass icon image preceding a label's text, vertically centered on
-        /// the text line.
+        /// The width of the longest of the lines of a label.
+        /// </summary>
+        /// <param name="lines">the lines</param>
+        /// <param name="style">the resolved style supplying the font</param>
+        /// <returns>the width, in pixels</returns>
+        private static double LongestLine(IEnumerable<string> lines, ResolvedStyle style)
+        {
+            return lines.Max(line => TextMetrics.Width(line, style.FontSize, style.Bold));
+        }
+
+        /// <summary>
+        /// Adds the lines of a label, centred around a point, with the icon, if any, left of them at
+        /// half their height.
+        /// </summary>
+        /// <param name="group">the group the label is added to</param>
+        /// <param name="lines">the lines, at least one</param>
+        /// <param name="center">the centre of the text, without the icon</param>
+        /// <param name="icon">the resolved icon content, or <c>null</c></param>
+        /// <param name="style">the resolved style supplying the font</param>
+        private static void AddTextBlock(XElement group, List<string> lines, Point center, string? icon, ResolvedStyle style)
+        {
+            if (icon != null)
+            {
+                group.Add(BuildLabelIcon(icon, center.X - (LongestLine(lines, style) / 2) - TextMetrics.IconSpace, center.Y));
+            }
+
+            var firstBaseline = center.Y + TextMetrics.MiddleToBaseline(style.FontSize) - ((lines.Count - 1) * TextMetrics.LineHeight(style.FontSize) / 2);
+            var text = BuildText(lines[0], center.X, firstBaseline, MiddleAnchor, style);
+            AddWrappedLines(text, lines, center.X);
+
+            group.Add(text);
+        }
+
+        /// <summary>
+        /// Builds the small metaclass icon image preceding a label's text.
         /// </summary>
         /// <param name="icon">the resolved icon content, as a <c>data:</c> URI</param>
         /// <param name="x">the icon's left coordinate</param>
-        /// <param name="baseline">the text baseline the icon centers against</param>
+        /// <param name="centerY">the height of the icon's centre</param>
         /// <returns>the icon image element</returns>
-        private static XElement BuildLabelIcon(string icon, double x, double baseline)
+        private static XElement BuildLabelIcon(string icon, double x, double centerY)
         {
             return new XElement(
                 Svg + "image",
                 new XAttribute("x", N(x)),
-                new XAttribute("y", N(baseline - 10)),
-                new XAttribute("width", N(LabelIconSize)),
-                new XAttribute("height", N(LabelIconSize)),
+                new XAttribute("y", N(centerY - (TextMetrics.IconSize / 2))),
+                new XAttribute("width", N(TextMetrics.IconSize)),
+                new XAttribute("height", N(TextMetrics.IconSize)),
                 new XAttribute("href", icon));
         }
 
@@ -766,19 +793,19 @@ namespace Auriga.Reporting.Drawing
 
             var (midpoint, vertical) = Midpoint(edge.Route);
             var icon = label.IconPath == null ? null : this.iconRegistry.Resolve(label.IconPath);
-            var iconSpace = icon == null ? 0 : DiagramBuilderBase.LabelIconSpace;
+            var iconSpace = icon == null ? 0 : TextMetrics.IconSpace;
+            var middleToBaseline = TextMetrics.MiddleToBaseline(style.FontSize);
 
             // A label on a horizontal segment sits centered above it; a label on a vertical
             // segment (a self-message hook) sits beside it, to the right.
             if (vertical)
             {
-                var baseline = midpoint.Y + (style.FontSize / 2);
                 if (icon != null)
                 {
-                    group.Add(BuildLabelIcon(icon, midpoint.X + 4, baseline));
+                    group.Add(BuildLabelIcon(icon, midpoint.X + 4, midpoint.Y));
                 }
 
-                group.Add(BuildText(label.Text, midpoint.X + 4 + iconSpace, baseline, "start", style));
+                group.Add(BuildText(label.Text, midpoint.X + 4 + iconSpace, midpoint.Y + middleToBaseline, "start", style));
 
                 return;
             }
@@ -786,8 +813,8 @@ namespace Auriga.Reporting.Drawing
             var textCenter = midpoint.X + (iconSpace / 2);
             if (icon != null)
             {
-                var estimated = label.Text.Length * style.FontSize * 0.6;
-                group.Add(BuildLabelIcon(icon, textCenter - (estimated / 2) - iconSpace, midpoint.Y - 2));
+                var estimated = TextMetrics.Width(label.Text, style.FontSize, style.Bold);
+                group.Add(BuildLabelIcon(icon, textCenter - (estimated / 2) - iconSpace, midpoint.Y - 2 - middleToBaseline));
             }
 
             group.Add(BuildText(label.Text, textCenter, midpoint.Y - 2, MiddleAnchor, style));
@@ -804,22 +831,10 @@ namespace Auriga.Reporting.Drawing
         private void AddCenteredLabel(XElement group, Label label, Point center, ResolvedStyle style)
         {
             var icon = label.IconPath == null ? null : this.iconRegistry.Resolve(label.IconPath);
-            var iconSpace = icon == null ? 0 : DiagramBuilderBase.LabelIconSpace;
+            var iconSpace = icon == null ? 0 : TextMetrics.IconSpace;
+            var lines = TextMetrics.Wrap(label.Text, label.Width is { } width ? Math.Max(1, width - iconSpace) : double.PositiveInfinity, style.FontSize, style.Bold);
 
-            var lines = WrapLines(label.Text, label.Width is { } width ? Math.Max(1, width - iconSpace) : NoWrapWidth, style);
-            var firstBaseline = center.Y + (style.FontSize / 2) - ((lines.Count - 1) * style.FontSize * 1.2 / 2);
-            var textCenter = center.X + (iconSpace / 2);
-
-            if (icon != null)
-            {
-                var longest = lines.Max(line => line.Length) * style.FontSize * LabelGlyphRatio;
-                group.Add(BuildLabelIcon(icon, textCenter - (longest / 2) - iconSpace, firstBaseline));
-            }
-
-            var text = BuildText(label.Text, textCenter, firstBaseline, MiddleAnchor, style);
-            AddWrappedLines(text, lines, textCenter);
-
-            group.Add(text);
+            AddTextBlock(group, lines, new Point(center.X + (iconSpace / 2), center.Y), icon, style);
         }
 
         /// <summary>
@@ -925,7 +940,7 @@ namespace Auriga.Reporting.Drawing
                 new XAttribute("y", N(y)),
                 new XAttribute("text-anchor", anchor),
                 new XAttribute("font-family", style.FontName),
-                new XAttribute("font-size", N(style.FontSize)),
+                new XAttribute("font-size", N(TextMetrics.ToPixels(style.FontSize))),
                 new XAttribute("fill", style.FontColor.ToHex()),
                 content);
 
@@ -956,58 +971,6 @@ namespace Auriga.Reporting.Drawing
             }
 
             return text;
-        }
-
-        /// <summary>
-        /// Splits the label text into the lines that fit the available width, estimating glyph
-        /// width from the font size. Explicit line breaks (a note's paragraphs) are honored, a
-        /// blank line is preserved as a spacer, and a single word longer than the width is kept
-        /// whole.
-        /// </summary>
-        /// <param name="content">the label text</param>
-        /// <param name="width">the available width</param>
-        /// <param name="style">the resolved style supplying the font size</param>
-        /// <returns>the wrapped lines, in order</returns>
-        internal static List<string> WrapLines(string content, double width, ResolvedStyle style)
-        {
-            var glyphWidth = style.FontSize * 0.6;
-            var charactersPerLine = Math.Max(1, (int)(width / glyphWidth));
-
-            var lines = new List<string>();
-
-            foreach (var paragraph in content.Replace("\r", string.Empty).Split('\n'))
-            {
-                if (paragraph.Length == 0)
-                {
-                    lines.Add(" ");
-                    continue;
-                }
-
-                if (paragraph.Length <= charactersPerLine)
-                {
-                    lines.Add(paragraph);
-                    continue;
-                }
-
-                var line = string.Empty;
-                foreach (var word in paragraph.Split(' '))
-                {
-                    var candidate = line.Length == 0 ? word : line + " " + word;
-                    if (candidate.Length > charactersPerLine && line.Length > 0)
-                    {
-                        lines.Add(line);
-                        line = word;
-                    }
-                    else
-                    {
-                        line = candidate;
-                    }
-                }
-
-                lines.Add(line);
-            }
-
-            return lines;
         }
 
         /// <summary>

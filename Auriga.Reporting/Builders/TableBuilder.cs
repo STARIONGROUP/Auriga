@@ -86,18 +86,7 @@ namespace Auriga.Reporting.Builders
         private const double RowPadding = 6;
 
         /// <summary>
-        /// The line height as a multiple of the font size (matching the exporter's wrapping).
-        /// </summary>
-        private const double LineHeightRatio = 1.2;
-
-        /// <summary>
-        /// The estimated glyph width as a fraction of the font size — the exporter's text metric, reused
-        /// so the widths computed here agree with how the text actually wraps.
-        /// </summary>
-        private const double GlyphRatio = 0.6;
-
-        /// <summary>
-        /// The default cell font size, matching <see cref="ResolvedStyle.FontSize"/>.
+        /// The default cell font size, in points, matching <see cref="ResolvedStyle.FontSize"/>.
         /// </summary>
         private const double CellFontSize = 8;
 
@@ -205,7 +194,7 @@ namespace Auriga.Reporting.Builders
         {
             var content = rows.Count == 0
                 ? 0
-                : rows.Max(row => TextWidth(row.Line.Label, CellFontSize) + (row.Depth * IndentPerLevel));
+                : rows.Max(row => TextMetrics.Width(row.Line.Label, CellFontSize, bold: true) + (row.Depth * IndentPerLevel));
 
             var persisted = table.HeaderColumnWidth is { } width && width > 0 ? width : 0;
 
@@ -224,12 +213,12 @@ namespace Auriga.Reporting.Builders
             var widths = new double[columns.Count];
             for (var i = 0; i < columns.Count; i++)
             {
-                var content = TextWidth(columns[i].Label, CellFontSize);
+                var content = TextMetrics.Width(columns[i].Label, CellFontSize, bold: true);
                 foreach (var row in rows)
                 {
                     if (row.Cells.TryGetValue(i, out var cell))
                     {
-                        content = Math.Max(content, TextWidth(cell.Label, CellFontSizeOf(cell.CurrentStyle)));
+                        content = Math.Max(content, TextMetrics.Width(cell.Label, CellFontSizeOf(cell.CurrentStyle), IsBold(cell.CurrentStyle)));
                     }
                 }
 
@@ -248,13 +237,13 @@ namespace Auriga.Reporting.Builders
         /// <returns>the header-row height</returns>
         private static double HeaderRowHeight(IReadOnlyList<SiriusTable.IDColumn> columns, double[] columnWidths)
         {
-            var lines = 1;
+            var height = 0d;
             for (var i = 0; i < columns.Count; i++)
             {
-                lines = Math.Max(lines, LineCount(columns[i].Label, columnWidths[i], CellFontSize));
+                height = Math.Max(height, TextHeight(columns[i].Label, columnWidths[i] - (2 * CellPadding), CellFontSize, bold: true));
             }
 
-            return Math.Max(MinHeaderRowHeight, (lines * CellFontSize * LineHeightRatio) + RowPadding);
+            return Math.Max(MinHeaderRowHeight, height + RowPadding);
         }
 
         /// <summary>
@@ -268,17 +257,17 @@ namespace Auriga.Reporting.Builders
         /// <returns>the row height</returns>
         private static double RowHeight(TableRow row, IReadOnlyList<SiriusTable.IDColumn> columns, double[] columnWidths, double headerColumnWidth)
         {
-            var lines = LineCount(row.Line.Label, headerColumnWidth - (row.Depth * IndentPerLevel) - (2 * CellPadding), CellFontSize);
+            var height = TextHeight(row.Line.Label, headerColumnWidth - (row.Depth * IndentPerLevel) - (2 * CellPadding), CellFontSize, bold: true);
 
             for (var i = 0; i < columns.Count; i++)
             {
                 if (row.Cells.TryGetValue(i, out var cell))
                 {
-                    lines = Math.Max(lines, LineCount(cell.Label, columnWidths[i] - (2 * CellPadding), CellFontSizeOf(cell.CurrentStyle)));
+                    height = Math.Max(height, TextHeight(cell.Label, columnWidths[i] - (2 * CellPadding), CellFontSizeOf(cell.CurrentStyle), IsBold(cell.CurrentStyle)));
                 }
             }
 
-            return Math.Max(MinRowHeight, (lines * CellFontSize * LineHeightRatio) + RowPadding);
+            return Math.Max(MinRowHeight, height + RowPadding);
         }
 
         /// <summary>
@@ -299,7 +288,7 @@ namespace Auriga.Reporting.Builders
         {
             var style = GridStyle(HeaderFill, CellFontSize, bold: true);
             var box = MakeBox(identifier, x, y, width, height, style);
-            PlaceLabel(box, label, x, y, width, height, indent, centered, style.FontSize);
+            PlaceLabel(box, label, x, y, width, height, indent, centered, style);
             return box;
         }
 
@@ -321,7 +310,7 @@ namespace Auriga.Reporting.Builders
             ApplyCellStyle(style, cellStyle);
 
             var box = MakeBox(identifier, x, y, width, height, style);
-            PlaceLabel(box, label, x, y, width, height, indent: 0, centered: true, style.FontSize);
+            PlaceLabel(box, label, x, y, width, height, indent: 0, centered: true, style);
             return box;
         }
 
@@ -387,8 +376,8 @@ namespace Auriga.Reporting.Builders
         /// <param name="height">the cell height</param>
         /// <param name="indent">the nesting depth (left-aligned labels only)</param>
         /// <param name="centered">whether the label centers in the box rather than left-aligning</param>
-        /// <param name="fontSize">the resolved font size, for wrapping and vertical centering</param>
-        private static void PlaceLabel(Box box, string? text, double x, double y, double width, double height, int indent, bool centered, double fontSize)
+        /// <param name="style">the resolved style of the cell, for wrapping and vertical centering</param>
+        private static void PlaceLabel(Box box, string? text, double x, double y, double width, double height, int indent, bool centered, ResolvedStyle style)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -400,8 +389,7 @@ namespace Auriga.Reporting.Builders
             {
                 var indentOffset = indent * IndentPerLevel;
                 var wrapWidth = Math.Max(1, width - indentOffset - (2 * CellPadding));
-                var lines = LineCount(text, wrapWidth, fontSize);
-                var top = y + Math.Max(CellPadding / 2, (height - (lines * fontSize * LineHeightRatio)) / 2);
+                var top = y + Math.Max(CellPadding / 2, (height - TextHeight(text, wrapWidth, style.FontSize, style.Bold)) / 2);
 
                 label.Position = new Point(x + CellPadding + indentOffset, top);
                 label.Width = wrapWidth;
@@ -452,29 +440,27 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// The estimated single-line width of a label at a font size, using the exporter's glyph metric.
-        /// </summary>
-        /// <param name="text">the label text (may be <c>null</c>)</param>
-        /// <param name="fontSize">the font size</param>
-        /// <returns>the estimated width in pixels</returns>
-        private static double TextWidth(string? text, double fontSize)
-        {
-            return string.IsNullOrEmpty(text) ? 0 : text.Length * fontSize * GlyphRatio;
-        }
-
-        /// <summary>
-        /// The number of lines a label wraps to in the available width, measured exactly as the exporter
-        /// wraps it so the reserved height matches the rendered text.
+        /// The height of a label wrapped to the available width, measured exactly as the exporter wraps
+        /// it so the reserved height matches the rendered text.
         /// </summary>
         /// <param name="text">the label text (may be <c>null</c>)</param>
         /// <param name="width">the available width</param>
-        /// <param name="fontSize">the font size</param>
-        /// <returns>the line count (at least one)</returns>
-        private static int LineCount(string? text, double width, double fontSize)
+        /// <param name="fontSize">the font size, in points</param>
+        /// <param name="bold">whether the label is bold</param>
+        /// <returns>the height, in pixels, of at least one line</returns>
+        private static double TextHeight(string? text, double width, double fontSize, bool bold)
         {
-            return string.IsNullOrEmpty(text)
-                ? 1
-                : Math.Max(1, SvgExporter.WrapLines(text, width, new ResolvedStyle { FontSize = fontSize }).Count);
+            return TextMetrics.Wrap(text ?? string.Empty, width, fontSize, bold).Count * TextMetrics.LineHeight(fontSize);
+        }
+
+        /// <summary>
+        /// Whether a cell's label renders bold.
+        /// </summary>
+        /// <param name="cellStyle">the persisted cell style, or <c>null</c></param>
+        /// <returns>true when it does</returns>
+        private static bool IsBold(SiriusTable.IDCellStyle? cellStyle)
+        {
+            return cellStyle?.LabelFormat.Contains(Auriga.Diagram.Viewpoint.FontFormat.Bold) == true;
         }
 
         /// <summary>

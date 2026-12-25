@@ -334,15 +334,14 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// The horizontal space a label's metaclass icon occupies before the text (the icon plus
-        /// its gap), mirrored by the exporter.
-        /// </summary>
-        internal const double LabelIconSpace = 14;
-
-        /// <summary>
-        /// The height of a list container's title compartment above the title font size.
+        /// The height a box needs for its label beyond the line of text itself.
         /// </summary>
         private const double ListTitlePadding = 12;
+
+        /// <summary>
+        /// The width of a list container beyond its title and the title's icon.
+        /// </summary>
+        private const double ListTitleMargin = 5;
 
         /// <summary>
         /// The horizontal inset of a list item row from the container's edge.
@@ -350,10 +349,14 @@ namespace Auriga.Reporting.Builders
         private const double ListItemIndent = 6;
 
         /// <summary>
-        /// The estimated width of a glyph as a fraction of the font size, matching the exporter's
-        /// wrapping estimate.
+        /// The height of a list item row, which is that of its icon.
         /// </summary>
-        private const double GlyphWidthRatio = 0.6;
+        private const double ListRowHeight = TextMetrics.IconSize;
+
+        /// <summary>
+        /// The height below the title of a list container without items.
+        /// </summary>
+        private const double EmptyListHeight = 12;
 
         /// <summary>
         /// Lays out a list container (a <c>DNodeList</c> — a class, enumeration or interface):
@@ -367,24 +370,24 @@ namespace Auriga.Reporting.Builders
         private static void ApplyListContainerLayout(Box box)
         {
             var titleFontSize = box.Style.Resolved.FontSize;
-            var titleHeight = box.Label == null ? ListItemIndent : titleFontSize + ListTitlePadding;
+            var titleHeight = box.Label == null ? ListItemIndent : StackLayout.TitleHeight(titleFontSize, 1);
             var items = box.Children.Where(child => child.SiriusElement is SiriusDiagramModel.IDNodeListElement).ToList();
 
             if (box.Width == null)
             {
-                var width = ((box.Label?.Text.Length ?? 0) * titleFontSize * GlyphWidthRatio) + (4 * ListItemIndent) + IconSpace(box.Label);
+                var width = TextWidth(box.Label, box) + ListTitleMargin;
                 foreach (var item in items)
                 {
-                    width = Math.Max(width, ((item.Label?.Text.Length ?? 0) * item.Style.Resolved.FontSize * GlyphWidthRatio) + (2 * ListItemIndent) + IconSpace(item.Label));
+                    width = Math.Max(width, TextWidth(item.Label, item) + (2 * ListItemIndent));
                 }
 
                 box.Width = Math.Max(50, width);
             }
 
-            var rowTop = box.Position.Y + titleHeight;
+            var rowTop = box.Position.Y + titleHeight + 1;
             foreach (var item in items)
             {
-                var rowHeight = item.Style.Resolved.FontSize + 6;
+                var rowHeight = Math.Max(ListRowHeight, TextMetrics.LineHeight(item.Style.Resolved.FontSize));
                 item.Position = new Point(box.Position.X + ListItemIndent, rowTop);
                 item.Width = box.Width - (2 * ListItemIndent);
                 item.Height = rowHeight;
@@ -394,7 +397,7 @@ namespace Auriga.Reporting.Builders
 
                 if (item.Label is { } itemLabel)
                 {
-                    itemLabel.Position = new Point(item.Position.X, rowTop + ((rowHeight - item.Style.Resolved.FontSize) / 2));
+                    itemLabel.Position = new Point(item.Position.X, LabelTop(item, rowTop + (rowHeight / 2)));
                     itemLabel.Width = null;
                     itemLabel.Height = null;
                 }
@@ -402,14 +405,12 @@ namespace Auriga.Reporting.Builders
                 rowTop += rowHeight;
             }
 
-            box.Height ??= (rowTop - box.Position.Y) + (items.Count == 0 ? ListTitlePadding : 4);
+            box.Height ??= items.Count == 0 ? titleHeight + EmptyListHeight : rowTop - box.Position.Y + 1;
 
-            // The title centers in its own compartment (not the whole box); without a measured
-            // text width the centering is estimated from the glyph ratio, the icon included.
+            // The title centers in its own compartment (not the whole box), the icon included.
             if (box.Label is { } title)
             {
-                var estimatedWidth = (title.Text.Length * titleFontSize * GlyphWidthRatio) + IconSpace(title);
-                title.Position = new Point(box.Position.X + ((box.Width.Value - estimatedWidth) / 2), box.Position.Y + ((titleHeight - titleFontSize) / 2));
+                title.Position = new Point(box.Position.X + Math.Max(2, (box.Width.Value - TextWidth(title, box)) / 2), LabelTop(box, box.Position.Y + (titleHeight / 2)));
                 title.Width = null;
                 title.Height = null;
 
@@ -439,14 +440,29 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// The horizontal space a label's icon will occupy in the exporter: the icon slot when the
-        /// label carries one, nothing otherwise.
+        /// The width of a label on one line, with its icon.
         /// </summary>
         /// <param name="label">the label, or <c>null</c></param>
-        /// <returns>the icon space</returns>
-        private static double IconSpace(Label? label)
+        /// <param name="box">the box the label belongs to, supplying the font</param>
+        /// <returns>the width, in pixels; zero without a label</returns>
+        private static double TextWidth(Label? label, Box box)
         {
-            return label?.IconPath == null ? 0 : LabelIconSpace;
+            var style = box.Style.Resolved;
+
+            return TextMetrics.Width(label?.Text, style.FontSize, style.Bold) + (label?.IconPath == null ? 0 : TextMetrics.IconSpace);
+        }
+
+        /// <summary>
+        /// The vertical position of a one-line label whose capitals are centred at a given height.
+        /// </summary>
+        /// <param name="box">the box the label belongs to, supplying the font</param>
+        /// <param name="centerY">the height of the centre</param>
+        /// <returns>the position of the label's top</returns>
+        private static double LabelTop(Box box, double centerY)
+        {
+            var fontSize = box.Style.Resolved.FontSize;
+
+            return centerY + TextMetrics.MiddleToBaseline(fontSize) - TextMetrics.ToPixels(fontSize);
         }
 
         /// <summary>
@@ -519,14 +535,14 @@ namespace Auriga.Reporting.Builders
             if (box.Width == null)
             {
                 var childrenRight = box.Children.Count == 0 ? box.Position.X : box.Children.Max(child => child.Position.X + (child.Width ?? 0));
-                var fromLabel = box.Label == null ? 0 : (box.Label.Text.Length * box.Style.Resolved.FontSize * GlyphWidthRatio) + (2 * ListItemIndent) + IconSpace(box.Label);
+                var fromLabel = box.Label == null ? 0 : TextWidth(box.Label, box) + (2 * ListItemIndent);
                 box.Width = Math.Max(Math.Max(childrenRight - box.Position.X, fromLabel), MinNodeSize);
             }
 
             if (box.Height == null)
             {
                 var childrenBottom = box.Children.Count == 0 ? box.Position.Y : box.Children.Max(child => child.Position.Y + (child.Height ?? 0));
-                var fromLabel = box.Label == null ? 0 : box.Style.Resolved.FontSize + ListTitlePadding;
+                var fromLabel = box.Label == null ? 0 : TextMetrics.LineHeight(box.Style.Resolved.FontSize) + ListTitlePadding;
                 box.Height = Math.Max(Math.Max(childrenBottom - box.Position.Y, fromLabel), MinNodeSize);
             }
         }

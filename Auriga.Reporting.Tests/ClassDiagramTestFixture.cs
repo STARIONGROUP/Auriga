@@ -54,7 +54,7 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(passenger.Width, Is.Not.Null.And.GreaterThan(50), "the width is synthesized from the content");
-                Assert.That(passenger.Height, Is.Not.Null.And.GreaterThan(40), "the height covers title and rows");
+                Assert.That(passenger.Height, Is.EqualTo(61), "a title band, two rows as high as their icons, and the border");
 
                 Assert.That(items, Has.Count.EqualTo(2), "name and firstName");
                 Assert.That(items[0].Position.X, Is.EqualTo(passenger.Position.X + 6), "rows indent from the container edge");
@@ -71,6 +71,20 @@ namespace Auriga.Reporting.Tests
                 Assert.That(passenger.Label!.Position, Is.Not.Null, "the title centers in its own compartment, not the whole box");
                 Assert.That(passenger.Label!.IconPath, Is.EqualTo("Class.png"), "the class's metaclass icon");
                 Assert.That(items[0].Label!.IconPath, Is.EqualTo("Property.png"), "the property's metaclass icon");
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_class_is_as_high_as_in_Capella()
+        {
+            double? HeightOf(string name) => this.diagram.Boxes.Single(box => box.Label?.Text == name).Height;
+
+            // Measured in the exports of the class diagrams of this model.
+            Assert.Multiple(() =>
+            {
+                Assert.That(HeightOf("Aircraft"), Is.EqualTo(39).Within(1), "no rows");
+                Assert.That(HeightOf("Seat"), Is.EqualTo(45).Within(1), "one row");
+                Assert.That(HeightOf("CLASS"), Is.EqualTo(77).Within(1), "three rows");
             });
         }
 

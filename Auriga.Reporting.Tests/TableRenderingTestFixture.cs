@@ -113,15 +113,36 @@ namespace Auriga.Reporting.Tests
             var corner = boxes.Single(box => box.Identifier == "t-corner");
             var dataCell = boxes.Single(box => box.Identifier == "cell");
 
-            // The exporter's glyph metric: a label needs roughly length * fontSize * 0.6 pixels to fit
-            // on one line. Both cells must be at least that wide, so the text no longer overflows.
-            var lineLabelWidth = LineLabel.Length * 8 * 0.6;
-            var cellLabelWidth = CellLabel.Length * 8 * 0.6;
+            // Both cells must be at least as wide as their text, so that it no longer overflows.
+            var lineLabelWidth = TextMetrics.Width(LineLabel, 8, bold: true);
+            var cellLabelWidth = TextMetrics.Width(CellLabel, 8);
 
             Assert.Multiple(() =>
             {
                 Assert.That(corner.Width, Is.GreaterThanOrEqualTo(lineLabelWidth), "the header column grew past the 15px persisted width to fit the line label");
                 Assert.That(dataCell.Width, Is.GreaterThanOrEqualTo(cellLabelWidth), "the data column grew past its 63px persisted width to fit the cell text");
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_row_is_as_high_as_its_wrapped_text()
+        {
+            var column = new DTargetColumn { Id = "col", Uid = "col", Label = "C", Width = 63 };
+            var line = new DLine { Id = "line", Uid = "line", Label = "L" };
+            line.Cells.Add(new DCell { Id = "cell", Uid = "cell", Label = string.Join(", ", Enumerable.Repeat("Watch Video on Cabin Screen", 6)), Column = column });
+
+            var table = new DTable { Id = "t", Uid = "t", HeaderColumnWidth = 15 };
+            table.Columns.Add(column);
+            table.Lines.Add(line);
+
+            var built = this.TableBuilder.Build(table);
+            var cell = built.QueryAllBoxes().Single(box => box.Identifier == "cell");
+            var lines = XDocument.Parse(this.SvgExporter.Export(built)).Descendants().Count(element => element.Name.LocalName == "tspan");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(lines, Is.GreaterThan(2), "the cell reaches the widest column and wraps");
+                Assert.That(cell.Height, Is.GreaterThanOrEqualTo(lines * TextMetrics.LineHeight(8)));
             });
         }
 

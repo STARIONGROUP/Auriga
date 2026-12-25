@@ -158,11 +158,11 @@ namespace Auriga.Reporting.Tests
                 Assert.That(parent.Height, Is.EqualTo(120));
 
                 // The child's persisted (10, 20) is relative to its parent; its -1 height is
-                // unpersisted, so it is synthesized from the label (font size 8 + title padding)
+                // unpersisted, so it is synthesized from the label (a line of 12.8 + title padding)
                 // rather than left unset, while its persisted width is kept.
                 Assert.That(child.Position, Is.EqualTo(new Point(110, 70)));
                 Assert.That(child.Width, Is.EqualTo(30));
-                Assert.That(child.Height, Is.EqualTo(20));
+                Assert.That(child.Height, Is.EqualTo(24.8).Within(0.001));
                 Assert.That(child.Parent, Is.SameAs(parent));
 
                 Assert.That(parent.SiriusElement, Is.SameAs(parentSirius));

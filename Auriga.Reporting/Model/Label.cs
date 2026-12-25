@@ -49,7 +49,8 @@ namespace Auriga.Reporting.Model
         public double? Width { get; set; }
 
         /// <summary>
-        /// Gets or sets the persisted height of the label, or <c>null</c> when unset.
+        /// Gets or sets the persisted height of the label, or the height of the band the layout
+        /// reserved for a title above its compartments, or <c>null</c> when there is neither.
         /// </summary>
         public double? Height { get; set; }
 
