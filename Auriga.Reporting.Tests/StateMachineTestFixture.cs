@@ -23,11 +23,9 @@ namespace Auriga.Reporting.Tests
     /// <summary>
     /// The mode/state-machine acceptance tests: a choice pseudo-state renders as a
     /// diamond (a Sirius lozenge style), pseudo-states and the final state render as their glyph
-    /// with no name label drawn over it, and a region is an unnamed compartment whose
-    /// <c>[Region1]</c> placeholder must not sit in the owning state's title band — while a mode
-    /// keeps its name. The state sizes and transition routing come from the size-synthesis
-    /// and routing work. Verified on the In-Flight <c>[MSM] IFE Operating Modes</c> and
-    /// <c>[MSM] Seat TV Modes</c>.
+    /// with no name label drawn over it, and a region is a compartment below the title of its state,
+    /// with its own name, such as <c>[Region1]</c>, in its top-left corner. Transitions run
+    /// horizontally and vertically. Verified on the In-Flight <c>[MSM]</c> diagrams.
     /// </summary>
     [TestFixture]
     public class StateMachineTestFixture : ReportingTestFixtureBase
@@ -71,7 +69,7 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
-        public void Verify_that_regions_are_unnamed_and_modes_keep_their_title()
+        public void Verify_that_modes_and_their_regions_keep_their_names()
         {
             var diagram = this.diagrams.Single(d => d.Identifier == OperatingModesMsmUid);
             var boxes = diagram.QueryAllBoxes().ToList();
@@ -83,13 +81,67 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(regions, Is.Not.Empty, "the modes own regions");
-                Assert.That(regions, Has.All.Matches<Box>(region => region.Label == null), "a region compartment carries no title");
+                Assert.That(regions, Has.All.Matches<Box>(region => region.Label?.Position is { } name && name.Y > region.Position.Y), "a region's name sits inside the region");
                 Assert.That(modes, Has.All.Matches<Box>(mode => mode.Label != null), "a mode keeps its state name");
                 Assert.That(modes, Has.Some.Matches<Box>(mode => mode.Label!.Text == "Start Up"), "the mode names render");
-
-                // No '[Region1]' placeholder survives in the owning state's title band.
-                Assert.That(labels, Has.None.Contains("Region1"));
+                Assert.That(labels, Has.Some.Contains("[Region1]"), "the region names render");
             });
+        }
+
+        [TestCase("[MSM] Aircraft Flying Phases")]
+        [TestCase("[MSM] IFE Operating Modes")]
+        [TestCase("[MSM] Seat TV Modes")]
+        [TestCase("[MSM] Seat TV - Movie Player Modes")]
+        public void Verify_that_every_region_lies_inside_its_state_and_below_its_title(string name)
+        {
+            // The title band is at least the icon and its margins high.
+            const double TitleBand = 27;
+
+            var states = this.diagrams.Where(diagram => diagram.Name == name)
+                .SelectMany(diagram => diagram.QueryAllBoxes())
+                .Where(box => box.Children.Any(IsRegion))
+                .ToList();
+
+            Assert.That(states, Is.Not.Empty);
+            Assert.Multiple(() =>
+            {
+                foreach (var state in states)
+                {
+                    foreach (var region in state.Children.Where(IsRegion))
+                    {
+                        Assert.That(region.Position.Y, Is.GreaterThanOrEqualTo(state.Position.Y + TitleBand), $"{state.Label?.Text}: the region starts below the title");
+                        Assert.That(region.Position.Y + region.Height, Is.LessThanOrEqualTo(state.Position.Y + state.Height!.Value), $"{state.Label?.Text}: the region ends inside the state");
+                        Assert.That(region.Width, Is.EqualTo(state.Width - 2).Within(0.001), $"{state.Label?.Text}: the region is as wide as the state");
+                    }
+                }
+            });
+        }
+
+        // The second diagram has a namesake, which is not among the diagrams exported from Capella. In the
+        // last one, the line around the diagram to the final state does slope in Capella. The one to the
+        // history state does not: Capella draws that symbol less high than the size it persists.
+        [TestCase("[MSM] Aircraft Flying Phases", "", 0)]
+        [TestCase("[MSM] IFE Operating Modes", "ohSdcPhoEeyYD7A3qrV3tA", 0)]
+        [TestCase("[MSM] Seat TV Modes", "", 0)]
+        [TestCase("[MSM] Seat TV - Movie Player Modes", "", 2)]
+        public void Verify_that_transitions_are_horizontal_or_vertical(string name, string identifier, int slanted)
+        {
+            var transitions = this.diagrams.Where(diagram => diagram.Name == name && diagram.Identifier.Contains(identifier, System.StringComparison.Ordinal))
+                .SelectMany(diagram => diagram.Edges)
+                .Where(edge => edge.SemanticElement is Auriga.Model.Capellacommon.IStateTransition)
+                .ToList();
+
+            Assert.That(transitions, Is.Not.Empty);
+            Assert.That(
+                transitions
+                    .Where(edge => edge.Route.Zip(edge.Route.Skip(1), (from, to) => System.Math.Abs(from.X - to.X) > 0.001 && System.Math.Abs(from.Y - to.Y) > 0.001).Any(sloping => sloping))
+                    .Select(edge => $"{edge.Source?.Label?.Text} -> {edge.Target?.Label?.Text}: {string.Join(" ", edge.Route)}"),
+                Has.Exactly(slanted).Items);
+        }
+
+        private static bool IsRegion(Box box)
+        {
+            return box.SemanticElement is Auriga.Model.Capellacommon.IRegion;
         }
 
         [Test]

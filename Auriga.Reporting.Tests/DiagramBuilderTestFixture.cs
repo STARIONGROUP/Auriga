@@ -289,7 +289,7 @@ namespace Auriga.Reporting.Tests
                 Element = edgeSirius,
                 Source = sourceNode,
                 Target = targetNode,
-                Bendpoints = new Notation.RelativeBendpoints { Points = "[0, 0, -100, 0]$[100, 70, -50, 70]$[0, 0, 0, 0]" },
+                Bendpoints = new Notation.RelativeBendpoints { Points = "[0, 0, -200, 0]$[100, 70, -100, 70]$[200, 0, 0, 0]" },
             };
 
             var diagram = this.DiagramBuilder.Build(Representation(new[] { sourceNode, targetNode }, new[] { notationEdge }));
@@ -305,7 +305,7 @@ namespace Auriga.Reporting.Tests
                 Assert.That(edge.Label!.Text, Is.EqualTo("flow"));
 
                 // The first and last bendpoint entries are stale endpoint artifacts; only the
-                // middle entry is a real bend, resolved source-relative: (50, 50) + (100, 70) =
+                // middle entry is a real bend, resolved against both ends: (50, 50) + (100, 70) =
                 // (150, 120). Each endpoint is the crossing of the anchor-reference line (box
                 // centers here) toward the bend with the box's bounds: out of the 100x100 source
                 // at (100, 85), into the 100x100 target at (200, 85).

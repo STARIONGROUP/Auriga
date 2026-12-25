@@ -57,9 +57,9 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(exploitation.Route, Has.Count.EqualTo(2));
-                Assert.That(exploitation.Route[0].X, Is.EqualTo(189.337).Within(0.01), "leaves the mission bottom near its center");
+                Assert.That(exploitation.Route[0].X, Is.EqualTo(185).Within(0.01), "leaves the mission bottom right above the capability's center");
                 Assert.That(exploitation.Route[0].Y, Is.EqualTo(80).Within(0.01));
-                Assert.That(exploitation.Route[1].X, Is.EqualTo(186.663).Within(0.01), "arrives at the capability top near its center");
+                Assert.That(exploitation.Route[1].X, Is.EqualTo(185).Within(0.01), "arrives at the capability top in its center");
                 Assert.That(exploitation.Route[1].Y, Is.EqualTo(154).Within(0.01));
             });
         }
@@ -76,10 +76,10 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(involvement.Route, Has.Count.EqualTo(2));
-                Assert.That(involvement.Route[0].X, Is.EqualTo(151.967).Within(0.01), "exits the capability's bottom-left");
+                Assert.That(involvement.Route[0].X, Is.EqualTo(152).Within(0.01), "exits the capability's bottom-left");
                 Assert.That(involvement.Route[0].Y, Is.EqualTo(200).Within(0.01));
                 Assert.That(involvement.Route[1].X, Is.EqualTo(90).Within(0.01), "enters the actor's right edge");
-                Assert.That(involvement.Route[1].Y, Is.EqualTo(286.271).Within(0.01));
+                Assert.That(involvement.Route[1].Y, Is.EqualTo(286).Within(0.01));
             });
         }
     }

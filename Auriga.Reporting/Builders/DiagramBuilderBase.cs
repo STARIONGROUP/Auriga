@@ -229,16 +229,19 @@ namespace Auriga.Reporting.Builders
 
             // A glyph-only element carries no name label. A port — function, component or physical —
             // is suppressed so that its FIP, FOP, CP and PP name never renders beside the border glyph.
-            // A state machine's pseudo-states and final state render as their glyph or diamond, and
-            // a region is an unnamed compartment whose Region1 placeholder must not sit in the
-            // owning state's title band. A mode or state keeps its name and is not glyph-only.
+            // A state machine's pseudo-states and final state render as their glyph or diamond. A
+            // mode or state keeps its name, and so does a region, inside its own compartment.
             var glyphOnly = box.SemanticElement is Auriga.Model.Information.IPort
                 or Auriga.Model.Capellacommon.IPseudostate
-                or Auriga.Model.Capellacommon.IFinalState
-                or Auriga.Model.Capellacommon.IRegion;
+                or Auriga.Model.Capellacommon.IFinalState;
+
+            // The list of a state's entry, do and exit activities carries the state's own name, which
+            // Capella hides.
+            var hasHiddenTitle = siriusElement is SiriusDiagramModel.IDNodeList
+                && siriusElement.GraphicalFilters.OfType<SiriusDiagramModel.IHideLabelFilter>().Any();
 
             var elementName = siriusElement.Name;
-            if (!glyphOnly && !string.IsNullOrEmpty(elementName))
+            if (!glyphOnly && !hasHiddenTitle && !string.IsNullOrEmpty(elementName))
             {
                 box.Label = new Label(elementName)
                 {
@@ -358,7 +361,7 @@ namespace Auriga.Reporting.Builders
         private static void ApplyListContainerLayout(Box box)
         {
             var titleFontSize = box.Style.Resolved.FontSize;
-            var titleHeight = titleFontSize + ListTitlePadding;
+            var titleHeight = box.Label == null ? ListItemIndent : titleFontSize + ListTitlePadding;
             var items = box.Children.Where(child => child.SiriusElement is SiriusDiagramModel.IDNodeListElement).ToList();
 
             if (box.Width == null)
@@ -403,11 +406,21 @@ namespace Auriga.Reporting.Builders
                 title.Position = new Point(box.Position.X + ((box.Width.Value - estimatedWidth) / 2), box.Position.Y + ((titleHeight - titleFontSize) / 2));
                 title.Width = null;
                 title.Height = null;
-            }
 
-            // The separator rule between the title and the list compartment, drawn as a synthetic
-            // horizontal line child in the container's stroke color.
-            var separator = new Box($"{box.Identifier}-title-separator", new Point(box.Position.X, box.Position.Y + titleHeight), new NotationModel.Node(), new Style(null, new List<NotationModel.IStyle>()))
+                AddSeparator(box, $"{box.Identifier}-title-separator", box.Position.Y + titleHeight);
+            }
+        }
+
+        /// <summary>
+        /// Adds the separator rule above a compartment of a container, drawn as a synthetic
+        /// horizontal line child in the container's stroke color.
+        /// </summary>
+        /// <param name="box">the container, its width known</param>
+        /// <param name="identifier">the identifier of the separator</param>
+        /// <param name="y">the absolute y of the rule</param>
+        internal static void AddSeparator(Box box, string identifier, double y)
+        {
+            var separator = new Box(identifier, new Point(box.Position.X, y), new NotationModel.Node(), new Style(null, new List<NotationModel.IStyle>()))
             {
                 Width = box.Width,
                 Height = 0,
@@ -460,7 +473,8 @@ namespace Auriga.Reporting.Builders
         /// sentinel), depth-first so a container sizes after its children: a border port takes the
         /// default footprint, and any other auto-sized box grows to the extent of its children and
         /// its own label, so a function, component or state renders at its content size instead of
-        /// the collapsed default footprint. A persisted size is always kept, per dimension.
+        /// the collapsed default footprint. A persisted size is always kept, per dimension. The
+        /// regions of a state are placed here too, because where they go depends on their sizes.
         /// </summary>
         /// <param name="boxes">the boxes to size, with their children</param>
         private static void SynthesizeSizes(IEnumerable<Box> boxes)
@@ -468,7 +482,15 @@ namespace Auriga.Reporting.Builders
             foreach (var box in boxes)
             {
                 SynthesizeSizes(box.Children);
-                EnsureSize(box);
+
+                if (StackLayout.AppliesTo(box))
+                {
+                    StackLayout.Apply(box);
+                }
+                else
+                {
+                    EnsureSize(box);
+                }
             }
         }
 
@@ -886,7 +908,7 @@ namespace Auriga.Reporting.Builders
         /// </summary>
         /// <param name="constraint">the view's layout constraint, or <c>null</c></param>
         /// <returns>the relative offset</returns>
-        private static Point Offset(NotationModel.ILayoutConstraint? constraint)
+        internal static Point Offset(NotationModel.ILayoutConstraint? constraint)
         {
             return constraint is NotationModel.ILocation location
                 ? new Point(location.X ?? 0, location.Y ?? 0)
@@ -899,7 +921,7 @@ namespace Auriga.Reporting.Builders
         /// </summary>
         /// <param name="constraint">the view's layout constraint, or <c>null</c></param>
         /// <returns>the persisted width and height</returns>
-        private static (double? Width, double? Height) Size(NotationModel.ILayoutConstraint? constraint)
+        internal static (double? Width, double? Height) Size(NotationModel.ILayoutConstraint? constraint)
         {
             return constraint is NotationModel.ISize size
                 ? (Dimension(size.Width), Dimension(size.Height))
@@ -919,13 +941,10 @@ namespace Auriga.Reporting.Builders
 
         /// <summary>
         /// Builds the absolute route polyline. GMF persists the connection's two endpoints as the
-        /// first and last entries of the bendpoint list but recomputes them at render time — an
-        /// endpoint is the intersection of the line from the anchor's reference point (the
-        /// persisted anchor ratio, center by default) toward the adjacent route point with the
-        /// node's bounds (GMF's slidable-anchor rule), so the persisted first and last entries are
-        /// stale artifacts. Only the entries between them are real bends, resolved against the
-        /// source reference. A Manhattan edge is the exception: its first and last entries are the
-        /// ends Capella draws, so its route keeps every entry (see <see cref="ManhattanRoute"/>).
+        /// first and last entries of the bendpoint list but recomputes them at render time (see
+        /// <see cref="ObliqueRoute"/>), so the persisted first and last entries are stale artifacts.
+        /// A Manhattan edge is the exception: its first and last entries are the ends Capella draws,
+        /// so the route keeps every entry (see <see cref="ManhattanRoute"/>).
         /// When only one end resolves to a box, the artifact offsets are kept
         /// for the unknown end and the known end is clipped to its box; without any resolvable
         /// end the route is empty.
@@ -966,25 +985,7 @@ namespace Auriga.Reporting.Builders
                     return orthogonal;
                 }
 
-                var intermediates = new List<Point>();
-                for (var i = 1; i < bendpoints.Count - 1; i++)
-                {
-                    intermediates.Add(refSource + bendpoints[i].SourceRelative);
-                }
-
-                if (intermediates.Count == 0)
-                {
-                    refSource = LevelWithTarget(source!, target!, refSource, refTarget);
-                }
-
-                var route = new List<Point>
-                {
-                    ClipToBoundary(source!, refSource, intermediates.Count > 0 ? intermediates[0] : refTarget),
-                };
-                route.AddRange(intermediates);
-                route.Add(ClipToBoundary(target!, refTarget, intermediates.Count > 0 ? intermediates[^1] : refSource));
-
-                return route;
+                return ObliqueRoute(source!, target!, refSource, refTarget, bendpoints);
             }
 
             if (bendpoints.Count > 0 && sourceReference is { } soleSource)
@@ -1015,32 +1016,174 @@ namespace Auriga.Reporting.Builders
         private const string ContainerBorderNodeType = "3012";
 
         /// <summary>
-        /// Levels a straight edge between two border nodes that are slightly out of line. Capella
-        /// draws it exactly horizontal or vertical through the centre of the target as long as that
-        /// line still meets the source; further apart, the edge keeps its slant.
+        /// The deviation, in pixels, below which GMF moves the end of an edge level with the next
+        /// point of its route, so that the segment is drawn exactly horizontal or vertical.
+        /// </summary>
+        private const double StraightLineTolerance = 10;
+
+        /// <summary>
+        /// The distance, in pixels, up to which a line that passes a corner of a box still meets it.
+        /// </summary>
+        private const double CornerTolerance = 0.5;
+
+        /// <summary>
+        /// The route of an edge without rectilinear routing: its persisted bends, and at each box the
+        /// point where the line towards the next point crosses the border. The ends are computed the
+        /// way GMF does it, from the anchors and not from the persisted first and last entries.
         /// </summary>
         /// <param name="source">the source box</param>
         /// <param name="target">the target box</param>
         /// <param name="sourceReference">the source anchor reference point</param>
         /// <param name="targetReference">the target anchor reference point</param>
-        /// <returns>the reference point to route from: levelled with the target, or the given one</returns>
-        private static Point LevelWithTarget(Box source, Box target, Point sourceReference, Point targetReference)
+        /// <param name="bendpoints">the persisted bendpoints, the two ends included</param>
+        /// <returns>the absolute route</returns>
+        private static IReadOnlyList<Point> ObliqueRoute(Box source, Box target, Point sourceReference, Point targetReference, List<(Point SourceRelative, Point TargetRelative)> bendpoints)
         {
-            if (!IsBorderNode(source) || !IsBorderNode(target))
+            var bends = new List<Point>();
+
+            for (var index = 1; index < bendpoints.Count - 1; index++)
             {
-                return sourceReference;
+                // A bend is persisted relative to both ends. The nearer end counts the most, which
+                // matters when the boxes are no longer as far apart as they were.
+                var weight = index / (bendpoints.Count - 1d);
+                var fromSource = sourceReference + bendpoints[index].SourceRelative;
+                var fromTarget = targetReference + bendpoints[index].TargetRelative;
+                var bend = WholePixels(new Point(fromSource.X + (weight * (fromTarget.X - fromSource.X)), fromSource.Y + (weight * (fromTarget.Y - fromSource.Y))));
+
+                if (!Covers(source, bend) && !Covers(target, bend))
+                {
+                    bends.Add(bend);
+                }
             }
 
-            if (IsVertical(sourceReference, targetReference))
+            var start = AttachTo(source, sourceReference, bends.Count > 0 ? bends[0] : targetReference);
+            var end = AttachTo(target, targetReference, bends.Count > 0 ? bends[^1] : start);
+
+            // A bend can lie on the border, right where the edge attaches.
+            var route = new List<Point> { WholePixels(start) };
+            foreach (var point in bends.Append(WholePixels(end)))
             {
-                return Math.Abs(targetReference.X - sourceReference.X) <= (source.Width ?? 0) / 2
-                    ? new Point(targetReference.X, sourceReference.Y)
-                    : sourceReference;
+                if (Math.Abs(point.X - route[^1].X) > 0.001 || Math.Abs(point.Y - route[^1].Y) > 0.001)
+                {
+                    route.Add(point);
+                }
             }
 
-            return Math.Abs(targetReference.Y - sourceReference.Y) <= (source.Height ?? 0) / 2
-                ? new Point(sourceReference.X, targetReference.Y)
-                : sourceReference;
+            // Where the borders of the two boxes cross or touch there is no line between them to
+            // draw, so join the two anchors.
+            return route.Count > 1 && (bends.Count > 0 || !Overlap(source, target))
+                ? route
+                : new[] { ClipToBoundary(source, sourceReference, targetReference), ClipToBoundary(target, targetReference, sourceReference) };
+        }
+
+        /// <summary>
+        /// Rounds a point of a route to whole pixels, as GMF does.
+        /// </summary>
+        /// <param name="point">the point</param>
+        /// <returns>the rounded point</returns>
+        private static Point WholePixels(Point point)
+        {
+            return new Point(Math.Floor(point.X + 0.5), Math.Floor(point.Y + 0.5));
+        }
+
+        /// <summary>
+        /// Whether two boxes overlap without one containing the other.
+        /// </summary>
+        /// <param name="first">the one box</param>
+        /// <param name="second">the other box</param>
+        /// <returns>true when they partly cover each other</returns>
+        private static bool Overlap(Box first, Box second)
+        {
+            return first.Position.X < second.Position.X + (second.Width ?? 0)
+                && second.Position.X < first.Position.X + (first.Width ?? 0)
+                && first.Position.Y < second.Position.Y + (second.Height ?? 0)
+                && second.Position.Y < first.Position.Y + (first.Height ?? 0)
+                && !Encloses(first, second)
+                && !Encloses(second, first);
+        }
+
+        /// <summary>
+        /// Whether a box lies entirely within another.
+        /// </summary>
+        /// <param name="outer">the box that may enclose the other</param>
+        /// <param name="inner">the box that may be enclosed</param>
+        /// <returns>true when no part of the inner box is outside the outer one</returns>
+        private static bool Encloses(Box outer, Box inner)
+        {
+            return Contains(outer, inner.Position)
+                && Contains(outer, inner.Position + new Point(inner.Width ?? 0, inner.Height ?? 0));
+        }
+
+        /// <summary>
+        /// Whether a box covers a bend, so that the route leaves it out. As in GMF, a bend on the left
+        /// or bottom border is not covered, and one on the top or right border is.
+        /// </summary>
+        /// <param name="box">the box at an end of the edge</param>
+        /// <param name="bend">the bend</param>
+        /// <returns>true when the bend is left out</returns>
+        private static bool Covers(Box box, Point bend)
+        {
+            return bend.X > box.Position.X
+                && bend.Y >= box.Position.Y
+                && bend.X <= box.Position.X + (box.Width ?? 0)
+                && bend.Y < box.Position.Y + (box.Height ?? 0);
+        }
+
+        /// <summary>
+        /// The point where an edge attaches to a box: where the line through the anchor and the next
+        /// point of the route crosses the border, on the side of that next point. An anchor that is
+        /// only slightly out of line is levelled first. A line that misses the box, as it can when
+        /// the anchor lies outside the box, is replaced by the one through the centre.
+        /// </summary>
+        /// <param name="box">the box the edge attaches to</param>
+        /// <param name="reference">the anchor reference point</param>
+        /// <param name="next">the point of the route next to the box</param>
+        /// <returns>the attachment point</returns>
+        private static Point AttachTo(Box box, Point reference, Point next)
+        {
+            var levelled = Math.Abs(next.X - reference.X) < StraightLineTolerance ? new Point(next.X, reference.Y)
+                : Math.Abs(next.Y - reference.Y) < StraightLineTolerance ? new Point(reference.X, next.Y)
+                : reference;
+
+            var centre = new Point(box.Position.X + ((box.Width ?? 0) / 2), box.Position.Y + ((box.Height ?? 0) / 2));
+
+            return BorderCrossing(box, levelled, next) ?? BorderCrossing(box, centre, next) ?? centre;
+        }
+
+        /// <summary>
+        /// The point where the line through two points crosses the border of a box.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <param name="from">a point of the line</param>
+        /// <param name="next">another point of the line</param>
+        /// <returns>the crossing nearest to <paramref name="next"/>, or <c>null</c> when the line misses the box</returns>
+        private static Point? BorderCrossing(Box box, Point from, Point next)
+        {
+            var left = box.Position.X;
+            var top = box.Position.Y;
+            var right = left + (box.Width ?? 0);
+            var bottom = top + (box.Height ?? 0);
+            var deltaX = next.X - from.X;
+            var deltaY = next.Y - from.Y;
+            var crossings = new List<Point>();
+
+            if (Math.Abs(deltaX) > 0.001)
+            {
+                crossings.AddRange(new[] { left, right }
+                    .Select(side => new Point(side, from.Y + ((side - from.X) * deltaY / deltaX)))
+                    .Where(point => point.Y >= top - CornerTolerance && point.Y <= bottom + CornerTolerance));
+            }
+
+            if (Math.Abs(deltaY) > 0.001)
+            {
+                crossings.AddRange(new[] { top, bottom }
+                    .Select(side => new Point(from.X + ((side - from.Y) * deltaX / deltaY), side))
+                    .Where(point => point.X >= left - CornerTolerance && point.X <= right + CornerTolerance));
+            }
+
+            return crossings.Count == 0
+                ? null
+                : crossings.OrderBy(point => Math.Abs(point.X - next.X) + Math.Abs(point.Y - next.Y)).First();
         }
 
         /// <summary>
@@ -1048,7 +1191,7 @@ namespace Auriga.Reporting.Builders
         /// </summary>
         /// <param name="box">the box</param>
         /// <returns>true when the notation view is a border node</returns>
-        private static bool IsBorderNode(Box box)
+        internal static bool IsBorderNode(Box box)
         {
             return box.NotationView.Type is NodeBorderNodeType or ContainerBorderNodeType;
         }
@@ -1134,11 +1277,14 @@ namespace Auriga.Reporting.Builders
                 return null;
             }
 
-            var route = SquareRoute(bendpoints.Select(bendpoint => sourceReference + bendpoint.SourceRelative).ToList());
-            if (route == null)
+            var squareRoute = SquareRoute(bendpoints.Select(bendpoint => sourceReference + bendpoint.SourceRelative).ToList());
+            if (squareRoute == null)
             {
                 return null;
             }
+
+            // Without the entries along a straight run, so that a segment always runs across the next.
+            var route = SimplifyRoute(squareRoute).ToList();
 
             var end = targetReference + bendpoints[^1].TargetRelative;
             var vertical = IsVertical(route[^2], route[^1]);
@@ -1172,7 +1318,7 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// Makes a persisted route exactly rectilinear, levelling the pixel of rounding a segment
+        /// Makes a persisted route exactly rectilinear, levelling the small deviation a segment
         /// can carry and dropping entries that repeat the point before them.
         /// </summary>
         /// <param name="points">the absolute persisted points</param>
