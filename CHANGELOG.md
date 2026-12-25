@@ -37,7 +37,10 @@ that ship no package, so they are not recorded here.
 - [CHG] a name that does not fit its element is cut off and ends in "...", as in Capella; the tooltip in the SVG has the full name. The labels of edges are not cut off
 - [ADD] ITextMetrics, which measures text to size elements and to wrap their labels, with TextMetrics as the default. ReportingBuilder.UsingTextMetrics replaces it, for example to measure with the real font
 - [ADD] IStackLayout, which lays out a container whose compartments are stacked below its title, such as a state with its regions, with StackLayout as the default. ReportingBuilder.UsingStackLayout replaces it
-- [CHG] the constructors of SvgExporter, TableBuilder, NodeDiagramBuilder and SequenceDiagramBuilder, and of their base class DiagramBuilderBase, take an ITextMetrics, and those of the last three an IStackLayout as well; code that calls them must add these, while code that uses ReportingBuilder does not change
+- [ADD] IEdgeRouter, which calculates the routes of the edges, with EdgeRouter as the default. ReportingBuilder.UsingEdgeRouter replaces it
+- [ADD] IEdgeLabelLayout, which places the labels of an edge along its route, with EdgeLabelLayout as the default. ReportingBuilder.UsingEdgeLabelLayout replaces it
+- [CHG] the constructors of SvgExporter, TableBuilder, NodeDiagramBuilder and SequenceDiagramBuilder, and of their base class DiagramBuilderBase, take an ITextMetrics. Those of the last three take an IStackLayout as well, and an IEdgeRouter and an IEdgeLabelLayout instead of the ILoggerFactory. Code that calls them must change, while code that uses ReportingBuilder does not
+- [CHG] the log messages about anchors and bendpoints that cannot be read have EdgeRouter as their category, instead of the builder of the diagram
 - [ADD] DiagramReportGenerator has a constructor that takes a delegate to register services, such as an ITextMetrics, a palette or an icon registry, on the ReportingScope of each run, and an optional one for the XmiReaderScope the model is loaded with. Until now a service registered with ReportingBuilder could not be used in a generated report
 
 ### mbse.Auriga.Tools
