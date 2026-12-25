@@ -30,6 +30,8 @@ that ship no package, so they are not recorded here.
 - [FIX] a state or mode is rendered at the size it has in Capella, with its title above its regions, a line between them, and each region over the full width; the box collapsed to a few pixels and its region covered the title. A functional chain shown inside another one shows its title above its contents too
 - [FIX] the name of a region, such as [Region1], is rendered in the region's top-left corner; it was left out
 - [FIX] a straight edge, such as a transition between states, is attached to its elements where Capella attaches it: an end that is less than 10 pixels out of line is levelled, so the edge is horizontal or vertical where it is in Capella, and an edge whose persisted anchor lies outside its element no longer starts or ends in the empty space beside it
+- [FIX] the labels of an edge, its name and those at its two ends, are rendered where the author of the diagram put them, and wrapped at the width they were given; they were placed on the line on a single row, where the labels of neighbouring edges covered each other
+- [ADD] Label.Center, the absolute centre of an edge's label
 - [FIX] the entry, do and exit activities of a state no longer repeat the name of the state above them
 
 ### mbse.Auriga.Tools

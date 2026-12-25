@@ -197,6 +197,47 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_edge_labels_render_around_their_persisted_center()
+        {
+            var edge = MakeEdge("transition", new List<Point> { new(0, 100), new(100, 100) });
+            edge.Label = new Label("IFE Operating Profile [Profile = ALL SERVICES]") { Center = new Point(300, 50), Width = 110 };
+            edge.BeginLabel = new Label("0..1") { Center = new Point(20, 80) };
+            edge.EndLabel = new Label("[1..*]") { Center = new Point(80, 80) };
+
+            var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box>(), new List<Edge> { edge })));
+            var texts = document.Descendants(Svg + "text").ToList();
+            var name = texts.Single(text => text.Elements(Svg + "tspan").Any());
+            var lines = name.Elements(Svg + "tspan").ToList();
+            var fontSize = (double)name.Attribute("font-size")!;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(lines, Has.Count.GreaterThan(1), "a persisted width wraps the label");
+                Assert.That(string.Join(" ", lines.Select(line => line.Value)), Is.EqualTo(edge.Label.Text), "and no text is lost");
+                Assert.That(lines.Select(line => (string?)line.Attribute("x")), Is.All.EqualTo("300"));
+                Assert.That((double)name.Attribute("y")! + ((((lines.Count - 1) * 1.2) - 1) * fontSize / 2), Is.EqualTo(50).Within(0.01), "the block is centred vertically");
+                Assert.That(texts.Select(text => (string?)text.Attribute("x")), Is.SupersetOf(new[] { "20", "80" }), "the end labels sit at their centre too");
+            });
+        }
+
+        [Test]
+        public void Verify_that_an_edge_label_and_its_icon_are_centred_together()
+        {
+            var edge = MakeEdge("exchange", new List<Point> { new(0, 100), new(100, 100) });
+            edge.Label = new Label("Audio") { Center = new Point(50, 90), IconPath = "Class.png" };
+
+            var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box>(), new List<Edge> { edge })));
+            var icon = document.Descendants(Svg + "image").Single();
+            var text = document.Descendants(Svg + "text").Single();
+            var textWidth = "Audio".Length * (double)text.Attribute("font-size")! * 0.6;
+
+            var left = (double)icon.Attribute("x")!;
+            var right = (double)text.Attribute("x")! + (textWidth / 2);
+
+            Assert.That((left + right) / 2, Is.EqualTo(50).Within(0.01));
+        }
+
+        [Test]
         public void Verify_that_edge_end_labels_render_backed_off_from_the_route_ends()
         {
             var edge = MakeEdge("association", new List<Point> { new(0, 100), new(100, 100) });

@@ -136,6 +136,12 @@ namespace Auriga.Reporting.Builders
             // coincident line with their labels stacked; fan them into distinct parallel routes.
             SeparateCoincidentEdges(edges);
 
+            // A label is placed relative to the route of its edge, so only once that is final.
+            foreach (var edge in edges)
+            {
+                EdgeLabelLayout.Apply(edge, this is ISequenceDiagramBuilder);
+            }
+
             return new Diagram(siriusDiagram.Id ?? string.Empty, rootBoxes, edges, siriusDiagram, notationDiagram)
             {
                 Name = name,
