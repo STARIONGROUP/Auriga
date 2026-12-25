@@ -25,12 +25,13 @@ namespace Auriga.Reporting.Generators
     /// straight to it.
     /// </summary>
     /// <remarks>
-    /// A caller who wants to substitute a service — a palette, a style resolver, a tooltip
-    /// resolver, an icon registry — should compose the pipeline with
-    /// <see cref="ReportingBuilder"/> and drive <see cref="IDiagramBuilder"/> and the exporters
-    /// directly. This generator deliberately owns its composition, because the directory a model's
-    /// own artwork resolves against is only known once the path is in hand, and a container cannot
-    /// be reconfigured after it is built.
+    /// The default <see cref="DiagramReportGenerator"/> composes its services per run, because the
+    /// directory a model's own artwork resolves against is only known once the path is in hand, and
+    /// a container cannot be reconfigured after it is built. A caller who wants to substitute a
+    /// service — a palette, a style resolver, text metrics, an icon registry — therefore gives its
+    /// constructor a delegate that registers it on the scope of each run. A caller who wants the
+    /// object model as well composes the pipeline with <see cref="ReportingBuilder"/>, and drives
+    /// <see cref="IDiagramBuilder"/> and the exporters directly.
     /// </remarks>
     public interface IDiagramReportGenerator
     {

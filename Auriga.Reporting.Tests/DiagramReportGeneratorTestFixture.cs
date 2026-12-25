@@ -17,7 +17,9 @@ namespace Auriga.Reporting.Tests
     using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Generators;
     using Auriga.Reporting.Model;
+    using Auriga.Xmi;
 
+    using Microsoft.Extensions.Logging;
     using Microsoft.Extensions.Logging.Abstractions;
 
     using NUnit.Framework;
@@ -56,6 +58,7 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(() => new DiagramReportGenerator(null!), Throws.ArgumentNullException);
+                Assert.That(() => new DiagramReportGenerator(null!, reporting => { }), Throws.ArgumentNullException);
                 Assert.That(() => this.generator.Generate(null!, Output("guards")), Throws.ArgumentNullException);
                 Assert.That(() => this.generator.Generate(this.coffeeMachine, null!), Throws.ArgumentNullException);
                 Assert.That(() => this.generator.Query(null!), Throws.ArgumentNullException);
@@ -122,6 +125,50 @@ namespace Auriga.Reporting.Tests
                 Assert.That(filtered.Count, Is.LessThan(all.Count), "the filter admits fewer than everything");
                 Assert.That(filtered, Has.All.Matches<Diagram>(diagram => diagram.Name!.StartsWith("[ES]", StringComparison.Ordinal)));
                 Assert.That(written, Has.Count.EqualTo(filtered.Count));
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_substituted_service_is_used_in_the_report()
+        {
+            var runs = 0;
+            var substituting = new DiagramReportGenerator(
+                NullLoggerFactory.Instance,
+                reporting =>
+                {
+                    runs++;
+                    reporting.UsingTextMetrics(new FixedTextMetrics());
+                });
+
+            var options = new DiagramReportOptions { Formats = DiagramFormats.Svg, NameFilter = "*make coffee*" };
+            var written = substituting.Generate(this.coffeeMachine, Output("substituted"), options);
+            var again = substituting.Generate(this.coffeeMachine, Output("substituted-again"), options);
+            var listed = substituting.Query(this.coffeeMachine, options);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(written, Is.Not.Empty);
+                Assert.That(written, Has.All.Matches<FileInfo>(file => File.ReadAllText(file.FullName).Contains(FixedTextMetrics.Line)));
+                Assert.That(again.Select(file => File.ReadAllText(file.FullName)), Is.EqualTo(written.Select(file => File.ReadAllText(file.FullName))));
+                Assert.That(listed, Has.Count.EqualTo(written.Count));
+                Assert.That(runs, Is.EqualTo(3), "every run has a scope of its own to configure, a query too");
+            });
+        }
+
+        [Test]
+        public void Verify_that_what_the_caller_registers_replaces_what_the_generator_registers()
+        {
+            using var own = new RecordingLoggerFactory();
+            using var supplied = new RecordingLoggerFactory();
+            var substituting = new DiagramReportGenerator(own, reporting => reporting.WithLogger(supplied), reading => reading.WithLogger(supplied));
+
+            substituting.Generate(this.coffeeMachine, Output("replaced"), new DiagramReportOptions { Formats = DiagramFormats.Svg });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(own.Categories, Is.EqualTo(new[] { typeof(DiagramReportGenerator).FullName }), "only the generator itself still uses its own factory");
+                Assert.That(supplied.Categories, Does.Contain(typeof(SvgExporter).FullName), "the reporting scope");
+                Assert.That(supplied.Categories, Does.Contain(typeof(AirdModelLoader).FullName), "and the reader scope");
             });
         }
 
@@ -198,6 +245,73 @@ namespace Auriga.Reporting.Tests
         private static DirectoryInfo Output(string name)
         {
             return new DirectoryInfo(Path.Combine(TestContext.CurrentContext.WorkDirectory, "generator", name));
+        }
+
+        /// <summary>
+        /// An <see cref="ITextMetrics"/> that splits every text into the same two lines, so a test can
+        /// find them in what was written.
+        /// </summary>
+        private sealed class FixedTextMetrics : ITextMetrics
+        {
+            /// <summary>
+            /// The first line of every text.
+            /// </summary>
+            internal const string Line = "substituted line";
+
+            /// <inheritdoc/>
+            public double Width(string? text, double points, bool bold = false)
+            {
+                return 50;
+            }
+
+            /// <inheritdoc/>
+            public double LineHeight(double points)
+            {
+                return 2 * points;
+            }
+
+            /// <inheritdoc/>
+            public double MiddleToBaseline(double points)
+            {
+                return points;
+            }
+
+            /// <inheritdoc/>
+            public IReadOnlyList<string> Wrap(string text, double width, double points, bool bold = false, double height = double.PositiveInfinity)
+            {
+                return new[] { Line, "second" };
+            }
+        }
+
+        /// <summary>
+        /// An <see cref="ILoggerFactory"/> that records which services asked it for a logger.
+        /// </summary>
+        private sealed class RecordingLoggerFactory : ILoggerFactory
+        {
+            /// <summary>
+            /// Gets the categories of the loggers that were created.
+            /// </summary>
+            internal List<string> Categories { get; } = new();
+
+            /// <inheritdoc/>
+            public ILogger CreateLogger(string categoryName)
+            {
+                this.Categories.Add(categoryName);
+
+                return NullLogger.Instance;
+            }
+
+            /// <inheritdoc/>
+            public void AddProvider(ILoggerProvider provider)
+            {
+                // The factory only records.
+            }
+
+            /// <inheritdoc/>
+            public void Dispose()
+            {
+                // The factory holds nothing.
+            }
         }
     }
 }
