@@ -171,8 +171,8 @@ namespace Auriga.Reporting.Tests
             {
                 Assert.That(diagram.Name, Is.EqualTo("synthetic"));
                 Assert.That(parent.Position, Is.EqualTo(new Point(100, 50)));
-                Assert.That(parent.Width, Is.EqualTo(200));
-                Assert.That(parent.Height, Is.EqualTo(120));
+                Assert.That(parent.Width, Is.EqualTo(198), "a persisted size includes a shadow of 2");
+                Assert.That(parent.Height, Is.EqualTo(118));
 
                 // The child's persisted (10, 20) is relative to its parent; its -1 height is
                 // unpersisted, so it is synthesized from the label (a line of 12.8 + title padding)

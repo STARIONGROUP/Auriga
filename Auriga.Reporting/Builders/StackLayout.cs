@@ -55,12 +55,6 @@ namespace Auriga.Reporting.Builders
         private const double DefaultCompartmentSize = 40;
 
         /// <summary>
-        /// The width of the shadow to the right of and below a container. A persisted size includes
-        /// it, but the box that is drawn, and that edges attach to, does not.
-        /// </summary>
-        private const double ShadowSize = 2;
-
-        /// <summary>
         /// The position of a region's name within the region.
         /// </summary>
         private static readonly Point RegionNameOffset = new(5, 6);
@@ -114,12 +108,6 @@ namespace Auriga.Reporting.Builders
             var compartments = Compartments(box)
                 .Select(compartment => (Box: compartment, Persisted: DiagramBuilderBase.Size(compartment.NotationView.LayoutConstraint)))
                 .ToList();
-
-            if (box.SiriusElement is not SiriusDiagramModel.IDNodeContainer { OwnedStyle: SiriusDiagramModel.IWorkspaceImage })
-            {
-                box.Width -= ShadowSize;
-                box.Height -= ShadowSize;
-            }
 
             var titleWidth = this.textMetrics.Width(box.Label!.Text.Trim(), box.Style.Resolved.FontSize);
             var width = box.Width - (2 * SideMargin)
@@ -219,8 +207,8 @@ namespace Auriga.Reporting.Builders
             return compartment.Children.Count == 0
                 ? new Point(0, 0)
                 : new Point(
-                    compartment.Children.Max(child => child.Position.X + (child.Width ?? 0)) - compartment.Position.X,
-                    compartment.Children.Max(child => child.Position.Y + (child.Height ?? 0)) - compartment.Position.Y);
+                    compartment.Children.Max(child => DiagramBuilderBase.Extent(child).X) - compartment.Position.X,
+                    compartment.Children.Max(child => DiagramBuilderBase.Extent(child).Y) - compartment.Position.Y);
         }
 
         /// <summary>

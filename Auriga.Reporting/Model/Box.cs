@@ -63,12 +63,14 @@ namespace Auriga.Reporting.Model
 
         /// <summary>
         /// Gets or sets the persisted width, or <c>null</c> when the diagram stores no width (the
-        /// renderer computes a default).
+        /// renderer computes a default). The shadow that Sirius counts in the persisted size of a
+        /// container or list is not included.
         /// </summary>
         public double? Width { get; set; }
 
         /// <summary>
-        /// Gets or sets the persisted height, or <c>null</c> when the diagram stores no height.
+        /// Gets or sets the persisted height, or <c>null</c> when the diagram stores no height. As for
+        /// <see cref="Width"/>, the shadow is not included.
         /// </summary>
         public double? Height { get; set; }
 
