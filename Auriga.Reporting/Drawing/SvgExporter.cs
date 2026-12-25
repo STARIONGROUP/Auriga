@@ -721,7 +721,7 @@ namespace Auriga.Reporting.Drawing
                 this.AddMidpointLabel(group, edge, label, style);
             }
 
-            AddEndLabels(group, edge, style);
+            this.AddEndLabels(group, edge, style);
 
             return group;
         }
@@ -758,6 +758,12 @@ namespace Auriga.Reporting.Drawing
         /// <param name="style">the edge's resolved style</param>
         private void AddMidpointLabel(XElement group, Edge edge, Label label, ResolvedStyle style)
         {
+            if (label.Center is { } center)
+            {
+                this.AddCenteredLabel(group, label, center, style);
+                return;
+            }
+
             var (midpoint, vertical) = Midpoint(edge.Route);
             var icon = label.IconPath == null ? null : this.iconRegistry.Resolve(label.IconPath);
             var iconSpace = icon == null ? 0 : DiagramBuilderBase.LabelIconSpace;
@@ -788,24 +794,70 @@ namespace Auriga.Reporting.Drawing
         }
 
         /// <summary>
-        /// Adds the edge's begin and end labels, each backed off from its route end.
+        /// Adds an edge label around its persisted centre, wrapped when it persists a width, with
+        /// its icon, if any, before the first line.
+        /// </summary>
+        /// <param name="group">the edge group the label is added to</param>
+        /// <param name="label">the label</param>
+        /// <param name="center">the centre of the label</param>
+        /// <param name="style">the edge's resolved style</param>
+        private void AddCenteredLabel(XElement group, Label label, Point center, ResolvedStyle style)
+        {
+            var icon = label.IconPath == null ? null : this.iconRegistry.Resolve(label.IconPath);
+            var iconSpace = icon == null ? 0 : DiagramBuilderBase.LabelIconSpace;
+
+            var lines = WrapLines(label.Text, label.Width is { } width ? Math.Max(1, width - iconSpace) : NoWrapWidth, style);
+            var firstBaseline = center.Y + (style.FontSize / 2) - ((lines.Count - 1) * style.FontSize * 1.2 / 2);
+            var textCenter = center.X + (iconSpace / 2);
+
+            if (icon != null)
+            {
+                var longest = lines.Max(line => line.Length) * style.FontSize * LabelGlyphRatio;
+                group.Add(BuildLabelIcon(icon, textCenter - (longest / 2) - iconSpace, firstBaseline));
+            }
+
+            var text = BuildText(label.Text, textCenter, firstBaseline, MiddleAnchor, style);
+            AddWrappedLines(text, lines, textCenter);
+
+            group.Add(text);
+        }
+
+        /// <summary>
+        /// Adds the edge's begin and end labels: at their persisted centre, or else each backed off
+        /// from its route end.
         /// </summary>
         /// <param name="group">the edge group the labels are added to</param>
         /// <param name="edge">the edge being rendered</param>
         /// <param name="style">the edge's resolved style</param>
-        private static void AddEndLabels(XElement group, Edge edge, ResolvedStyle style)
+        private void AddEndLabels(XElement group, Edge edge, ResolvedStyle style)
         {
-            if (edge.BeginLabel is { } beginLabel)
+            this.AddEndLabel(group, edge.BeginLabel, edge.Route[0], edge.Route[1], style);
+            this.AddEndLabel(group, edge.EndLabel, edge.Route[^1], edge.Route[^2], style);
+        }
+
+        /// <summary>
+        /// Adds the label at one end of an edge.
+        /// </summary>
+        /// <param name="group">the edge group the label is added to</param>
+        /// <param name="label">the label, or <c>null</c> when the edge has none at this end</param>
+        /// <param name="end">the route's end point</param>
+        /// <param name="toward">the adjacent route point</param>
+        /// <param name="style">the edge's resolved style</param>
+        private void AddEndLabel(XElement group, Label? label, Point end, Point toward, ResolvedStyle style)
+        {
+            if (label == null)
             {
-                var at = BackOff(edge.Route[0], edge.Route[1]);
-                group.Add(BuildText(beginLabel.Text, at.X, at.Y - 2, MiddleAnchor, style));
+                return;
             }
 
-            if (edge.EndLabel is { } endLabel)
+            if (label.Center is { } center)
             {
-                var at = BackOff(edge.Route[^1], edge.Route[^2]);
-                group.Add(BuildText(endLabel.Text, at.X, at.Y - 2, MiddleAnchor, style));
+                this.AddCenteredLabel(group, label, center, style);
+                return;
             }
+
+            var at = BackOff(end, toward);
+            group.Add(BuildText(label.Text, at.X, at.Y - 2, MiddleAnchor, style));
         }
 
         /// <summary>

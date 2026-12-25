@@ -37,6 +37,13 @@ namespace Auriga.Reporting.Model
         public Point? Position { get; set; }
 
         /// <summary>
+        /// Gets or sets the absolute centre of an edge's label, or <c>null</c> when the edge persists
+        /// no geometry for it (the renderer places it). Not used for the label of a box, whose
+        /// top-left corner is its <see cref="Position"/>.
+        /// </summary>
+        public Point? Center { get; set; }
+
+        /// <summary>
         /// Gets or sets the persisted width of the label, or <c>null</c> when unset.
         /// </summary>
         public double? Width { get; set; }
