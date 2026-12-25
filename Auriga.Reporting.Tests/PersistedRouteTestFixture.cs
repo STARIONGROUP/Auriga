@@ -124,6 +124,76 @@ namespace Auriga.Reporting.Tests
             Assert.That(route, Is.EqualTo(new[] { new Point(50, 60), new Point(50, 110) }));
         }
 
+        [TestCase(9, 0, TestName = "Verify_that_a_straight_edge_less_than_ten_pixels_out_of_line_is_level")]
+        [TestCase(20, 7, TestName = "Verify_that_a_straight_edge_further_out_of_line_is_slanted")]
+        public void Verify_the_slope_of_a_straight_edge(int offset, double expectedRise)
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(300, offset, 100, 60), string.Empty, "straight");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(route[0].X, Is.EqualTo(100));
+                Assert.That(route[^1].X, Is.EqualTo(300));
+                Assert.That(route[^1].Y - route[0].Y, expectedRise == 0 ? Is.EqualTo(0).Within(0.001) : Is.GreaterThan(1));
+            });
+        }
+
+        [Test]
+        public void Verify_that_the_ends_of_a_straight_edge_are_level_with_its_bends()
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(300, 100, 100, 60), "[0, 0, -300, -100]$[150, 7, -150, -93]$[150, 95, -150, -5]$[300, 100, 0, 0]", "straight");
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(100, 37), new Point(200, 37), new Point(200, 125), new Point(300, 125) }));
+        }
+
+        [Test]
+        public void Verify_that_a_bend_is_weighted_between_the_two_ends()
+        {
+            // The boxes were 60 pixels closer together when the bends were persisted.
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(300, 200, 100, 60), "[0, 0, -240, -200]$[0, 100, -240, -100]$[240, 100, 0, -100]$[240, 200, 0, 0]", "straight");
+
+            Assert.That(route.Skip(1).Take(2), Is.EqualTo(new[] { new Point(70, 130), new Point(330, 130) }).Using<Point>((one, other) => Math.Abs(one.X - other.X) < 0.001 && Math.Abs(one.Y - other.Y) < 0.001));
+        }
+
+        [TestCase("[0, 0, -300, 0]$[30, 10, -270, 10]$[150, 10, -150, 10]$[300, 0, 0, 0]", TestName = "Verify_that_a_bend_inside_a_box_is_left_out")]
+        [TestCase("[0, 0, -300, 0]$[150, 10, -150, 10]$[270, 10, -30, 10]$[300, 0, 0, 0]", TestName = "Verify_that_a_bend_inside_the_target_is_left_out")]
+        public void Verify_the_bends_outside_the_boxes(string points)
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(300, 0, 100, 60), points, "straight");
+
+            Assert.That(route, Has.Count.EqualTo(3));
+        }
+
+        [Test]
+        public void Verify_that_a_bend_on_the_border_keeps_the_edge_level()
+        {
+            var route = this.Route(Bounds(300, 0, 100, 60), Bounds(0, 0, 100, 60), "[-28, -45, 250, 5]$[-28, -45, 250, 5]$[-50, -45, 228, 5]$[-200, -45, 78, 5]", "straight", "(0.28,1.3333333333)", "(0.5,0.5)");
+
+            Assert.That(route[0].X, Is.EqualTo(300).Within(0.001));
+            Assert.That(route.All(point => Math.Abs(point.Y - 35) < 0.001), Is.True, string.Join(" ", route));
+        }
+
+        [Test]
+        public void Verify_that_an_edge_with_an_anchor_outside_its_box_starts_at_the_box()
+        {
+            var facing = this.Route(Bounds(0, 0, 100, 60), Bounds(300, 0, 100, 60), string.Empty, "straight", "(1.5,0.5)", "(0.5,0.5)");
+            var missing = this.Route(Bounds(0, 0, 100, 60), Bounds(300, 0, 100, 60), string.Empty, "straight", "(0.5,3)", "(0.5,0.5)");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(facing[0], Is.EqualTo(new Point(100, 30)));
+                Assert.That(missing[0], Is.EqualTo(new Point(100, 30)), "a line that misses the box is replaced by the one through its centre");
+            });
+        }
+
+        [Test]
+        public void Verify_that_an_edge_between_overlapping_boxes_joins_their_anchors()
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(80, 20, 100, 60), string.Empty, "straight");
+
+            Assert.That(route[0], Is.Not.EqualTo(route[^1]));
+        }
+
         [Test]
         public void Verify_that_a_custom_anchor_keeps_its_fraction()
         {

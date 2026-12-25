@@ -91,9 +91,10 @@ namespace Auriga.Reporting.Tests
                 Assert.That(modes, Is.Not.Empty, "the state machine renders its modes");
                 Assert.That(modes, Has.All.Matches<Box>(mode => mode.Width > 10 && mode.Height > 10), "no mode collapses to the default footprint");
 
-                // Its single Region child persists 319x414; the mode takes that content extent.
-                Assert.That(interrupted.Width, Is.EqualTo(319).Within(1), "the mode sizes to its region's width");
-                Assert.That(interrupted.Height, Is.EqualTo(414).Within(1), "the mode sizes to its region's height");
+                // Its single region persists 319x414. Capella saved this mode as 323x444 in the diagram
+                // where it did persist a size, which includes a shadow of 2 pixels.
+                Assert.That(interrupted.Width, Is.EqualTo(321).Within(0.001), "the mode is as wide as its region and its border");
+                Assert.That(interrupted.Height, Is.EqualTo(442).Within(0.001), "the mode is as high as its title band and its region");
             });
         }
     }
