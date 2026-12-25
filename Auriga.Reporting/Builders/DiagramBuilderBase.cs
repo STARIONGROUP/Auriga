@@ -269,6 +269,12 @@ namespace Auriga.Reporting.Builders
             Attach(box, node, parentBox, siblings, viewToBox);
             box.Tooltip = this.tooltipResolver.Resolve(box);
 
+            // Whether there is a shadow depends on the container of the box too. A size that is not
+            // persisted stays unknown.
+            var shadow = Shadow(box);
+            box.Width -= shadow;
+            box.Height -= shadow;
+
             foreach (var child in node.PersistedChildren)
             {
                 this.BuildNode(child, position, box, siriusElement, siblings, viewToBox);
@@ -280,6 +286,49 @@ namespace Auriga.Reporting.Builders
             {
                 this.ApplyListContainerLayout(box);
             }
+        }
+
+        /// <summary>
+        /// The width of the shadow Sirius draws to the right of and below a container or list. The
+        /// persisted size includes it, but the box that is drawn, and that edges and ports attach to,
+        /// does not. The compartments of a stacked container have no shadow, and neither does a
+        /// container drawn as an image, a combined fragment or one of its operands.
+        /// </summary>
+        /// <param name="box">the box, attached to its container</param>
+        /// <returns>the width, in pixels; zero for a box without a shadow</returns>
+        internal static double Shadow(Box box)
+        {
+            var style = box.SiriusElement switch
+            {
+                SiriusDiagramModel.IDNodeContainer container => container.OwnedStyle,
+                SiriusDiagramModel.IDNodeList list => list.OwnedStyle,
+                _ => null,
+            };
+
+            var isCompartment = box.Parent?.SiriusElement is SiriusDiagramModel.IDNodeContainer
+            {
+                ChildrenPresentation: SiriusDiagramModel.ContainerLayout.VerticalStack or SiriusDiagramModel.ContainerLayout.HorizontalStack,
+            };
+
+            return box.SiriusElement is not SiriusDiagramModel.IDDiagramElementContainer
+                || isCompartment
+                || style is SiriusDiagramModel.IWorkspaceImage
+                || box.SemanticElement is Auriga.Model.Interaction.ICombinedFragment or Auriga.Model.Interaction.IInteractionOperand
+                ? 0
+                : ShadowSize;
+        }
+
+        /// <summary>
+        /// The point a box extends to, its shadow included: a container without a persisted size is
+        /// large enough for the shadows of its contents.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <returns>the absolute bottom-right corner</returns>
+        internal static Point Extent(Box box)
+        {
+            var shadow = Shadow(box);
+
+            return box.Position + new Point((box.Width ?? 0) + shadow, (box.Height ?? 0) + shadow);
         }
 
         /// <summary>
@@ -339,6 +388,11 @@ namespace Auriga.Reporting.Builders
 
             return $"{semanticElement.GetType().Name}.png";
         }
+
+        /// <summary>
+        /// The width of the shadow of a container.
+        /// </summary>
+        private const double ShadowSize = 2;
 
         /// <summary>
         /// The height a box needs for its label beyond the line of text itself.
@@ -541,14 +595,14 @@ namespace Auriga.Reporting.Builders
 
             if (box.Width == null)
             {
-                var childrenRight = box.Children.Count == 0 ? box.Position.X : box.Children.Max(child => child.Position.X + (child.Width ?? 0));
+                var childrenRight = box.Children.Count == 0 ? box.Position.X : box.Children.Max(child => Extent(child).X);
                 var fromLabel = box.Label == null ? 0 : this.TextWidth(box.Label, box) + (2 * ListItemIndent);
                 box.Width = Math.Max(Math.Max(childrenRight - box.Position.X, fromLabel), MinNodeSize);
             }
 
             if (box.Height == null)
             {
-                var childrenBottom = box.Children.Count == 0 ? box.Position.Y : box.Children.Max(child => child.Position.Y + (child.Height ?? 0));
+                var childrenBottom = box.Children.Count == 0 ? box.Position.Y : box.Children.Max(child => Extent(child).Y);
                 var fromLabel = box.Label == null ? 0 : this.textMetrics.LineHeight(box.Style.Resolved.FontSize) + ListTitlePadding;
                 box.Height = Math.Max(Math.Max(childrenBottom - box.Position.Y, fromLabel), MinNodeSize);
             }
