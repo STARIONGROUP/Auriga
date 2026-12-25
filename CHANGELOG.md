@@ -33,6 +33,11 @@ that ship no package, so they are not recorded here.
 - [FIX] the labels of an edge, its name and those at its two ends, are rendered where the author of the diagram put them, and wrapped at the width they were given; they were placed on the line on a single row, where the labels of neighbouring edges covered each other
 - [ADD] Label.Center, the absolute centre of an edge's label
 - [FIX] the entry, do and exit activities of a state no longer repeat the name of the state above them
+- [FIX] text is rendered at the size it has in Capella; it was 25 percent too small, because font sizes in points were used as pixels. The icons in front of names have Capella's size too. Class boxes are as high as in Capella, and class boxes and tables become somewhat larger to hold the text
+- [CHG] a name that does not fit its element is cut off and ends in "...", as in Capella; the tooltip in the SVG has the full name. The labels of edges are not cut off
+- [ADD] ITextMetrics, which measures text to size elements and to wrap their labels, with TextMetrics as the default. ReportingBuilder.UsingTextMetrics replaces it, for example to measure with the real font
+- [ADD] IStackLayout, which lays out a container whose compartments are stacked below its title, such as a state with its regions, with StackLayout as the default. ReportingBuilder.UsingStackLayout replaces it
+- [CHG] the constructors of SvgExporter, TableBuilder, NodeDiagramBuilder and SequenceDiagramBuilder, and of their base class DiagramBuilderBase, take an ITextMetrics, and those of the last three an IStackLayout as well; code that calls them must add these, while code that uses ReportingBuilder does not change
 
 ### mbse.Auriga.Tools
 

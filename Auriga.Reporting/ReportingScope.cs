@@ -68,6 +68,8 @@ namespace Auriga.Reporting
             this.ContainerBuilder.RegisterType<CapellaDefaultPalette>().As<ICapellaDefaultPalette>().SingleInstance();
             this.ContainerBuilder.RegisterType<StyleResolver>().As<IStyleResolver>().SingleInstance();
             this.ContainerBuilder.RegisterType<TooltipResolver>().As<ITooltipResolver>().SingleInstance();
+            this.ContainerBuilder.RegisterType<TextMetrics>().As<ITextMetrics>().SingleInstance();
+            this.ContainerBuilder.RegisterType<StackLayout>().As<IStackLayout>().SingleInstance();
             this.ContainerBuilder.RegisterInstance(EmptyProjectImageRegistry.Instance).As<IProjectImageRegistry>().ExternallyOwned();
             this.ContainerBuilder.RegisterInstance(NullLoggerFactory.Instance).As<ILoggerFactory>().ExternallyOwned();
 

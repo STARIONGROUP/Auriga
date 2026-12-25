@@ -232,6 +232,56 @@ namespace Auriga.Reporting
         }
 
         /// <summary>
+        /// Configures the composed builders and the SVG exporter to measure text with the supplied
+        /// <see cref="ITextMetrics"/>, replacing the default <see cref="TextMetrics"/> — the override
+        /// a caller uses to measure with the real font instead of an estimate.
+        /// </summary>
+        /// <param name="scope">the scope to register the text metrics on</param>
+        /// <param name="textMetrics">the measurer that boxes are sized, and labels wrapped, with</param>
+        /// <returns>the same scope, for chaining</returns>
+        /// <exception cref="ArgumentNullException">the scope or the text metrics are null</exception>
+        public static ReportingScope UsingTextMetrics(this ReportingScope scope, ITextMetrics textMetrics)
+        {
+            if (scope == null)
+            {
+                throw new ArgumentNullException(nameof(scope));
+            }
+
+            if (textMetrics == null)
+            {
+                throw new ArgumentNullException(nameof(textMetrics));
+            }
+
+            scope.ContainerBuilder.RegisterInstance(textMetrics).As<ITextMetrics>().ExternallyOwned();
+            return scope;
+        }
+
+        /// <summary>
+        /// Configures the composed builders to lay out a container whose compartments are stacked
+        /// below its title, such as a state with its regions, with the supplied
+        /// <see cref="IStackLayout"/>, replacing the default <see cref="StackLayout"/>.
+        /// </summary>
+        /// <param name="scope">the scope to register the layout on</param>
+        /// <param name="stackLayout">the layout of the stacked containers</param>
+        /// <returns>the same scope, for chaining</returns>
+        /// <exception cref="ArgumentNullException">the scope or the layout is null</exception>
+        public static ReportingScope UsingStackLayout(this ReportingScope scope, IStackLayout stackLayout)
+        {
+            if (scope == null)
+            {
+                throw new ArgumentNullException(nameof(scope));
+            }
+
+            if (stackLayout == null)
+            {
+                throw new ArgumentNullException(nameof(stackLayout));
+            }
+
+            scope.ContainerBuilder.RegisterInstance(stackLayout).As<IStackLayout>().ExternallyOwned();
+            return scope;
+        }
+
+        /// <summary>
         /// Builds a fully-wired <see cref="IDiagramBuilder"/> — the dispatcher over the
         /// per-representation-kind builders, and the entry point of the rendering pipeline.
         /// </summary>

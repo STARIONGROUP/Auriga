@@ -44,8 +44,9 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(() => new SvgExporter(null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
-                Assert.That(() => new SvgExporter(new CapellaIconRegistry(NullLoggerFactory.Instance), null!), Throws.ArgumentNullException);
+                Assert.That(() => new SvgExporter(null!, new TextMetrics(), NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new SvgExporter(new CapellaIconRegistry(NullLoggerFactory.Instance), null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new SvgExporter(new CapellaIconRegistry(NullLoggerFactory.Instance), new TextMetrics(), null!), Throws.ArgumentNullException);
                 Assert.That(() => this.SvgExporter.Export(null!), Throws.ArgumentNullException);
                 Assert.That(() => this.SvgExporter.Export(null!, new MemoryStream()), Throws.ArgumentNullException);
                 Assert.That(() => this.SvgExporter.Export(diagram, (Stream)null!), Throws.ArgumentNullException);
@@ -160,7 +161,7 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That((double)text.Attribute("y")!, Is.LessThan(690), "the title sits in the top band, not the box center");
+                Assert.That((double)text.Attribute("y")!, Is.LessThan(695), "the title sits in the top band, not the box center");
                 Assert.That((string?)text.Attribute("text-anchor"), Is.EqualTo("middle"));
                 Assert.That((double)icon.Attribute("y")!, Is.LessThan(690), "the icon sits at the top too");
                 Assert.That((double)icon.Attribute("x")!, Is.GreaterThan(485), "the icon is clamped inside the box, clear of the left-border port at x=483");
@@ -186,14 +187,27 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 Assert.That((string?)icon.Attribute("x"), Is.EqualTo("10"), "the icon sits at the label position");
-                Assert.That((string?)icon.Attribute("y"), Is.EqualTo("8"), "vertically centered on the text line");
-                Assert.That((string?)icon.Attribute("width"), Is.EqualTo("12"));
+                Assert.That((string?)icon.Attribute("y"), Is.EqualTo("8.933"), "vertically centered on the text line");
+                Assert.That((string?)icon.Attribute("width"), Is.EqualTo("16"), "the size of an icon in Capella");
                 Assert.That((string?)icon.Attribute("href"), Does.StartWith("data:image/png;base64,"));
-                Assert.That((string?)text.Attribute("x"), Is.EqualTo("24"), "the text shifts right of the icon");
+                Assert.That((string?)text.Attribute("x"), Is.EqualTo("29"), "the text shifts right of the icon");
 
                 Assert.That(plainGroup.Element(Svg + "image"), Is.Null, "an unresolvable icon renders text only");
                 Assert.That((string?)plainGroup.Element(Svg + "text")!.Attribute("x"), Is.EqualTo("210"), "and the text does not shift");
             });
+        }
+
+        [TestCase(8, "10.667")]
+        [TestCase(9, "12")]
+        public void Verify_that_a_font_size_in_points_is_written_in_pixels(double points, string pixels)
+        {
+            var box = MakeBox("box", 0, 0, 200, 50);
+            box.Label = new Label("Passenger");
+            box.Style.Resolved.FontSize = points;
+
+            var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box> { box }, new List<Edge>())));
+
+            Assert.That((string?)document.Descendants(Svg + "text").Single().Attribute("font-size"), Is.EqualTo(pixels));
         }
 
         [Test]
@@ -215,7 +229,7 @@ namespace Auriga.Reporting.Tests
                 Assert.That(lines, Has.Count.GreaterThan(1), "a persisted width wraps the label");
                 Assert.That(string.Join(" ", lines.Select(line => line.Value)), Is.EqualTo(edge.Label.Text), "and no text is lost");
                 Assert.That(lines.Select(line => (string?)line.Attribute("x")), Is.All.EqualTo("300"));
-                Assert.That((double)name.Attribute("y")! + ((((lines.Count - 1) * 1.2) - 1) * fontSize / 2), Is.EqualTo(50).Within(0.01), "the block is centred vertically");
+                Assert.That((double)name.Attribute("y")! + ((((lines.Count - 1) * 1.2) - 0.7) * fontSize / 2), Is.EqualTo(50).Within(0.01), "the block is centred vertically, on the middle of its capitals");
                 Assert.That(texts.Select(text => (string?)text.Attribute("x")), Is.SupersetOf(new[] { "20", "80" }), "the end labels sit at their centre too");
             });
         }
@@ -229,7 +243,7 @@ namespace Auriga.Reporting.Tests
             var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box>(), new List<Edge> { edge })));
             var icon = document.Descendants(Svg + "image").Single();
             var text = document.Descendants(Svg + "text").Single();
-            var textWidth = "Audio".Length * (double)text.Attribute("font-size")! * 0.6;
+            var textWidth = new TextMetrics().Width("Audio", edge.Style.Resolved.FontSize);
 
             var left = (double)icon.Attribute("x")!;
             var right = (double)text.Attribute("x")! + (textWidth / 2);
@@ -428,7 +442,7 @@ namespace Auriga.Reporting.Tests
         [Test]
         public void Verify_that_a_centered_label_wraps_inside_its_box()
         {
-            var box = MakeBox("wrapped", 0, 0, 100, 50);
+            var box = MakeBox("wrapped", 0, 0, 110, 50);
             box.Label = new Label("Seat TV Airline-Specific Interactions Manager");
 
             var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box> { box }, new List<Edge>())));
@@ -437,16 +451,65 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                // 96px of room at 8pt wraps the name into three centered lines, as Capella keeps a
+                // 106px of room at 8pt wraps the name into three centered lines, as Capella keeps a
                 // node label inside its shape.
                 Assert.That(tspans, Has.Count.EqualTo(3));
                 Assert.That((string?)text.Attribute("text-anchor"), Is.EqualTo("middle"));
-                Assert.That(tspans.Select(t => (string?)t.Attribute("x")), Has.All.EqualTo("50"), "every line re-anchors at the box center");
+                Assert.That(tspans.Select(t => (string?)t.Attribute("x")), Has.All.EqualTo("55"), "every line re-anchors at the box center");
 
-                // The three-line block centers vertically: first baseline at 25 + 4 - 9.6 = 19.4.
-                Assert.That((string?)text.Attribute("y"), Is.EqualTo("19.4"));
-                Assert.That(tspans[0].Value, Is.EqualTo("Seat TV"));
-                Assert.That(tspans[2].Value, Is.EqualTo("Interactions Manager"));
+                // The three-line block centers vertically: first baseline at 25 + 3.733 - 12.8.
+                Assert.That((string?)text.Attribute("y"), Is.EqualTo("15.933"));
+                Assert.That(tspans.Select(t => t.Value), Is.EqualTo(new[] { "Seat TV Airline-", "Specific Interactions", "Manager" }));
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_label_that_does_not_fit_its_box_is_cut_off()
+        {
+            var box = MakeBox("full", 0, 0, 80, 30);
+            box.Label = new Label("Send Audio Stream to Aircraft Speakers");
+            box.Tooltip = "PhysicalFunction\nSend Audio Stream to Aircraft Speakers";
+
+            var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box> { box }, new List<Edge>())));
+            var lines = document.Descendants(Svg + "tspan").Select(line => line.Value).ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(lines, Has.Count.EqualTo(2), "30 pixels hold two lines");
+                Assert.That(lines[1], Does.EndWith("..."));
+                Assert.That(document.Descendants(Svg + "title").Select(title => title.Value), Has.Some.Contains(box.Label.Text), "the tooltip has the full name");
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_title_uses_the_space_above_the_contents_of_its_box()
+        {
+            const string Title = "Cabin Terminal Airline-Specific Interactions Manager";
+
+            Box Container(string identifier, Box child)
+            {
+                var container = MakeBox(identifier, 0, 0, 110, 44);
+                container.Label = new Label(Title) { PinTop = true };
+                container.Add(child);
+
+                return container;
+            }
+
+            var port = new Box("port", new Point(-5, 10), new Notation.Node { Type = "3012" }, new Style(null, new List<Notation.IStyle>())) { Width = 10, Height = 10 };
+
+            var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box> { Container("contents", MakeBox("child", 10, 24, 50, 15)), Container("ports", port) }, new List<Edge>())));
+
+            List<string> Lines(string identifier)
+            {
+                var text = document.Descendants(Svg + "g").Single(g => (string?)g.Attribute("id") == identifier).Element(Svg + "text")!;
+
+                return text.Elements(Svg + "tspan").Select(line => line.Value).DefaultIfEmpty(text.Value).ToList();
+            }
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Lines("contents"), Has.Count.EqualTo(1).And.All.EndsWith("..."), "one line fits above the child");
+                Assert.That(Lines("ports"), Has.Count.EqualTo(3).And.None.EndsWith("..."), "a port on the border leaves the whole box");
             });
         }
 

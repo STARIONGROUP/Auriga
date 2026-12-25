@@ -13,29 +13,25 @@ namespace Auriga.Reporting.Builders
     using System.Collections.Generic;
     using System.Linq;
 
+    using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Model;
 
     using SiriusDiagramModel = Auriga.Diagram.Diagram;
 
     /// <summary>
-    /// Lays out a titled container whose compartments are stacked below its title: a state or mode
+    /// The default <see cref="IStackLayout"/>, for a container Capella stacks: a state or mode
     /// with its regions, or a functional chain shown inside another. Capella derives this layout and
     /// persists little of it: usually no size for the container, and no position for a compartment.
     /// The distances used here are the ones the persisted bendpoints of the transitions agree with,
     /// as those record how far apart the two ends of an edge were.
     /// </summary>
-    internal static class StackLayout
+    public sealed class StackLayout : IStackLayout
     {
         /// <summary>
         /// The space above and below the title line together: Sirius puts 5 pixels on either side of
         /// it, and a line of 1 pixel below that.
         /// </summary>
         private const double TitleMargin = 11;
-
-        /// <summary>
-        /// The height of the title's icon, which is the least a title takes.
-        /// </summary>
-        private const double IconHeight = 16;
 
         /// <summary>
         /// The width of a compartment beyond its container's title text: the icon and the margins.
@@ -70,42 +66,33 @@ namespace Auriga.Reporting.Builders
         private static readonly Point RegionNameOffset = new(5, 6);
 
         /// <summary>
-        /// The advance widths of the printable ASCII characters, from the space onwards, in
-        /// hundredths of the font size: those of Segoe UI, the font Capella uses on Windows.
+        /// The measurer of the texts.
         /// </summary>
-        private static readonly byte[] CharacterWidths =
+        private readonly ITextMetrics textMetrics;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="StackLayout"/> class.
+        /// </summary>
+        /// <param name="textMetrics">the measurer of the title and the names of the compartments</param>
+        /// <exception cref="ArgumentNullException">the text metrics are null</exception>
+        public StackLayout(ITextMetrics textMetrics)
         {
-            27, 28, 39, 59, 54, 82, 80, 23, 30, 30, 42, 68, 22, 40, 22, 39,
-            54, 54, 54, 54, 54, 54, 54, 54, 54, 54, 22, 22, 68, 68, 68, 45,
-            96, 64, 57, 62, 70, 51, 49, 69, 71, 27, 36, 58, 47, 90, 75, 75,
-            56, 75, 60, 53, 52, 69, 62, 93, 59, 55, 57, 30, 38, 30, 68, 42,
-            27, 51, 59, 46, 59, 52, 31, 59, 57, 24, 24, 50, 24, 86, 57, 59,
-            59, 59, 35, 42, 34, 57, 48, 72, 46, 48, 45, 30, 24, 30, 68,
-        };
-
-        /// <summary>
-        /// The width assumed for any other character, in hundredths of the font size.
-        /// </summary>
-        private const double OtherCharacterWidth = 60;
-
-        /// <summary>
-        /// The factor by which on-screen text is wider than its advance widths add up to, because
-        /// each character is rounded to whole pixels.
-        /// </summary>
-        private const double PixelRounding = 1.05;
-
-        /// <summary>
-        /// The size of a point in pixels: fonts are sized in points, diagrams in pixels.
-        /// </summary>
-        private const double PixelsPerPoint = 96d / 72d;
+            this.textMetrics = textMetrics ?? throw new ArgumentNullException(nameof(textMetrics));
+        }
 
         /// <summary>
         /// Whether a box is a titled container with compartments stacked below the title.
         /// </summary>
         /// <param name="box">the box</param>
         /// <returns>true when <see cref="Apply"/> lays the box out</returns>
-        public static bool AppliesTo(Box box)
+        /// <exception cref="ArgumentNullException">the box is null</exception>
+        public bool AppliesTo(Box box)
         {
+            if (box == null)
+            {
+                throw new ArgumentNullException(nameof(box));
+            }
+
             return box.Label != null
                 && box.SiriusElement is SiriusDiagramModel.IDNodeContainer { ChildrenPresentation: SiriusDiagramModel.ContainerLayout.VerticalStack }
                 && Compartments(box).Any();
@@ -115,9 +102,15 @@ namespace Auriga.Reporting.Builders
         /// Sizes the box and places its compartments below the title, each with its contents. The
         /// contents must have their sizes already. A persisted size is kept.
         /// </summary>
-        /// <param name="box">the container to lay out</param>
-        public static void Apply(Box box)
+        /// <param name="box">the container to lay out, which <see cref="AppliesTo"/> accepts</param>
+        /// <exception cref="ArgumentNullException">the box is null</exception>
+        public void Apply(Box box)
         {
+            if (box == null)
+            {
+                throw new ArgumentNullException(nameof(box));
+            }
+
             var compartments = Compartments(box)
                 .Select(compartment => (Box: compartment, Persisted: DiagramBuilderBase.Size(compartment.NotationView.LayoutConstraint)))
                 .ToList();
@@ -128,16 +121,16 @@ namespace Auriga.Reporting.Builders
                 box.Height -= ShadowSize;
             }
 
-            var titleWidth = TextWidth(box.Label!.Text.Trim(), box.Style.Resolved.FontSize);
+            var titleWidth = this.textMetrics.Width(box.Label!.Text.Trim(), box.Style.Resolved.FontSize);
             var width = box.Width - (2 * SideMargin)
                 ?? compartments.Max(compartment => compartment.Persisted.Width)
-                ?? Math.Max(titleWidth + TitlePadding, compartments.Max(compartment => DefaultWidth(compartment.Box)));
+                ?? Math.Max(titleWidth + TitlePadding, compartments.Max(compartment => this.DefaultWidth(compartment.Box)));
 
             var heights = compartments
                 .Select(compartment => compartment.Persisted.Height ?? Math.Max(DefaultCompartmentSize, ContentExtent(compartment.Box).Y))
                 .ToList();
 
-            var titleHeight = TitleHeight(box.Style.Resolved.FontSize, titleWidth + TitlePadding > width ? 2 : 1);
+            var titleHeight = this.TitleHeight(box.Style.Resolved.FontSize, titleWidth + TitlePadding > width ? 2 : 1);
 
             if (box.Height is { } persistedHeight)
             {
@@ -146,7 +139,7 @@ namespace Auriga.Reporting.Builders
                 // difference: Capella cuts it off at the container's border when it does not fit.
                 var left = persistedHeight - BottomMargin - heights.Sum();
 
-                if (left >= TitleHeight(box.Style.Resolved.FontSize, 1) && compartments.All(compartment => compartment.Persisted.Height != null))
+                if (left >= this.TitleHeight(box.Style.Resolved.FontSize, 1) && compartments.All(compartment => compartment.Persisted.Height != null))
                 {
                     titleHeight = left;
                 }
@@ -159,6 +152,7 @@ namespace Auriga.Reporting.Builders
             // The title is centred in its band, whatever location its view persists.
             box.Label.Position = null;
             box.Label.PinTop = true;
+            box.Label.Height = titleHeight;
 
             box.Width ??= width + (2 * SideMargin);
             box.Height ??= titleHeight + heights.Sum() + BottomMargin;
@@ -189,6 +183,17 @@ namespace Auriga.Reporting.Builders
 
                 top += heights[index];
             }
+        }
+
+        /// <summary>
+        /// The height of the title band.
+        /// </summary>
+        /// <param name="fontSize">the title's font size, in points</param>
+        /// <param name="lines">the number of lines the title takes</param>
+        /// <returns>the height, in pixels</returns>
+        public double TitleHeight(double fontSize, int lines)
+        {
+            return TitleMargin + Math.Max(LabelIcon.Size, lines * Math.Ceiling(fontSize * 1.625));
         }
 
         /// <summary>
@@ -223,35 +228,11 @@ namespace Auriga.Reporting.Builders
         /// </summary>
         /// <param name="compartment">the compartment</param>
         /// <returns>the width, in pixels</returns>
-        private static double DefaultWidth(Box compartment)
+        private double DefaultWidth(Box compartment)
         {
-            var nameWidth = compartment.Label == null ? 0 : TextWidth(compartment.Label.Text.Trim(), compartment.Style.Resolved.FontSize);
+            var nameWidth = compartment.Label == null ? 0 : this.textMetrics.Width(compartment.Label.Text.Trim(), compartment.Style.Resolved.FontSize);
 
             return Math.Max(DefaultCompartmentSize, Math.Max(nameWidth, ContentExtent(compartment).X));
-        }
-
-        /// <summary>
-        /// The height of the title band.
-        /// </summary>
-        /// <param name="fontSize">the title's font size, in points</param>
-        /// <param name="lines">the number of lines the title takes</param>
-        /// <returns>the height, in pixels</returns>
-        private static double TitleHeight(double fontSize, int lines)
-        {
-            return TitleMargin + Math.Max(IconHeight, lines * Math.Ceiling(fontSize * 1.625));
-        }
-
-        /// <summary>
-        /// The width of a text as Capella draws it.
-        /// </summary>
-        /// <param name="text">the text</param>
-        /// <param name="fontSize">the font size, in points</param>
-        /// <returns>the width, in pixels</returns>
-        private static double TextWidth(string text, double fontSize)
-        {
-            var hundredths = text.Sum(character => character >= ' ' && character - ' ' < CharacterWidths.Length ? CharacterWidths[character - ' '] : OtherCharacterWidth);
-
-            return hundredths / 100 * fontSize * PixelsPerPoint * PixelRounding;
         }
 
         /// <summary>
