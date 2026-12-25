@@ -12,6 +12,7 @@ namespace Auriga.Reporting.Tests
     using System.Linq;
 
     using Auriga.Reporting.Builders;
+    using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
 
@@ -38,8 +39,10 @@ namespace Auriga.Reporting.Tests
         {
             var styleResolver = new StyleResolver(new CapellaDefaultPalette(), NullLoggerFactory.Instance);
             var tooltipResolver = new TooltipResolver();
-            var nodeDiagramBuilder = new NodeDiagramBuilder(styleResolver, tooltipResolver, NullLoggerFactory.Instance);
-            var sequenceDiagramBuilder = new SequenceDiagramBuilder(styleResolver, tooltipResolver, NullLoggerFactory.Instance);
+            var textMetrics = new TextMetrics();
+            var stackLayout = new StackLayout(textMetrics);
+            var nodeDiagramBuilder = new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, NullLoggerFactory.Instance);
+            var sequenceDiagramBuilder = new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, NullLoggerFactory.Instance);
 
             Assert.Multiple(() =>
             {
@@ -47,16 +50,22 @@ namespace Auriga.Reporting.Tests
                 Assert.That(
                     () => this.DiagramBuilder.Build(new SiriusDiagram.DSemanticDiagram()),
                     Throws.InvalidOperationException.With.Message.Contains("no GMF notation diagram"));
-                Assert.That(() => new DiagramBuilder(null!, sequenceDiagramBuilder, new TableBuilder(), NullLoggerFactory.Instance), Throws.ArgumentNullException);
-                Assert.That(() => new DiagramBuilder(nodeDiagramBuilder, null!, new TableBuilder(), NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new DiagramBuilder(null!, sequenceDiagramBuilder, new TableBuilder(textMetrics), NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new DiagramBuilder(nodeDiagramBuilder, null!, new TableBuilder(textMetrics), NullLoggerFactory.Instance), Throws.ArgumentNullException);
                 Assert.That(() => new DiagramBuilder(nodeDiagramBuilder, sequenceDiagramBuilder, null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
-                Assert.That(() => new DiagramBuilder(nodeDiagramBuilder, sequenceDiagramBuilder, new TableBuilder(), null!), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(null!, tooltipResolver, NullLoggerFactory.Instance), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(styleResolver, null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, null!), Throws.ArgumentNullException);
-                Assert.That(() => new SequenceDiagramBuilder(null!, tooltipResolver, NullLoggerFactory.Instance), Throws.ArgumentNullException);
-                Assert.That(() => new SequenceDiagramBuilder(styleResolver, null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
-                Assert.That(() => new SequenceDiagramBuilder(styleResolver, tooltipResolver, null!), Throws.ArgumentNullException);
+                Assert.That(() => new DiagramBuilder(nodeDiagramBuilder, sequenceDiagramBuilder, new TableBuilder(textMetrics), null!), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(null!, tooltipResolver, textMetrics, stackLayout, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, null!, textMetrics, stackLayout, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, null!, stackLayout, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new TableBuilder(null!), Throws.ArgumentNullException);
+                Assert.That(() => new StackLayout(null!), Throws.ArgumentNullException);
+                Assert.That(() => stackLayout.AppliesTo(null!), Throws.ArgumentNullException);
+                Assert.That(() => stackLayout.Apply(null!), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, null!), Throws.ArgumentNullException);
+                Assert.That(() => new SequenceDiagramBuilder(null!, tooltipResolver, textMetrics, stackLayout, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new SequenceDiagramBuilder(styleResolver, null!, textMetrics, stackLayout, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, null!), Throws.ArgumentNullException);
                 Assert.That(() => tooltipResolver.Resolve((Box)null!), Throws.ArgumentNullException);
                 Assert.That(() => tooltipResolver.Resolve((Edge)null!), Throws.ArgumentNullException);
                 Assert.That(() => this.DiagramBuilder.BuildAll(null!), Throws.ArgumentNullException);

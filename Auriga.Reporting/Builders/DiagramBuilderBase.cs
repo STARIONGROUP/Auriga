@@ -55,6 +55,16 @@ namespace Auriga.Reporting.Builders
         private readonly ITooltipResolver tooltipResolver;
 
         /// <summary>
+        /// The measurer of the texts.
+        /// </summary>
+        private readonly ITextMetrics textMetrics;
+
+        /// <summary>
+        /// The layout of the containers whose compartments are stacked below their title.
+        /// </summary>
+        private readonly IStackLayout stackLayout;
+
+        /// <summary>
         /// The logger reporting the persisted geometry that did not parse. Its category is the
         /// concrete builder's type, so an entry names the kind of representation it came from.
         /// </summary>
@@ -65,12 +75,16 @@ namespace Auriga.Reporting.Builders
         /// </summary>
         /// <param name="styleResolver">the resolver producing each built item's resolved style</param>
         /// <param name="tooltipResolver">the resolver producing each built item's hover text</param>
+        /// <param name="textMetrics">the measurer that boxes without a persisted size are sized with</param>
+        /// <param name="stackLayout">the layout of the containers whose compartments are stacked below their title</param>
         /// <param name="loggerFactory">the factory the builder creates its logger from</param>
-        /// <exception cref="ArgumentNullException">a resolver or the logger factory is null</exception>
-        protected DiagramBuilderBase(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ILoggerFactory loggerFactory)
+        /// <exception cref="ArgumentNullException">a resolver, the text metrics, the stack layout or the logger factory is null</exception>
+        protected DiagramBuilderBase(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ITextMetrics textMetrics, IStackLayout stackLayout, ILoggerFactory loggerFactory)
         {
             this.styleResolver = styleResolver ?? throw new ArgumentNullException(nameof(styleResolver));
             this.tooltipResolver = tooltipResolver ?? throw new ArgumentNullException(nameof(tooltipResolver));
+            this.textMetrics = textMetrics ?? throw new ArgumentNullException(nameof(textMetrics));
+            this.stackLayout = stackLayout ?? throw new ArgumentNullException(nameof(stackLayout));
 
             if (loggerFactory == null)
             {
@@ -271,7 +285,7 @@ namespace Auriga.Reporting.Builders
 
             if (siriusElement is SiriusDiagramModel.IDNodeList)
             {
-                ApplyListContainerLayout(box);
+                this.ApplyListContainerLayout(box);
             }
         }
 
@@ -351,7 +365,7 @@ namespace Auriga.Reporting.Builders
         /// <summary>
         /// The height of a list item row, which is that of its icon.
         /// </summary>
-        private const double ListRowHeight = TextMetrics.IconSize;
+        private const double ListRowHeight = LabelIcon.Size;
 
         /// <summary>
         /// The height below the title of a list container without items.
@@ -367,18 +381,18 @@ namespace Auriga.Reporting.Builders
         /// rows become transparent single-line boxes.
         /// </summary>
         /// <param name="box">the list container's built box, its children in place</param>
-        private static void ApplyListContainerLayout(Box box)
+        private void ApplyListContainerLayout(Box box)
         {
             var titleFontSize = box.Style.Resolved.FontSize;
-            var titleHeight = box.Label == null ? ListItemIndent : StackLayout.TitleHeight(titleFontSize, 1);
+            var titleHeight = box.Label == null ? ListItemIndent : this.stackLayout.TitleHeight(titleFontSize, 1);
             var items = box.Children.Where(child => child.SiriusElement is SiriusDiagramModel.IDNodeListElement).ToList();
 
             if (box.Width == null)
             {
-                var width = TextWidth(box.Label, box) + ListTitleMargin;
+                var width = this.TextWidth(box.Label, box) + ListTitleMargin;
                 foreach (var item in items)
                 {
-                    width = Math.Max(width, TextWidth(item.Label, item) + (2 * ListItemIndent));
+                    width = Math.Max(width, this.TextWidth(item.Label, item) + (2 * ListItemIndent));
                 }
 
                 box.Width = Math.Max(50, width);
@@ -387,7 +401,7 @@ namespace Auriga.Reporting.Builders
             var rowTop = box.Position.Y + titleHeight + 1;
             foreach (var item in items)
             {
-                var rowHeight = Math.Max(ListRowHeight, TextMetrics.LineHeight(item.Style.Resolved.FontSize));
+                var rowHeight = Math.Max(ListRowHeight, this.textMetrics.LineHeight(item.Style.Resolved.FontSize));
                 item.Position = new Point(box.Position.X + ListItemIndent, rowTop);
                 item.Width = box.Width - (2 * ListItemIndent);
                 item.Height = rowHeight;
@@ -397,7 +411,7 @@ namespace Auriga.Reporting.Builders
 
                 if (item.Label is { } itemLabel)
                 {
-                    itemLabel.Position = new Point(item.Position.X, LabelTop(item, rowTop + (rowHeight / 2)));
+                    itemLabel.Position = new Point(item.Position.X, this.LabelTop(item, rowTop + (rowHeight / 2)));
                     itemLabel.Width = null;
                     itemLabel.Height = null;
                 }
@@ -410,7 +424,7 @@ namespace Auriga.Reporting.Builders
             // The title centers in its own compartment (not the whole box), the icon included.
             if (box.Label is { } title)
             {
-                title.Position = new Point(box.Position.X + Math.Max(2, (box.Width.Value - TextWidth(title, box)) / 2), LabelTop(box, box.Position.Y + (titleHeight / 2)));
+                title.Position = new Point(box.Position.X + Math.Max(2, (box.Width.Value - this.TextWidth(title, box)) / 2), this.LabelTop(box, box.Position.Y + (titleHeight / 2)));
                 title.Width = null;
                 title.Height = null;
 
@@ -445,11 +459,11 @@ namespace Auriga.Reporting.Builders
         /// <param name="label">the label, or <c>null</c></param>
         /// <param name="box">the box the label belongs to, supplying the font</param>
         /// <returns>the width, in pixels; zero without a label</returns>
-        private static double TextWidth(Label? label, Box box)
+        private double TextWidth(Label? label, Box box)
         {
             var style = box.Style.Resolved;
 
-            return TextMetrics.Width(label?.Text, style.FontSize, style.Bold) + (label?.IconPath == null ? 0 : TextMetrics.IconSpace);
+            return this.textMetrics.Width(label?.Text, style.FontSize, style.Bold) + (label?.IconPath == null ? 0 : LabelIcon.Space);
         }
 
         /// <summary>
@@ -458,11 +472,11 @@ namespace Auriga.Reporting.Builders
         /// <param name="box">the box the label belongs to, supplying the font</param>
         /// <param name="centerY">the height of the centre</param>
         /// <returns>the position of the label's top</returns>
-        private static double LabelTop(Box box, double centerY)
+        private double LabelTop(Box box, double centerY)
         {
             var fontSize = box.Style.Resolved.FontSize;
 
-            return centerY + TextMetrics.MiddleToBaseline(fontSize) - TextMetrics.ToPixels(fontSize);
+            return centerY + this.textMetrics.MiddleToBaseline(fontSize) - FontSize.ToPixels(fontSize);
         }
 
         /// <summary>
@@ -487,7 +501,7 @@ namespace Auriga.Reporting.Builders
         /// <param name="rootBoxes">the top-level boxes, with their children</param>
         protected virtual void SynthesizeUnpersistedSizes(IReadOnlyList<Box> rootBoxes)
         {
-            SynthesizeSizes(rootBoxes);
+            this.SynthesizeSizes(rootBoxes);
         }
 
         /// <summary>
@@ -499,19 +513,19 @@ namespace Auriga.Reporting.Builders
         /// regions of a state are placed here too, because where they go depends on their sizes.
         /// </summary>
         /// <param name="boxes">the boxes to size, with their children</param>
-        private static void SynthesizeSizes(IEnumerable<Box> boxes)
+        private void SynthesizeSizes(IEnumerable<Box> boxes)
         {
             foreach (var box in boxes)
             {
-                SynthesizeSizes(box.Children);
+                this.SynthesizeSizes(box.Children);
 
-                if (StackLayout.AppliesTo(box))
+                if (this.stackLayout.AppliesTo(box))
                 {
-                    StackLayout.Apply(box);
+                    this.stackLayout.Apply(box);
                 }
                 else
                 {
-                    EnsureSize(box);
+                    this.EnsureSize(box);
                 }
             }
         }
@@ -523,7 +537,7 @@ namespace Auriga.Reporting.Builders
         /// never less than the floor), so its title and children stay inside.
         /// </summary>
         /// <param name="box">the box to size</param>
-        private static void EnsureSize(Box box)
+        private void EnsureSize(Box box)
         {
             if (box.SemanticElement is Auriga.Model.Information.IPort)
             {
@@ -535,14 +549,14 @@ namespace Auriga.Reporting.Builders
             if (box.Width == null)
             {
                 var childrenRight = box.Children.Count == 0 ? box.Position.X : box.Children.Max(child => child.Position.X + (child.Width ?? 0));
-                var fromLabel = box.Label == null ? 0 : TextWidth(box.Label, box) + (2 * ListItemIndent);
+                var fromLabel = box.Label == null ? 0 : this.TextWidth(box.Label, box) + (2 * ListItemIndent);
                 box.Width = Math.Max(Math.Max(childrenRight - box.Position.X, fromLabel), MinNodeSize);
             }
 
             if (box.Height == null)
             {
                 var childrenBottom = box.Children.Count == 0 ? box.Position.Y : box.Children.Max(child => child.Position.Y + (child.Height ?? 0));
-                var fromLabel = box.Label == null ? 0 : TextMetrics.LineHeight(box.Style.Resolved.FontSize) + ListTitlePadding;
+                var fromLabel = box.Label == null ? 0 : this.textMetrics.LineHeight(box.Style.Resolved.FontSize) + ListTitlePadding;
                 box.Height = Math.Max(Math.Max(childrenBottom - box.Position.Y, fromLabel), MinNodeSize);
             }
         }

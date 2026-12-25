@@ -114,8 +114,8 @@ namespace Auriga.Reporting.Tests
             var dataCell = boxes.Single(box => box.Identifier == "cell");
 
             // Both cells must be at least as wide as their text, so that it no longer overflows.
-            var lineLabelWidth = TextMetrics.Width(LineLabel, 8, bold: true);
-            var cellLabelWidth = TextMetrics.Width(CellLabel, 8);
+            var lineLabelWidth = new TextMetrics().Width(LineLabel, 8, bold: true);
+            var cellLabelWidth = new TextMetrics().Width(CellLabel, 8);
 
             Assert.Multiple(() =>
             {
@@ -142,7 +142,7 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(lines, Is.GreaterThan(2), "the cell reaches the widest column and wraps");
-                Assert.That(cell.Height, Is.GreaterThanOrEqualTo(lines * TextMetrics.LineHeight(8)));
+                Assert.That(cell.Height, Is.GreaterThanOrEqualTo(lines * new TextMetrics().LineHeight(8)));
             });
         }
 

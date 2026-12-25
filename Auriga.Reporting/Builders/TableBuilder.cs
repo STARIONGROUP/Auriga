@@ -111,6 +111,21 @@ namespace Auriga.Reporting.Builders
         private static readonly Color TextColor = new(0, 0, 0);
 
         /// <summary>
+        /// The measurer of the texts.
+        /// </summary>
+        private readonly ITextMetrics textMetrics;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TableBuilder"/> class.
+        /// </summary>
+        /// <param name="textMetrics">the measurer that columns and rows are sized with</param>
+        /// <exception cref="ArgumentNullException">the text metrics are null</exception>
+        public TableBuilder(ITextMetrics textMetrics)
+        {
+            this.textMetrics = textMetrics ?? throw new ArgumentNullException(nameof(textMetrics));
+        }
+
+        /// <summary>
         /// Builds the intermediate model of the supplied table representation as a grid of boxes.
         /// </summary>
         /// <param name="table">the parsed Sirius table representation</param>
@@ -133,8 +148,8 @@ namespace Auriga.Reporting.Builders
             var columns = grid.Columns;
             var rows = grid.Rows;
 
-            var headerColumnWidth = HeaderColumnWidth(table, rows);
-            var columnWidths = ColumnWidths(columns, rows);
+            var headerColumnWidth = this.HeaderColumnWidth(table, rows);
+            var columnWidths = this.ColumnWidths(columns, rows);
 
             var columnLefts = new double[columns.Count];
             var left = headerColumnWidth;
@@ -148,11 +163,11 @@ namespace Auriga.Reporting.Builders
 
             // Header row: the empty top-left corner, then the column-header cells. Its height fits the
             // tallest wrapped column header.
-            var headerRowHeight = HeaderRowHeight(columns, columnWidths);
-            boxes.Add(HeaderCell($"{Identifier(table)}-corner", 0, 0, headerColumnWidth, headerRowHeight, label: null, indent: 0, centered: false));
+            var headerRowHeight = this.HeaderRowHeight(columns, columnWidths);
+            boxes.Add(this.HeaderCell($"{Identifier(table)}-corner", 0, 0, headerColumnWidth, headerRowHeight, label: null, indent: 0, centered: false));
             for (var i = 0; i < columns.Count; i++)
             {
-                boxes.Add(HeaderCell($"col-{Identifier(columns[i])}", columnLefts[i], 0, columnWidths[i], headerRowHeight, NullIfBlank(columns[i].Label), indent: 0, centered: true));
+                boxes.Add(this.HeaderCell($"col-{Identifier(columns[i])}", columnLefts[i], 0, columnWidths[i], headerRowHeight, NullIfBlank(columns[i].Label), indent: 0, centered: true));
             }
 
             // Data rows: the header-column cell (the line label, indented by nesting), then one cell per
@@ -160,15 +175,15 @@ namespace Auriga.Reporting.Builders
             var top = headerRowHeight;
             foreach (var row in rows)
             {
-                var rowHeight = RowHeight(row, columns, columnWidths, headerColumnWidth);
+                var rowHeight = this.RowHeight(row, columns, columnWidths, headerColumnWidth);
 
-                boxes.Add(HeaderCell($"row-{Identifier(row.Line)}", 0, top, headerColumnWidth, rowHeight, NullIfBlank(row.Line.Label), row.Depth, centered: false));
+                boxes.Add(this.HeaderCell($"row-{Identifier(row.Line)}", 0, top, headerColumnWidth, rowHeight, NullIfBlank(row.Line.Label), row.Depth, centered: false));
 
                 for (var i = 0; i < columns.Count; i++)
                 {
                     row.Cells.TryGetValue(i, out var cell);
                     var identifier = cell != null ? Identifier(cell) : $"{Identifier(row.Line)}-{Identifier(columns[i])}";
-                    boxes.Add(DataCell(identifier, columnLefts[i], top, columnWidths[i], rowHeight, NullIfBlank(cell?.Label), cell?.CurrentStyle));
+                    boxes.Add(this.DataCell(identifier, columnLefts[i], top, columnWidths[i], rowHeight, NullIfBlank(cell?.Label), cell?.CurrentStyle));
                 }
 
                 top += rowHeight;
@@ -190,11 +205,11 @@ namespace Auriga.Reporting.Builders
         /// <param name="table">the table</param>
         /// <param name="rows">the flattened rows</param>
         /// <returns>the header column width</returns>
-        private static double HeaderColumnWidth(SiriusTable.IDTable table, IReadOnlyList<TableRow> rows)
+        private double HeaderColumnWidth(SiriusTable.IDTable table, IReadOnlyList<TableRow> rows)
         {
             var content = rows.Count == 0
                 ? 0
-                : rows.Max(row => TextMetrics.Width(row.Line.Label, CellFontSize, bold: true) + (row.Depth * IndentPerLevel));
+                : rows.Max(row => this.textMetrics.Width(row.Line.Label, CellFontSize, bold: true) + (row.Depth * IndentPerLevel));
 
             var persisted = table.HeaderColumnWidth is { } width && width > 0 ? width : 0;
 
@@ -208,17 +223,17 @@ namespace Auriga.Reporting.Builders
         /// <param name="columns">the visible columns</param>
         /// <param name="rows">the flattened rows</param>
         /// <returns>the per-column widths, indexed as <paramref name="columns"/></returns>
-        private static double[] ColumnWidths(IReadOnlyList<SiriusTable.IDColumn> columns, IReadOnlyList<TableRow> rows)
+        private double[] ColumnWidths(IReadOnlyList<SiriusTable.IDColumn> columns, IReadOnlyList<TableRow> rows)
         {
             var widths = new double[columns.Count];
             for (var i = 0; i < columns.Count; i++)
             {
-                var content = TextMetrics.Width(columns[i].Label, CellFontSize, bold: true);
+                var content = this.textMetrics.Width(columns[i].Label, CellFontSize, bold: true);
                 foreach (var row in rows)
                 {
                     if (row.Cells.TryGetValue(i, out var cell))
                     {
-                        content = Math.Max(content, TextMetrics.Width(cell.Label, CellFontSizeOf(cell.CurrentStyle), IsBold(cell.CurrentStyle)));
+                        content = Math.Max(content, this.textMetrics.Width(cell.Label, CellFontSizeOf(cell.CurrentStyle), IsBold(cell.CurrentStyle)));
                     }
                 }
 
@@ -235,12 +250,12 @@ namespace Auriga.Reporting.Builders
         /// <param name="columns">the visible columns</param>
         /// <param name="columnWidths">the resolved column widths</param>
         /// <returns>the header-row height</returns>
-        private static double HeaderRowHeight(IReadOnlyList<SiriusTable.IDColumn> columns, double[] columnWidths)
+        private double HeaderRowHeight(IReadOnlyList<SiriusTable.IDColumn> columns, double[] columnWidths)
         {
             var height = 0d;
             for (var i = 0; i < columns.Count; i++)
             {
-                height = Math.Max(height, TextHeight(columns[i].Label, columnWidths[i] - (2 * CellPadding), CellFontSize, bold: true));
+                height = Math.Max(height, this.TextHeight(columns[i].Label, columnWidths[i] - (2 * CellPadding), CellFontSize, bold: true));
             }
 
             return Math.Max(MinHeaderRowHeight, height + RowPadding);
@@ -255,15 +270,15 @@ namespace Auriga.Reporting.Builders
         /// <param name="columnWidths">the resolved column widths</param>
         /// <param name="headerColumnWidth">the resolved header-column width</param>
         /// <returns>the row height</returns>
-        private static double RowHeight(TableRow row, IReadOnlyList<SiriusTable.IDColumn> columns, double[] columnWidths, double headerColumnWidth)
+        private double RowHeight(TableRow row, IReadOnlyList<SiriusTable.IDColumn> columns, double[] columnWidths, double headerColumnWidth)
         {
-            var height = TextHeight(row.Line.Label, headerColumnWidth - (row.Depth * IndentPerLevel) - (2 * CellPadding), CellFontSize, bold: true);
+            var height = this.TextHeight(row.Line.Label, headerColumnWidth - (row.Depth * IndentPerLevel) - (2 * CellPadding), CellFontSize, bold: true);
 
             for (var i = 0; i < columns.Count; i++)
             {
                 if (row.Cells.TryGetValue(i, out var cell))
                 {
-                    height = Math.Max(height, TextHeight(cell.Label, columnWidths[i] - (2 * CellPadding), CellFontSizeOf(cell.CurrentStyle), IsBold(cell.CurrentStyle)));
+                    height = Math.Max(height, this.TextHeight(cell.Label, columnWidths[i] - (2 * CellPadding), CellFontSizeOf(cell.CurrentStyle), IsBold(cell.CurrentStyle)));
                 }
             }
 
@@ -284,11 +299,11 @@ namespace Auriga.Reporting.Builders
         /// <param name="indent">the nesting depth (line headers only; 0 for column headers)</param>
         /// <param name="centered">whether the label is centered (column header) rather than left-aligned</param>
         /// <returns>the header box</returns>
-        private static Box HeaderCell(string identifier, double x, double y, double width, double height, string? label, int indent, bool centered)
+        private Box HeaderCell(string identifier, double x, double y, double width, double height, string? label, int indent, bool centered)
         {
             var style = GridStyle(HeaderFill, CellFontSize, bold: true);
             var box = MakeBox(identifier, x, y, width, height, style);
-            PlaceLabel(box, label, x, y, width, height, indent, centered, style);
+            this.PlaceLabel(box, label, x, y, width, height, indent, centered, style);
             return box;
         }
 
@@ -304,13 +319,13 @@ namespace Auriga.Reporting.Builders
         /// <param name="label">the cell text, or <c>null</c> for a blank cell</param>
         /// <param name="cellStyle">the persisted cell style, or <c>null</c></param>
         /// <returns>the data box</returns>
-        private static Box DataCell(string identifier, double x, double y, double width, double height, string? label, SiriusTable.IDCellStyle? cellStyle)
+        private Box DataCell(string identifier, double x, double y, double width, double height, string? label, SiriusTable.IDCellStyle? cellStyle)
         {
             var style = GridStyle(CellFill, CellFontSize, bold: false);
             ApplyCellStyle(style, cellStyle);
 
             var box = MakeBox(identifier, x, y, width, height, style);
-            PlaceLabel(box, label, x, y, width, height, indent: 0, centered: true, style);
+            this.PlaceLabel(box, label, x, y, width, height, indent: 0, centered: true, style);
             return box;
         }
 
@@ -377,7 +392,7 @@ namespace Auriga.Reporting.Builders
         /// <param name="indent">the nesting depth (left-aligned labels only)</param>
         /// <param name="centered">whether the label centers in the box rather than left-aligning</param>
         /// <param name="style">the resolved style of the cell, for wrapping and vertical centering</param>
-        private static void PlaceLabel(Box box, string? text, double x, double y, double width, double height, int indent, bool centered, ResolvedStyle style)
+        private void PlaceLabel(Box box, string? text, double x, double y, double width, double height, int indent, bool centered, ResolvedStyle style)
         {
             if (string.IsNullOrEmpty(text))
             {
@@ -389,7 +404,7 @@ namespace Auriga.Reporting.Builders
             {
                 var indentOffset = indent * IndentPerLevel;
                 var wrapWidth = Math.Max(1, width - indentOffset - (2 * CellPadding));
-                var top = y + Math.Max(CellPadding / 2, (height - TextHeight(text, wrapWidth, style.FontSize, style.Bold)) / 2);
+                var top = y + Math.Max(CellPadding / 2, (height - this.TextHeight(text, wrapWidth, style.FontSize, style.Bold)) / 2);
 
                 label.Position = new Point(x + CellPadding + indentOffset, top);
                 label.Width = wrapWidth;
@@ -448,9 +463,9 @@ namespace Auriga.Reporting.Builders
         /// <param name="fontSize">the font size, in points</param>
         /// <param name="bold">whether the label is bold</param>
         /// <returns>the height, in pixels, of at least one line</returns>
-        private static double TextHeight(string? text, double width, double fontSize, bool bold)
+        private double TextHeight(string? text, double width, double fontSize, bool bold)
         {
-            return TextMetrics.Wrap(text ?? string.Empty, width, fontSize, bold).Count * TextMetrics.LineHeight(fontSize);
+            return this.textMetrics.Wrap(text ?? string.Empty, width, fontSize, bold).Count * this.textMetrics.LineHeight(fontSize);
         }
 
         /// <summary>

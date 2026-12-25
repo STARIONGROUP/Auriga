@@ -11,6 +11,7 @@ namespace Auriga.Reporting.Builders
 {
     using System.Collections.Generic;
 
+    using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
 
@@ -30,10 +31,12 @@ namespace Auriga.Reporting.Builders
         /// </summary>
         /// <param name="styleResolver">the resolver producing each built item's resolved style</param>
         /// <param name="tooltipResolver">the resolver producing each built item's hover text</param>
+        /// <param name="textMetrics">the measurer that boxes without a persisted size are sized with</param>
+        /// <param name="stackLayout">the layout of the containers whose compartments are stacked below their title</param>
         /// <param name="loggerFactory">the factory the builder creates its logger from</param>
-        /// <exception cref="System.ArgumentNullException">a resolver or the logger factory is null</exception>
-        public NodeDiagramBuilder(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ILoggerFactory loggerFactory)
-            : base(styleResolver, tooltipResolver, loggerFactory)
+        /// <exception cref="System.ArgumentNullException">a resolver, the text metrics, the stack layout or the logger factory is null</exception>
+        public NodeDiagramBuilder(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ITextMetrics textMetrics, IStackLayout stackLayout, ILoggerFactory loggerFactory)
+            : base(styleResolver, tooltipResolver, textMetrics, stackLayout, loggerFactory)
         {
         }
 

@@ -14,27 +14,12 @@ namespace Auriga.Reporting.Drawing
     using System.Linq;
 
     /// <summary>
-    /// Estimates the space a text takes. Fonts are sized in points and diagrams in pixels, so every
-    /// text that is drawn or measured is converted here. There is no layout engine to ask: the
-    /// widths are those of Segoe UI, the font Capella uses on Windows.
+    /// The default <see cref="ITextMetrics"/>: estimates the space a text takes. There is no layout
+    /// engine to ask, so the widths are those of Segoe UI, the font Capella uses on Windows,
+    /// whatever font the text has.
     /// </summary>
-    internal static class TextMetrics
+    public sealed class TextMetrics : ITextMetrics
     {
-        /// <summary>
-        /// The size of a label's icon, in pixels.
-        /// </summary>
-        internal const double IconSize = 16;
-
-        /// <summary>
-        /// The horizontal space a label's icon takes before the text: the icon and the gap after it.
-        /// </summary>
-        internal const double IconSpace = IconSize + 3;
-
-        /// <summary>
-        /// The size of a point in pixels.
-        /// </summary>
-        private const double PixelsPerPoint = 96d / 72d;
-
         /// <summary>
         /// The distance between two lines of text, as a multiple of the font size.
         /// </summary>
@@ -77,33 +62,13 @@ namespace Auriga.Reporting.Drawing
         };
 
         /// <summary>
-        /// Converts a font size to pixels.
-        /// </summary>
-        /// <param name="points">the font size, in points</param>
-        /// <returns>the font size, in pixels</returns>
-        internal static double ToPixels(double points)
-        {
-            return points * PixelsPerPoint;
-        }
-
-        /// <summary>
-        /// Converts a font size back to points.
-        /// </summary>
-        /// <param name="pixels">the font size, in pixels</param>
-        /// <returns>the font size, in points</returns>
-        internal static double ToPoints(double pixels)
-        {
-            return pixels / PixelsPerPoint;
-        }
-
-        /// <summary>
         /// The distance between two lines of text.
         /// </summary>
         /// <param name="points">the font size, in points</param>
         /// <returns>the distance, in pixels</returns>
-        internal static double LineHeight(double points)
+        public double LineHeight(double points)
         {
-            return ToPixels(points) * LineHeightRatio;
+            return FontSize.ToPixels(points) * LineHeightRatio;
         }
 
         /// <summary>
@@ -111,9 +76,9 @@ namespace Auriga.Reporting.Drawing
         /// </summary>
         /// <param name="points">the font size, in points</param>
         /// <returns>the distance, in pixels</returns>
-        internal static double MiddleToBaseline(double points)
+        public double MiddleToBaseline(double points)
         {
-            return ToPixels(points) * 0.35;
+            return FontSize.ToPixels(points) * 0.35;
         }
 
         /// <summary>
@@ -123,7 +88,7 @@ namespace Auriga.Reporting.Drawing
         /// <param name="points">the font size, in points</param>
         /// <param name="bold">whether the text is bold</param>
         /// <returns>the width, in pixels</returns>
-        internal static double Width(string? text, double points, bool bold = false)
+        public double Width(string? text, double points, bool bold = false)
         {
             if (text == null)
             {
@@ -132,7 +97,7 @@ namespace Auriga.Reporting.Drawing
 
             var hundredths = text.Sum(character => character >= ' ' && character - ' ' < CharacterWidths.Length ? CharacterWidths[character - ' '] : OtherCharacterWidth);
 
-            return hundredths / 100 * ToPixels(points) * PixelRounding * (bold ? BoldRatio : 1);
+            return hundredths / 100 * FontSize.ToPixels(points) * PixelRounding * (bold ? BoldRatio : 1);
         }
 
         /// <summary>
@@ -149,16 +114,16 @@ namespace Auriga.Reporting.Drawing
         /// out and the last one ends in an ellipsis; there is always one line
         /// </param>
         /// <returns>the lines, from top to bottom</returns>
-        internal static List<string> Wrap(string text, double width, double points, bool bold = false, double height = double.PositiveInfinity)
+        public IReadOnlyList<string> Wrap(string text, double width, double points, bool bold = false, double height = double.PositiveInfinity)
         {
             var lines = new List<string>();
 
             foreach (var paragraph in text.Replace("\r", string.Empty).Split('\n'))
             {
-                WrapParagraph(paragraph, width, points, bold, lines);
+                this.WrapParagraph(paragraph, width, points, bold, lines);
             }
 
-            var fitting = Math.Max(1, Math.Floor((height / LineHeight(points)) + 0.001));
+            var fitting = Math.Max(1, Math.Floor((height / this.LineHeight(points)) + 0.001));
 
             if (lines.Count > fitting)
             {
@@ -166,7 +131,7 @@ namespace Auriga.Reporting.Drawing
                 var remainder = string.Concat(lines.Skip(last));
 
                 lines.RemoveRange(last, lines.Count - last);
-                lines.Add(CutOff(remainder, width, points, bold));
+                lines.Add(this.CutOff(remainder, width, points, bold));
             }
 
             return lines.Select(line => line.Trim().Length == 0 ? " " : line.TrimEnd()).ToList();
@@ -181,13 +146,13 @@ namespace Auriga.Reporting.Drawing
         /// <param name="points">the font size, in points</param>
         /// <param name="bold">whether the text is bold</param>
         /// <param name="lines">the lines to add to</param>
-        private static void WrapParagraph(string paragraph, double width, double points, bool bold, List<string> lines)
+        private void WrapParagraph(string paragraph, double width, double points, bool bold, List<string> lines)
         {
             var line = string.Empty;
 
             foreach (var segment in Segments(paragraph))
             {
-                if (Fits(line + segment, width, points, bold))
+                if (this.Fits(line + segment, width, points, bold))
                 {
                     line += segment;
                     continue;
@@ -200,9 +165,9 @@ namespace Auriga.Reporting.Drawing
 
                 line = segment;
 
-                while (!Fits(line, width, points, bold) && line.TrimEnd().Length > 1)
+                while (!this.Fits(line, width, points, bold) && line.TrimEnd().Length > 1)
                 {
-                    var length = FittingLength(line, width, points, bold);
+                    var length = this.FittingLength(line, width, points, bold);
                     lines.Add(line.Substring(0, length));
                     line = line.Substring(length);
                 }
@@ -248,11 +213,11 @@ namespace Auriga.Reporting.Drawing
         /// <param name="points">the font size, in points</param>
         /// <param name="bold">whether the text is bold</param>
         /// <returns>the line</returns>
-        private static string CutOff(string text, double width, double points, bool bold)
+        private string CutOff(string text, double width, double points, bool bold)
         {
-            var available = width - Width(Ellipsis, points, bold);
+            var available = width - this.Width(Ellipsis, points, bold);
 
-            return text.Substring(0, FittingLength(text, available, points, bold)).TrimEnd() + Ellipsis;
+            return text.Substring(0, this.FittingLength(text, available, points, bold)).TrimEnd() + Ellipsis;
         }
 
         /// <summary>
@@ -263,11 +228,11 @@ namespace Auriga.Reporting.Drawing
         /// <param name="points">the font size, in points</param>
         /// <param name="bold">whether the text is bold</param>
         /// <returns>the number of characters</returns>
-        private static int FittingLength(string text, double width, double points, bool bold)
+        private int FittingLength(string text, double width, double points, bool bold)
         {
             var length = 1;
 
-            while (length < text.Length && Fits(text.Substring(0, length + 1), width, points, bold))
+            while (length < text.Length && this.Fits(text.Substring(0, length + 1), width, points, bold))
             {
                 length++;
             }
@@ -283,9 +248,9 @@ namespace Auriga.Reporting.Drawing
         /// <param name="points">the font size, in points</param>
         /// <param name="bold">whether the text is bold</param>
         /// <returns>true when it fits</returns>
-        private static bool Fits(string text, double width, double points, bool bold)
+        private bool Fits(string text, double width, double points, bool bold)
         {
-            return Width(text.TrimEnd(), points, bold) <= width;
+            return this.Width(text.TrimEnd(), points, bold) <= width;
         }
     }
 }

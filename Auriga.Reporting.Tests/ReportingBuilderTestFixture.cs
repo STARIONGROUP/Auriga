@@ -14,6 +14,8 @@ namespace Auriga.Reporting.Tests
     using System.Linq;
 
     using Auriga.Reporting;
+    using Auriga.Reporting.Builders;
+    using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Icons;
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
@@ -25,6 +27,7 @@ namespace Auriga.Reporting.Tests
     using Notation = Auriga.Diagram.Notation;
     using SiriusDescription = Auriga.Diagram.Viewpoint.Description;
     using SiriusDiagram = Auriga.Diagram.Diagram;
+    using SiriusTable = Auriga.Diagram.Table;
 
     /// <summary>
     /// Tests the composition root: <see cref="ReportingBuilder.Create"/> wires the full default graph,
@@ -139,6 +142,41 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_substituted_text_metrics_reach_the_builders_and_the_exporter()
+        {
+            using var scope = ReportingBuilder.Create().UsingTextMetrics(new FixedTextMetrics());
+
+            var node = Node("node-text", "measured", 0, 0);
+            node.LayoutConstraint = new Notation.Bounds { X = 0, Y = 0, Width = -1, Height = -1 };
+            var box = scope.BuildDiagramBuilder().Build(Representation(node)).Boxes.Single();
+
+            var table = new SiriusTable.DTable { Id = "table", Uid = "table" };
+            table.Lines.Add(new SiriusTable.DLine { Id = "line", Uid = "line", Label = "row" });
+            var header = scope.BuildTableBuilder().Build(table).QueryAllBoxes().Single(cell => cell.Label?.Text == "row");
+
+            var label = new Box("label", new Point(0, 0), new Notation.Node(), new Style(null, new List<Notation.IStyle>())) { Width = 50, Height = 50, Label = new Label("exported") };
+            var svg = scope.BuildSvgExporter().Export(new Diagram("exported", new List<Box> { label }, new List<Edge>(), new SiriusDiagram.DSemanticDiagram(), new Notation.Diagram()));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(box.Width, Is.GreaterThanOrEqualTo(FixedTextMetrics.TextWidth), "a box without a persisted size");
+                Assert.That(header.Width, Is.GreaterThanOrEqualTo(FixedTextMetrics.TextWidth), "the header column of a table");
+                Assert.That(svg, Does.Contain(">first</").And.Contain(">second</").And.Not.Contain(">exported</"), "the lines of a label");
+                Assert.That(svg, Does.Contain("dy=\"3em\""), "and the distance between them");
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_substituted_stack_layout_reaches_the_per_kind_builders()
+        {
+            using var scope = ReportingBuilder.Create().UsingStackLayout(new FixedStackLayout());
+
+            var box = scope.BuildDiagramBuilder().Build(Representation(Node("node-stack", "stacked", 0, 0))).Boxes.Single();
+
+            Assert.That((box.Width, box.Height), Is.EqualTo((FixedStackLayout.Size, FixedStackLayout.Size)));
+        }
+
+        [Test]
         public void Verify_that_the_fluent_methods_guard_their_arguments()
         {
             using var scope = ReportingBuilder.Create();
@@ -157,6 +195,10 @@ namespace Auriga.Reporting.Tests
                 Assert.That(() => scope.UsingStyleResolver(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).UsingTooltipResolver(new FixedTooltipResolver()), Throws.ArgumentNullException);
                 Assert.That(() => scope.UsingTooltipResolver(null!), Throws.ArgumentNullException);
+                Assert.That(() => ((ReportingScope)null!).UsingTextMetrics(new FixedTextMetrics()), Throws.ArgumentNullException);
+                Assert.That(() => scope.UsingTextMetrics(null!), Throws.ArgumentNullException);
+                Assert.That(() => ((ReportingScope)null!).UsingStackLayout(new FixedStackLayout()), Throws.ArgumentNullException);
+                Assert.That(() => scope.UsingStackLayout(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).BuildDiagramBuilder(), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).BuildTableBuilder(), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).BuildSvgExporter(), Throws.ArgumentNullException);
@@ -275,6 +317,73 @@ namespace Auriga.Reporting.Tests
             public (Color Stroke, double Width) ForEdge(string? semanticTypeName)
             {
                 return (Green, 1);
+            }
+        }
+
+        /// <summary>
+        /// An <see cref="ITextMetrics"/> that gives every text the same width and the same two lines,
+        /// so a test can tell whether a service was composed over the registered metrics.
+        /// </summary>
+        private sealed class FixedTextMetrics : ITextMetrics
+        {
+            /// <summary>
+            /// The width of every text.
+            /// </summary>
+            internal const double TextWidth = 200;
+
+            /// <inheritdoc/>
+            public double Width(string? text, double points, bool bold = false)
+            {
+                return TextWidth;
+            }
+
+            /// <inheritdoc/>
+            public double LineHeight(double points)
+            {
+                return 4 * points;
+            }
+
+            /// <inheritdoc/>
+            public double MiddleToBaseline(double points)
+            {
+                return points;
+            }
+
+            /// <inheritdoc/>
+            public IReadOnlyList<string> Wrap(string text, double width, double points, bool bold = false, double height = double.PositiveInfinity)
+            {
+                return new[] { "first", "second" };
+            }
+        }
+
+        /// <summary>
+        /// An <see cref="IStackLayout"/> that gives every box the same size, so a test can tell
+        /// whether the per-kind builders were composed over the registered layout.
+        /// </summary>
+        private sealed class FixedStackLayout : IStackLayout
+        {
+            /// <summary>
+            /// The width and height of every box.
+            /// </summary>
+            internal const double Size = 123;
+
+            /// <inheritdoc/>
+            public bool AppliesTo(Box box)
+            {
+                return true;
+            }
+
+            /// <inheritdoc/>
+            public void Apply(Box box)
+            {
+                box.Width = Size;
+                box.Height = Size;
+            }
+
+            /// <inheritdoc/>
+            public double TitleHeight(double fontSize, int lines)
+            {
+                return Size;
             }
         }
 

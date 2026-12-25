@@ -44,8 +44,9 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(() => new SvgExporter(null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
-                Assert.That(() => new SvgExporter(new CapellaIconRegistry(NullLoggerFactory.Instance), null!), Throws.ArgumentNullException);
+                Assert.That(() => new SvgExporter(null!, new TextMetrics(), NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new SvgExporter(new CapellaIconRegistry(NullLoggerFactory.Instance), null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new SvgExporter(new CapellaIconRegistry(NullLoggerFactory.Instance), new TextMetrics(), null!), Throws.ArgumentNullException);
                 Assert.That(() => this.SvgExporter.Export(null!), Throws.ArgumentNullException);
                 Assert.That(() => this.SvgExporter.Export(null!, new MemoryStream()), Throws.ArgumentNullException);
                 Assert.That(() => this.SvgExporter.Export(diagram, (Stream)null!), Throws.ArgumentNullException);
@@ -242,7 +243,7 @@ namespace Auriga.Reporting.Tests
             var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box>(), new List<Edge> { edge })));
             var icon = document.Descendants(Svg + "image").Single();
             var text = document.Descendants(Svg + "text").Single();
-            var textWidth = TextMetrics.Width("Audio", edge.Style.Resolved.FontSize);
+            var textWidth = new TextMetrics().Width("Audio", edge.Style.Resolved.FontSize);
 
             var left = (double)icon.Attribute("x")!;
             var right = (double)text.Attribute("x")! + (textWidth / 2);
