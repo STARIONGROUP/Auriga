@@ -9,14 +9,18 @@
 
 namespace Auriga.Samples
 {
+    using System.IO;
     using System.Linq;
 
     using Auriga.Reporting.Drawing;
+    using Auriga.Reporting.Generators;
     using Auriga.Reporting.Model;
 
     using Auriga.Extensions;
     using Auriga.Reporting;
     using Auriga.Xmi;
+
+    using Microsoft.Extensions.Logging.Abstractions;
 
     /// <summary>
     /// The code samples of the repository README, compiled. None of these methods is executed — the
@@ -82,6 +86,20 @@ namespace Auriga.Samples
             {
                 xlsxExporter.Export(table, $"out/{table.Uid}.xlsx");
             }
+        }
+
+        /// <summary>
+        /// Renders the diagrams of a model in one call, with a service of the caller's own.
+        /// </summary>
+        /// <param name="myTextMetrics">the service that replaces the default</param>
+        public static void GenerateWithASubstitutedService(ITextMetrics myTextMetrics)
+        {
+            // myTextMetrics is your implementation of ITextMetrics.
+            var generator = new DiagramReportGenerator(
+                NullLoggerFactory.Instance,
+                reporting => reporting.UsingTextMetrics(myTextMetrics));
+
+            generator.Generate(new FileInfo("In-Flight Entertainment System/In-Flight Entertainment System.aird"), new DirectoryInfo("out"));
         }
     }
 }

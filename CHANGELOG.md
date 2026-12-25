@@ -38,6 +38,7 @@ that ship no package, so they are not recorded here.
 - [ADD] ITextMetrics, which measures text to size elements and to wrap their labels, with TextMetrics as the default. ReportingBuilder.UsingTextMetrics replaces it, for example to measure with the real font
 - [ADD] IStackLayout, which lays out a container whose compartments are stacked below its title, such as a state with its regions, with StackLayout as the default. ReportingBuilder.UsingStackLayout replaces it
 - [CHG] the constructors of SvgExporter, TableBuilder, NodeDiagramBuilder and SequenceDiagramBuilder, and of their base class DiagramBuilderBase, take an ITextMetrics, and those of the last three an IStackLayout as well; code that calls them must add these, while code that uses ReportingBuilder does not change
+- [ADD] DiagramReportGenerator has a constructor that takes a delegate to register services, such as an ITextMetrics, a palette or an icon registry, on the ReportingScope of each run, and an optional one for the XmiReaderScope the model is loaded with. Until now a service registered with ReportingBuilder could not be used in a generated report
 
 ### mbse.Auriga.Tools
 

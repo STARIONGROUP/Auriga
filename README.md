@@ -113,6 +113,25 @@ foreach (var table in session.Elements.Values.OfType<Auriga.Diagram.Table.IDTabl
 }
 ```
 
+`DiagramReportGenerator` does all of this in one call. To replace one of its services, such as the palette or the
+text metrics, give it a delegate that registers your own:
+
+```csharp
+using System.IO;
+
+using Auriga.Reporting;
+using Auriga.Reporting.Generators;
+
+using Microsoft.Extensions.Logging.Abstractions;
+
+// myTextMetrics is your implementation of ITextMetrics.
+var generator = new DiagramReportGenerator(
+    NullLoggerFactory.Instance,
+    reporting => reporting.UsingTextMetrics(myTextMetrics));
+
+generator.Generate(new FileInfo("In-Flight Entertainment System/In-Flight Entertainment System.aird"), new DirectoryInfo("out"));
+```
+
 See [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird), [ContainerList Design](https://github.com/STARIONGROUP/Auriga/wiki/Containment-List), [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions)
 and [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) for these APIs in depth.
 

@@ -62,14 +62,52 @@ namespace Auriga.Reporting.Generators
         private readonly ILogger<DiagramReportGenerator> logger;
 
         /// <summary>
+        /// Registers the caller's services on the reporting scope of a run, or <c>null</c>.
+        /// </summary>
+        private readonly Action<ReportingScope>? configureReporting;
+
+        /// <summary>
+        /// Registers the caller's services on the reader scope of a run, or <c>null</c>.
+        /// </summary>
+        private readonly Action<XmiReaderScope>? configureReading;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="DiagramReportGenerator"/> class.
         /// </summary>
         /// <param name="loggerFactory">the factory the generator and everything it composes log through</param>
         /// <exception cref="ArgumentNullException">the logger factory is null</exception>
         public DiagramReportGenerator(ILoggerFactory loggerFactory)
+            : this(loggerFactory, null)
+        {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DiagramReportGenerator"/> class that renders,
+        /// and reads, with services the caller supplies.
+        /// </summary>
+        /// <remarks>
+        /// Every run composes a new scope and calls the delegate on it, before anything is built from
+        /// it. The delegate registers services with the fluent methods of
+        /// <see cref="ReportingBuilder"/> or <see cref="XmiReaderBuilder"/> and builds nothing itself.
+        /// What it registers replaces what the generator registers: the logger factory, and the
+        /// directory of the model as the root of its own images. A service instance it registers is
+        /// used by every run and is not disposed.
+        /// </remarks>
+        /// <example>
+        /// <code>
+        /// var generator = new DiagramReportGenerator(loggerFactory, reporting => reporting.UsingPalette(palette));
+        /// </code>
+        /// </example>
+        /// <param name="loggerFactory">the factory the generator and everything it composes log through</param>
+        /// <param name="configureReporting">registers services on the scope that builds and exports the diagrams, or <c>null</c> for the defaults</param>
+        /// <param name="configureReading">registers services on the scope that loads the model, or <c>null</c> for the defaults</param>
+        /// <exception cref="ArgumentNullException">the logger factory is null</exception>
+        public DiagramReportGenerator(ILoggerFactory loggerFactory, Action<ReportingScope>? configureReporting, Action<XmiReaderScope>? configureReading = null)
         {
             this.loggerFactory = loggerFactory ?? throw new ArgumentNullException(nameof(loggerFactory));
             this.logger = loggerFactory.CreateLogger<DiagramReportGenerator>();
+            this.configureReporting = configureReporting;
+            this.configureReading = configureReading;
         }
 
         /// <summary>
@@ -265,6 +303,8 @@ namespace Auriga.Reporting.Generators
         {
             using var readers = XmiReaderBuilder.Create().WithLogger(this.loggerFactory);
 
+            this.configureReading?.Invoke(readers);
+
             return readers.BuildAirdModelLoader().Load(source, path);
         }
 
@@ -366,7 +406,8 @@ namespace Auriga.Reporting.Generators
         }
 
         /// <summary>
-        /// Composes the reporting pipeline, with the model's own artwork when it is on disk.
+        /// Composes the reporting pipeline, with the model's own artwork when it is on disk. The
+        /// caller's services are registered last, so they replace the others.
         /// </summary>
         /// <param name="projectRoot">the directory the model's own artwork resolves against, or <c>null</c> to resolve none</param>
         /// <returns>the composed pipeline</returns>
@@ -374,7 +415,14 @@ namespace Auriga.Reporting.Generators
         {
             var reporting = ReportingBuilder.Create().WithLogger(this.loggerFactory);
 
-            return projectRoot == null ? reporting : reporting.UsingProjectImages(projectRoot);
+            if (projectRoot != null)
+            {
+                reporting.UsingProjectImages(projectRoot);
+            }
+
+            this.configureReporting?.Invoke(reporting);
+
+            return reporting;
         }
 
         /// <summary>
