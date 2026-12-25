@@ -177,6 +177,31 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_a_substituted_edge_router_reaches_the_per_kind_builders()
+        {
+            var router = new FixedEdgeRouter();
+            using var scope = ReportingBuilder.Create().UsingEdgeRouter(router);
+
+            var edge = scope.BuildDiagramBuilder().Build(RepresentationWithAnEdge()).Edges.Single();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(edge.Route, Is.EqualTo(FixedEdgeRouter.Points));
+                Assert.That(router.Separated, Is.EqualTo(1), "and it is asked once to separate the edges");
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_substituted_edge_label_layout_reaches_the_per_kind_builders()
+        {
+            using var scope = ReportingBuilder.Create().UsingEdgeLabelLayout(new FixedEdgeLabelLayout());
+
+            var edge = scope.BuildDiagramBuilder().Build(RepresentationWithAnEdge()).Edges.Single();
+
+            Assert.That(edge.Label!.Center, Is.EqualTo(edge.Route[0]), "the layout is called when the edge has its route");
+        }
+
+        [Test]
         public void Verify_that_the_fluent_methods_guard_their_arguments()
         {
             using var scope = ReportingBuilder.Create();
@@ -199,6 +224,10 @@ namespace Auriga.Reporting.Tests
                 Assert.That(() => scope.UsingTextMetrics(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).UsingStackLayout(new FixedStackLayout()), Throws.ArgumentNullException);
                 Assert.That(() => scope.UsingStackLayout(null!), Throws.ArgumentNullException);
+                Assert.That(() => ((ReportingScope)null!).UsingEdgeRouter(new FixedEdgeRouter()), Throws.ArgumentNullException);
+                Assert.That(() => scope.UsingEdgeRouter(null!), Throws.ArgumentNullException);
+                Assert.That(() => ((ReportingScope)null!).UsingEdgeLabelLayout(new FixedEdgeLabelLayout()), Throws.ArgumentNullException);
+                Assert.That(() => scope.UsingEdgeLabelLayout(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).BuildDiagramBuilder(), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).BuildTableBuilder(), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).BuildSvgExporter(), Throws.ArgumentNullException);
@@ -384,6 +413,65 @@ namespace Auriga.Reporting.Tests
             public double TitleHeight(double fontSize, int lines)
             {
                 return Size;
+            }
+        }
+
+        /// <summary>
+        /// An <see cref="IEdgeRouter"/> that gives every edge the same route, so a test can tell
+        /// whether the per-kind builders were composed over the registered router.
+        /// </summary>
+        private sealed class FixedEdgeRouter : IEdgeRouter
+        {
+            /// <summary>
+            /// The route of every edge.
+            /// </summary>
+            internal static readonly Point[] Points = { new(1, 2), new(3, 4), new(5, 6) };
+
+            /// <summary>
+            /// Gets the number of times the edges were separated.
+            /// </summary>
+            internal int Separated { get; private set; }
+
+            /// <inheritdoc/>
+            public IReadOnlyList<Point> Route(Notation.IEdge notationEdge, Box? source, Box? target, string? representationId)
+            {
+                return Points;
+            }
+
+            /// <inheritdoc/>
+            public void SeparateCoincidentEdges(IReadOnlyList<Edge> edges)
+            {
+                this.Separated++;
+            }
+        }
+
+        /// <summary>
+        /// A representation with two nodes and a named edge between them.
+        /// </summary>
+        /// <returns>the representation</returns>
+        private static SiriusDiagram.DSemanticDiagram RepresentationWithAnEdge()
+        {
+            var source = Node("node-source", "source", 0, 0);
+            var target = Node("node-target", "target", 300, 0);
+            var representation = Representation(source);
+            var notationDiagram = (Notation.Diagram)representation.OwnedAnnotationEntries.Single().Data!;
+            notationDiagram.PersistedChildren.Add(target);
+            notationDiagram.PersistedEdges.Add(new Notation.Edge { Id = "n-edge", Source = source, Target = target, Element = new SiriusDiagram.DEdge { Id = "edge", Name = "exchange" } });
+
+            return representation;
+        }
+
+        /// <summary>
+        /// An <see cref="IEdgeLabelLayout"/> that puts the name of every edge at the start of its
+        /// route, so a test can tell whether the per-kind builders were composed over the registered
+        /// layout.
+        /// </summary>
+        private sealed class FixedEdgeLabelLayout : IEdgeLabelLayout
+        {
+            /// <inheritdoc/>
+            public void Apply(Edge edge, bool isSequence)
+            {
+                edge.Label!.Center = edge.Route[0];
             }
         }
 

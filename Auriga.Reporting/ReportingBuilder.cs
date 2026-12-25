@@ -282,6 +282,54 @@ namespace Auriga.Reporting
         }
 
         /// <summary>
+        /// Configures the composed builders to calculate the routes of the edges with the supplied
+        /// <see cref="IEdgeRouter"/>, replacing the default <see cref="EdgeRouter"/>.
+        /// </summary>
+        /// <param name="scope">the scope to register the router on</param>
+        /// <param name="edgeRouter">the router of the edges</param>
+        /// <returns>the same scope, for chaining</returns>
+        /// <exception cref="ArgumentNullException">the scope or the router is null</exception>
+        public static ReportingScope UsingEdgeRouter(this ReportingScope scope, IEdgeRouter edgeRouter)
+        {
+            if (scope == null)
+            {
+                throw new ArgumentNullException(nameof(scope));
+            }
+
+            if (edgeRouter == null)
+            {
+                throw new ArgumentNullException(nameof(edgeRouter));
+            }
+
+            scope.ContainerBuilder.RegisterInstance(edgeRouter).As<IEdgeRouter>().ExternallyOwned();
+            return scope;
+        }
+
+        /// <summary>
+        /// Configures the composed builders to place the labels of the edges with the supplied
+        /// <see cref="IEdgeLabelLayout"/>, replacing the default <see cref="EdgeLabelLayout"/>.
+        /// </summary>
+        /// <param name="scope">the scope to register the layout on</param>
+        /// <param name="edgeLabelLayout">the layout of the labels of the edges</param>
+        /// <returns>the same scope, for chaining</returns>
+        /// <exception cref="ArgumentNullException">the scope or the layout is null</exception>
+        public static ReportingScope UsingEdgeLabelLayout(this ReportingScope scope, IEdgeLabelLayout edgeLabelLayout)
+        {
+            if (scope == null)
+            {
+                throw new ArgumentNullException(nameof(scope));
+            }
+
+            if (edgeLabelLayout == null)
+            {
+                throw new ArgumentNullException(nameof(edgeLabelLayout));
+            }
+
+            scope.ContainerBuilder.RegisterInstance(edgeLabelLayout).As<IEdgeLabelLayout>().ExternallyOwned();
+            return scope;
+        }
+
+        /// <summary>
         /// Builds a fully-wired <see cref="IDiagramBuilder"/> — the dispatcher over the
         /// per-representation-kind builders, and the entry point of the rendering pipeline.
         /// </summary>

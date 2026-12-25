@@ -36,6 +36,8 @@ namespace Auriga.Reporting.Tests
 
         private const string End = "6003";
 
+        private readonly EdgeLabelLayout layout = new();
+
         [TestCase(200, 100, 153, 90, TestName = "to the right: above the line")]
         [TestCase(0, 100, 47, 110, TestName = "to the left: below the line")]
         [TestCase(100, 200, 110, 153, TestName = "downwards: right of the line")]
@@ -44,7 +46,7 @@ namespace Auriga.Reporting.Tests
         {
             var edge = MakeEdge(new List<Point> { new(100, 100), new(toX, toY) }, (Name, Bounds(3, -10)));
 
-            EdgeLabelLayout.Apply(edge, isSequence: false);
+            this.layout.Apply(edge, isSequence: false);
 
             AssertPoint(edge.Label!.Center, x, y);
         }
@@ -55,7 +57,7 @@ namespace Auriga.Reporting.Tests
             // 100 to the right and 100 down: 15% lies on the first segment, 85% on the second.
             var edge = MakeEdge(new List<Point> { new(0, 0), new(100, 0), new(100, 100) }, (Begin, Bounds(0, 10)), (End, Bounds(0, 10)));
 
-            EdgeLabelLayout.Apply(edge, isSequence: false);
+            this.layout.Apply(edge, isSequence: false);
 
             Assert.Multiple(() =>
             {
@@ -69,7 +71,7 @@ namespace Auriga.Reporting.Tests
         {
             var edge = MakeEdge(new List<Point> { new(200, 100), new(100, 100) }, (Name, Bounds(5, -10)));
 
-            EdgeLabelLayout.Apply(edge, isSequence: true);
+            this.layout.Apply(edge, isSequence: true);
 
             AssertPoint(edge.Label!.Center, 155, 90);
         }
@@ -80,8 +82,8 @@ namespace Auriga.Reporting.Tests
             var sized = MakeEdge(new List<Point> { new(0, 0), new(100, 0) }, (Name, new Notation.Bounds { X = 0, Y = -10, Width = 80, Height = 30 }));
             var unsized = MakeEdge(new List<Point> { new(0, 0), new(100, 0) }, (Name, Bounds(0, -10)));
 
-            EdgeLabelLayout.Apply(sized, isSequence: false);
-            EdgeLabelLayout.Apply(unsized, isSequence: false);
+            this.layout.Apply(sized, isSequence: false);
+            this.layout.Apply(unsized, isSequence: false);
 
             Assert.Multiple(() =>
             {
@@ -96,8 +98,8 @@ namespace Auriga.Reporting.Tests
             var edge = MakeEdge(new List<Point> { new(0, 0), new(100, 0) });
             var routeless = MakeEdge(new List<Point>(), (Name, Bounds(0, -10)));
 
-            EdgeLabelLayout.Apply(edge, isSequence: false);
-            EdgeLabelLayout.Apply(routeless, isSequence: false);
+            this.layout.Apply(edge, isSequence: false);
+            this.layout.Apply(routeless, isSequence: false);
 
             Assert.Multiple(() =>
             {
@@ -111,7 +113,7 @@ namespace Auriga.Reporting.Tests
         {
             var edge = MakeEdge(new List<Point> { new(50, 50), new(50, 50) }, (Name, Bounds(0, -10)));
 
-            EdgeLabelLayout.Apply(edge, isSequence: false);
+            this.layout.Apply(edge, isSequence: false);
 
             AssertPoint(edge.Label!.Center, 50, 40);
         }

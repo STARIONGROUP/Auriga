@@ -17,8 +17,6 @@ namespace Auriga.Reporting.Builders
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
 
-    using Microsoft.Extensions.Logging;
-
     using NotationModel = Auriga.Diagram.Notation;
 
     /// <summary>
@@ -39,10 +37,11 @@ namespace Auriga.Reporting.Builders
         /// <param name="tooltipResolver">the resolver producing each built item's hover text</param>
         /// <param name="textMetrics">the measurer that boxes without a persisted size are sized with</param>
         /// <param name="stackLayout">the layout of the containers whose compartments are stacked below their title</param>
-        /// <param name="loggerFactory">the factory the builder creates its logger from</param>
-        /// <exception cref="System.ArgumentNullException">a resolver, the text metrics, the stack layout or the logger factory is null</exception>
-        public SequenceDiagramBuilder(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ITextMetrics textMetrics, IStackLayout stackLayout, ILoggerFactory loggerFactory)
-            : base(styleResolver, tooltipResolver, textMetrics, stackLayout, loggerFactory)
+        /// <param name="edgeRouter">the router that calculates the routes of the edges</param>
+        /// <param name="edgeLabelLayout">the layout that places the labels of the edges</param>
+        /// <exception cref="System.ArgumentNullException">a resolver, the text metrics, the stack layout, the edge router or the edge label layout is null</exception>
+        public SequenceDiagramBuilder(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ITextMetrics textMetrics, IStackLayout stackLayout, IEdgeRouter edgeRouter, IEdgeLabelLayout edgeLabelLayout)
+            : base(styleResolver, tooltipResolver, textMetrics, stackLayout, edgeRouter, edgeLabelLayout)
         {
         }
 

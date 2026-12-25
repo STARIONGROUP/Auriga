@@ -18,12 +18,12 @@ namespace Auriga.Reporting.Builders
     using NotationModel = Auriga.Diagram.Notation;
 
     /// <summary>
-    /// Places the labels of an edge where Capella shows them. Each label persists the offset of its
+    /// The default <see cref="IEdgeLabelLayout"/>: places the labels of an edge where Capella shows them. Each label persists the offset of its
     /// centre from a reference point on the route: near the source for the begin label, halfway for
     /// the name, and near the target for the end label. The offset is persisted for an edge running
     /// to the right, and turns with the segment the reference point lies on.
     /// </summary>
-    internal static class EdgeLabelLayout
+    public sealed class EdgeLabelLayout : IEdgeLabelLayout
     {
         /// <summary>
         /// The GMF type of the label node that holds the name of the edge.
@@ -49,8 +49,14 @@ namespace Auriga.Reporting.Builders
         /// whether the edge belongs to a sequence diagram, where the label of a message to the left
         /// stays on the same side of the line as that of a message to the right
         /// </param>
-        internal static void Apply(Edge edge, bool isSequence)
+        /// <exception cref="ArgumentNullException">the edge is null</exception>
+        public void Apply(Edge edge, bool isSequence)
         {
+            if (edge == null)
+            {
+                throw new ArgumentNullException(nameof(edge));
+            }
+
             if (edge.Route.Count < 2)
             {
                 return;
