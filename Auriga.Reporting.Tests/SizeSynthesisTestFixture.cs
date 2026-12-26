@@ -63,7 +63,7 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
-        public void Verify_that_a_component_sizes_to_its_border_ports()
+        public void Verify_that_a_component_without_a_width_takes_the_default_one()
         {
             var diagram = this.diagrams.Single(d => d.Identifier == StreamingServerCdiUid);
             var component = diagram.QueryAllBoxes().Single(box => box.Label?.Text == "Streaming Server");
@@ -71,9 +71,10 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                // The component persists no width; it is synthesized from its four border ports,
-                // the right-most sitting at x=370 (its glyph reaching 380), so ~150 wide from x=230.
-                Assert.That(component.Width, Is.Not.Null.And.GreaterThan(100).And.LessThan(200), "the width covers the border ports");
+                // The component persists no width. The default is 150 with the shadow, which puts the
+                // right border where the ports on that side are persisted.
+                Assert.That(component.Width, Is.EqualTo(148), "the default width, without the shadow");
+                Assert.That(ports.Max(port => port.Position.X + port.Width), Is.EqualTo(component.Position.X + component.Width + 2), "a port sticks out by 2 pixels");
                 Assert.That(component.Height, Is.EqualTo(239), "the persisted height of 241 is kept, without the shadow");
                 Assert.That(ports, Has.Count.EqualTo(4).And.All.Matches<Box>(port => port.Width == 10 && port.Height == 10));
             });

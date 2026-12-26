@@ -305,13 +305,8 @@ namespace Auriga.Reporting.Builders
                 _ => null,
             };
 
-            var isCompartment = box.Parent?.SiriusElement is SiriusDiagramModel.IDNodeContainer
-            {
-                ChildrenPresentation: SiriusDiagramModel.ContainerLayout.VerticalStack or SiriusDiagramModel.ContainerLayout.HorizontalStack,
-            };
-
             return box.SiriusElement is not SiriusDiagramModel.IDDiagramElementContainer
-                || isCompartment
+                || IsCompartment(box)
                 || style is SiriusDiagramModel.IWorkspaceImage
                 || box.SemanticElement is Auriga.Model.Interaction.ICombinedFragment or Auriga.Model.Interaction.IInteractionOperand
                 ? 0
@@ -319,8 +314,28 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// The point a box extends to, its shadow included: a container without a persisted size is
-        /// large enough for the shadows of its contents.
+        /// Whether a box is a compartment of a stacked container, such as a region of a state.
+        /// </summary>
+        /// <param name="box">the box, attached to its container</param>
+        /// <returns>true when its container stacks its contents</returns>
+        private static bool IsCompartment(Box box)
+        {
+            return box.Parent?.SiriusElement is SiriusDiagramModel.IDNodeContainer container && IsStack(container) && !IsBorderNode(box);
+        }
+
+        /// <summary>
+        /// Whether a container stacks its contents, instead of leaving them where they are placed.
+        /// </summary>
+        /// <param name="container">the container</param>
+        /// <returns>true for a vertical or a horizontal stack</returns>
+        private static bool IsStack(SiriusDiagramModel.IDNodeContainer container)
+        {
+            return container.ChildrenPresentation is SiriusDiagramModel.ContainerLayout.VerticalStack or SiriusDiagramModel.ContainerLayout.HorizontalStack;
+        }
+
+        /// <summary>
+        /// The point a box extends to, with its shadow and the ports on its border: a container
+        /// without a persisted size is large enough for those of its contents.
         /// </summary>
         /// <param name="box">the box</param>
         /// <returns>the absolute bottom-right corner</returns>
@@ -328,7 +343,14 @@ namespace Auriga.Reporting.Builders
         {
             var shadow = Shadow(box);
 
-            return box.Position + new Point((box.Width ?? 0) + shadow, (box.Height ?? 0) + shadow);
+            var corner = box.Position + new Point((box.Width ?? 0) + shadow, (box.Height ?? 0) + shadow);
+
+            foreach (var port in box.Children.Where(IsBorderNode))
+            {
+                corner = new Point(Math.Max(corner.X, port.Position.X + (port.Width ?? 0)), Math.Max(corner.Y, port.Position.Y + (port.Height ?? 0)));
+            }
+
+            return corner;
         }
 
         /// <summary>
@@ -540,6 +562,22 @@ namespace Auriga.Reporting.Builders
         private const double MinNodeSize = 10;
 
         /// <summary>
+        /// The space between the contents of a container without a persisted size and its right, and
+        /// its bottom, border.
+        /// </summary>
+        private const double ContentMargin = 6;
+
+        /// <summary>
+        /// The part of a port that lies inside its container; the rest sticks out of the border.
+        /// </summary>
+        private const double PortOverlap = 8;
+
+        /// <summary>
+        /// The number of pixels per unit of the width and height of a diagram element.
+        /// </summary>
+        private const double ElementSizeScale = 10;
+
+        /// <summary>
         /// Synthesizes the unpersisted sizes of the built boxes. Overridden to a no-op by a
         /// representation kind whose layout keeps unpersisted sizes meaningful — a sequence diagram
         /// persists every element's absolute bounds and routes a self-message against a target left
@@ -580,8 +618,9 @@ namespace Auriga.Reporting.Builders
         /// <summary>
         /// Fills a box's unpersisted width and height. A border port takes the GMF default
         /// footprint, replacing the <c>1×1</c> sentinel. Any other auto-sized box takes, per
-        /// dimension, the greater of its children's extent and its own label's estimated size (and
-        /// never less than the floor), so its title and children stay inside.
+        /// dimension, the greatest of its children's extent, its own label's estimated size and, for
+        /// a container, its default size. The ports of a container do not count, except on an
+        /// image: they are placed on its border once the size is known.
         /// </summary>
         /// <param name="box">the box to size</param>
         private void EnsureSize(Box box)
@@ -593,19 +632,129 @@ namespace Auriga.Reporting.Builders
                 return;
             }
 
-            if (box.Width == null)
+            // How high or wide Capella draws an image is not known, but it is large enough for the
+            // positions of the ports on it, which are kept.
+            var container = box.SiriusElement as SiriusDiagramModel.IDNodeContainer;
+            var isImage = container?.OwnedStyle is SiriusDiagramModel.IWorkspaceImage;
+            var contents = box.Children.Where(child => isImage || !IsBorderNode(child)).Select(Extent).ToList();
+            var right = contents.Count == 0 ? 0 : contents.Max(extent => extent.X) - box.Position.X;
+            var bottom = contents.Count == 0 ? 0 : contents.Max(extent => extent.Y) - box.Position.Y;
+
+            var isUnsized = box.Width == null || box.Height == null;
+
+            // The default size and the margins of the label include the shadow.
+            var shadow = Shadow(box);
+            var minimum = new Point(MinNodeSize, MinNodeSize);
+
+            if (container != null)
             {
-                var childrenRight = box.Children.Count == 0 ? box.Position.X : box.Children.Max(child => Extent(child).X);
-                var fromLabel = box.Label == null ? 0 : this.TextWidth(box.Label, box) + (2 * ListItemIndent);
-                box.Width = Math.Max(Math.Max(childrenRight - box.Position.X, fromLabel), MinNodeSize);
+                minimum = DefaultSize(container, IsCompartment(box)) + new Point(-shadow, -shadow);
+
+                if (contents.Count > 0 && !isImage && !IsStack(container))
+                {
+                    right += ContentMargin;
+                    bottom += ContentMargin;
+                }
             }
 
             if (box.Height == null)
             {
-                var childrenBottom = box.Children.Count == 0 ? box.Position.Y : box.Children.Max(child => Extent(child).Y);
-                var fromLabel = box.Label == null ? 0 : this.textMetrics.LineHeight(box.Style.Resolved.FontSize) + ListTitlePadding;
-                box.Height = Math.Max(Math.Max(childrenBottom - box.Position.Y, fromLabel), MinNodeSize);
+                var fromLabel = box.Label == null ? 0 : this.textMetrics.LineHeight(box.Style.Resolved.FontSize) + ListTitlePadding - shadow;
+                box.Height = Math.Max(Math.Max(bottom, fromLabel), minimum.Y);
             }
+
+            if (box.Width == null)
+            {
+                var fromLabel = box.Label == null ? 0 : this.TextWidth(box.Label, box) + (2 * ListItemIndent) - shadow;
+                var withoutLabel = Math.Max(right, minimum.X);
+
+                // The width of a name is an estimate; the ports tell where the border was.
+                if (fromLabel > withoutLabel && container != null && !isImage)
+                {
+                    fromLabel = BorderFromPorts(box, fromLabel) ?? fromLabel;
+                }
+
+                box.Width = Math.Max(withoutLabel, fromLabel);
+            }
+
+            if (isUnsized && container != null && !isImage)
+            {
+                PlacePortsOnBorder(box);
+            }
+        }
+
+        /// <summary>
+        /// The width of a container according to the persisted positions of the ports on its right
+        /// border.
+        /// </summary>
+        /// <param name="box">the container, with its final height</param>
+        /// <param name="estimatedWidth">the estimated width, which tells left from right</param>
+        /// <returns>the width, or <c>null</c> when there is no port on the right</returns>
+        private static double? BorderFromPorts(Box box, double estimatedWidth)
+        {
+            // A port above or below the container says nothing about its width.
+            return box.Children
+                .Where(IsBorderNode)
+                .Where(port => port.Position.Y >= box.Position.Y && port.Position.Y + port.Height <= box.Position.Y + box.Height)
+                .Select(port => port.Position.X - box.Position.X)
+                .Where(x => x > estimatedWidth / 2)
+                .Select(x => (double?)(x + PortOverlap))
+                .Max();
+        }
+
+        /// <summary>
+        /// Moves the ports of a container onto its border. Sirius takes the persisted position of a
+        /// port as a suggestion only: it was right for the size the container had when it was saved,
+        /// and that size is not persisted.
+        /// </summary>
+        /// <param name="box">the container, with its final size</param>
+        private static void PlacePortsOnBorder(Box box)
+        {
+            var width = box.Width ?? 0;
+            var height = box.Height ?? 0;
+
+            foreach (var port in box.Children.Where(IsBorderNode))
+            {
+                var portWidth = port.Width ?? 0;
+                var portHeight = port.Height ?? 0;
+                var x = port.Position.X - box.Position.X;
+                var y = port.Position.Y - box.Position.Y;
+                var centerX = x + (portWidth / 2);
+                var centerY = y + (portHeight / 2);
+
+                // A port above or below the container goes to that side, any other to the nearest one.
+                var isHorizontalSide = centerY < 0 || centerY > height || Math.Min(centerX, width - centerX) > Math.Min(centerY, height - centerY);
+
+                if (isHorizontalSide)
+                {
+                    x = Math.Max(0, Math.Min(x, width - portWidth));
+                    y = centerY < height / 2 ? PortOverlap - portHeight : height - PortOverlap;
+                }
+                else
+                {
+                    x = centerX < width / 2 ? PortOverlap - portWidth : width - PortOverlap;
+                    y = Math.Max(0, Math.Min(y, height - portHeight));
+                }
+
+                StackLayout.Move(port, box.Position + new Point(x - port.Position.X, y - port.Position.Y));
+            }
+        }
+
+        /// <summary>
+        /// The size Sirius gives a container that persists none and whose contents need no more, its
+        /// shadow included. A width or height of the diagram element itself comes first.
+        /// </summary>
+        /// <param name="container">the container</param>
+        /// <param name="isCompartment">whether it is a compartment of a stacked container</param>
+        /// <returns>the width and height, as a point</returns>
+        private static Point DefaultSize(SiriusDiagramModel.IDNodeContainer container, bool isCompartment)
+        {
+            var isPlain = container.OwnedStyle is SiriusDiagramModel.IFlatContainerStyle && !isCompartment && !IsStack(container);
+            var size = isPlain ? new Point(150, 70) : new Point(40, 40);
+
+            return new Point(
+                container.Width is > 0 ? container.Width.Value * ElementSizeScale : size.X,
+                container.Height is > 0 ? container.Height.Value * ElementSizeScale : size.Y);
         }
 
         /// <summary>

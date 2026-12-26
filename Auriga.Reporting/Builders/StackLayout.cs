@@ -228,7 +228,7 @@ namespace Auriga.Reporting.Builders
         /// </summary>
         /// <param name="box">the box to move</param>
         /// <param name="offset">the distance to move it by</param>
-        private static void Move(Box box, Point offset)
+        internal static void Move(Box box, Point offset)
         {
             box.Position += offset;
 
