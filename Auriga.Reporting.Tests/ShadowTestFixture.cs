@@ -71,8 +71,8 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(box.Position.X + box.Width, Is.EqualTo(inner.Position.X + inner.Width + 2));
-                Assert.That(box.Position.Y + box.Height, Is.EqualTo(inner.Position.Y + inner.Height + 2));
+                Assert.That(box.Position.X + box.Width, Is.EqualTo(inner.Position.X + inner.Width + 2 + 6), "the shadow, and the margin");
+                Assert.That(box.Position.Y + box.Height, Is.EqualTo(inner.Position.Y + inner.Height + 2 + 6), "the shadow, and the margin");
             });
         }
 
@@ -109,6 +109,23 @@ namespace Auriga.Reporting.Tests
 
             Assert.That(edges, Is.Not.Empty);
             Assert.That(edges.Select(Disagreement), Has.All.LessThan(1.5));
+        }
+
+        [Test]
+        public void Verify_that_both_ends_of_an_edge_at_a_container_without_a_size_agree_on_its_bends()
+        {
+            var diagram = this.Diagrams("aida-single-model/AIDA").Single(diagram => diagram.Name == "[PAB] Drone mass analysis");
+            var names = new[] { "Propulsion unit 1", "Flight control system", "Payload", "Power supply", "Structure" };
+            var edges = diagram.Edges
+                .Where(edge => names.Contains(edge.Source?.Label?.Text) && edge.Target?.Label?.Text.Contains(" - Max: ") == true)
+                .ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(edges.Select(edge => edge.Source!.Label!.Text), Is.EquivalentTo(names));
+                Assert.That(edges.Select(edge => (edge.Source!.Width, edge.Source.Height)), Has.All.EqualTo(((double?)148, (double?)68)), "the default size, also with 20 ports");
+                Assert.That(edges.Select(Disagreement), Has.All.LessThan(1.5));
+            });
         }
 
         private static double Disagreement(Edge edge)
