@@ -14,6 +14,7 @@ namespace Auriga.Reporting.Tests
     using System.Linq;
 
     using Auriga.Reporting.Builders;
+    using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Model;
 
     using Auriga.Xmi;
@@ -43,6 +44,8 @@ namespace Auriga.Reporting.Tests
         private const string TopLevelSystemOverviewUid = "_xXSwEKv6EeSTJvLsyJitsw";
 
         private const string TopLevelFunctionalOverviewUid = "_gaN78KyfEeSJ1PX7slxG4w";
+
+        private const string HighLevelSystemOverviewUid = "_TGdI0JZDEeS1n7CBuZtEDQ";
 
         private List<Diagram> diagrams = null!;
 
@@ -91,6 +94,112 @@ namespace Auriga.Reporting.Tests
                 Assert.That(links, Is.Not.Empty, "the links themselves are visible");
                 Assert.That(links, Has.All.Matches<Edge>(edge => edge.Label == null));
             });
+        }
+
+        [Test]
+        public void Verify_that_the_name_of_a_port_is_built_where_the_diagram_shows_it()
+        {
+            var ports = this.diagrams.Single(candidate => candidate.Identifier == ImplementationComponentsUid).QueryAllBoxes()
+                .Where(box => box.SemanticElement is Auriga.Model.Information.IPort)
+                .ToList();
+
+            var named = ports.Where(port => port.Label != null).ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(ports, Has.Count.GreaterThan(1), "there are other ports, whose names are hidden");
+                Assert.That(named.Select(port => port.Label!.Text), Is.EqualTo(new[] { "Jack" }));
+                Assert.That(named.Single().Label!.Position!.Value.X, Is.LessThan(named.Single().Position.X - 10), "to the left of the port");
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_port_without_a_view_for_its_name_has_none()
+        {
+            var ports = this.diagrams.Single(candidate => candidate.Identifier == HighLevelSystemOverviewUid).QueryAllBoxes()
+                .Where(box => box.SemanticElement is Auriga.Model.Information.IPort)
+                .ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(ports, Has.Some.Matches<Box>(port => port.SiriusElement!.GraphicalFilters.OfType<SiriusDiagram.IHideLabelFilter>().Any() == false), "the name of a port is not hidden");
+                Assert.That(ports, Has.All.Matches<Box>(port => port.Label == null));
+            });
+        }
+
+        [Test]
+        public void Verify_that_the_name_of_a_function_with_ports_is_in_the_middle()
+        {
+            var function = this.diagrams.Single(candidate => candidate.Identifier == TopLevelSystemOverviewUid).QueryAllBoxes().Single(box => box.Label?.Text == "Run Services");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(function.Children, Is.Not.Empty);
+                Assert.That(function.Label!.PinTop, Is.False);
+            });
+        }
+
+        [TestCase(10, -7, null, "left", TestName = "the name of a port is left of it, level with its bottom")]
+        [TestCase(10, 11, null, "right", TestName = "the name of a port is right of it, level with its bottom")]
+        [TestCase(10, null, 5, "below", TestName = "the name of a port is centred below it")]
+        [TestCase(10, 11, -9, "above", TestName = "the name of a port is centred above it")]
+        [TestCase(40, 44, 10, "right at 10", TestName = "the name of a large port keeps its height")]
+        [TestCase(40, 44, -2, "right at 0", TestName = "the name of a large port does not stick out above it")]
+        [TestCase(40, 15, 45, "below at 15", TestName = "the name below a large port keeps its distance from the left")]
+        [TestCase(40, -4, -20, "above at 0", TestName = "the name above a large port does not stick out to the left")]
+        public void Verify_that_the_name_of_a_port_is_placed_against_its_nearest_side(int portSize, int? x, int? y, string expected)
+        {
+            var node = Port(148, 40, false);
+            var element = (SiriusDiagram.DNode)node.Element;
+            element.Name = "Jack";
+            element.OwnedStyle = new SiriusDiagram.Square { ShowIcon = false };
+            node.LayoutConstraint = new NotationModel.Bounds { X = 148, Y = 40, Width = portSize, Height = portSize };
+
+            // The view of the shape comes first here. Its layout constraint is not that of the name.
+            node.PersistedChildren.Add(new NotationModel.Node { Id = "shape", Type = "3005", LayoutConstraint = new NotationModel.Bounds() });
+            node.PersistedChildren.Add(new NotationModel.Node { Id = "name", Type = "5010", LayoutConstraint = new NotationModel.Location { X = x, Y = y } });
+
+            var container = Node(new SiriusDiagram.DNodeContainer { Id = "container" }, 100, 100, 152, 102);
+            container.PersistedChildren.Add(node);
+
+            var port = this.Build(new[] { container }).Boxes.Single().Children.Single();
+            var metrics = new TextMetrics();
+            var width = metrics.Width("Jack", port.Style.Resolved.FontSize);
+            var height = metrics.LineHeight(port.Style.Resolved.FontSize);
+
+            var offset = expected switch
+            {
+                "left" => new Point(-width - 1, portSize - height),
+                "right" => new Point(portSize + 1, portSize - height),
+                "below" => new Point((portSize - width) / 2, portSize + 1),
+                "above" => new Point((portSize - width) / 2, -height - 1),
+                "right at 10" => new Point(portSize + 1, 10),
+                "right at 0" => new Point(portSize + 1, 0),
+                "below at 15" => new Point(15, portSize + 1),
+                _ => new Point(0, -height - 1),
+            };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(port.Label!.Text, Is.EqualTo("Jack"));
+                Assert.That(port.Label.Position!.Value.X, Is.EqualTo(port.Position.X + offset.X).Within(0.001));
+                Assert.That(port.Label.Position!.Value.Y, Is.EqualTo(port.Position.Y + offset.Y).Within(0.001));
+            });
+        }
+
+        [Test]
+        public void Verify_that_the_hidden_name_of_a_port_is_not_built()
+        {
+            var node = Port(148, 40, false);
+            var element = (SiriusDiagram.DNode)node.Element;
+            element.Name = "Jack";
+            element.GraphicalFilters.Add(new SiriusDiagram.HideLabelFilter());
+            node.PersistedChildren.Add(new NotationModel.Node { Id = "name", Type = "5010", LayoutConstraint = new NotationModel.Location { X = 11 } });
+
+            var container = Node(new SiriusDiagram.DNodeContainer { Id = "container" }, 100, 100, 152, 102);
+            container.PersistedChildren.Add(node);
+
+            Assert.That(this.Build(new[] { container }).Boxes.Single().Children.Single().Label, Is.Null);
         }
 
         [Test]

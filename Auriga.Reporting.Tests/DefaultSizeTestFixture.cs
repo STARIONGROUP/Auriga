@@ -270,7 +270,7 @@ namespace Auriga.Reporting.Tests
             var port = Port(200, 30);
             port.PersistedChildren.Add(new Notation.Node { Id = "name", Type = "5010", LayoutConstraint = new Notation.Location { X = 12, Y = 3 } });
 
-            // The name of a port is never shown, so this border node displays another element.
+            // The name of a port is placed against the port, so this border node displays another element.
             var element = (SiriusDiagram.DNode)port.Element;
             element.Name = "border node";
             element.Target = new Auriga.Model.Fa.FunctionalChain();

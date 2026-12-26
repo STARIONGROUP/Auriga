@@ -201,12 +201,13 @@ namespace Auriga.Reporting.Tests
             Assert.That(diagram.Boxes.Single().Children.Single().Tooltip, Is.EqualTo("Execution in System"));
         }
 
-        [Test]
-        public void Verify_that_an_exchange_between_ports_names_the_components_they_belong_to()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Verify_that_an_exchange_between_ports_names_the_components_they_belong_to(bool showsPortNames)
         {
-            // A port carries no label of its own — Capella renders the glyph alone — so naming the
-            // ends by the ports would read as two identical "CP 1"s instead of the components a
-            // component exchange actually runs between.
+            // Naming the ends by the ports would read as two identical "CP 1"s instead of the
+            // components a component exchange actually runs between. That also holds for a port with
+            // its name beside it.
             var exchange = new Auriga.Model.Fa.ComponentExchange { Id = "cex-ports", Name = "position" };
 
             var sourcePort = PortNode("n-port-src", "CP 1", 60, 20);
@@ -219,6 +220,12 @@ namespace Auriga.Reporting.Tests
             target.LayoutConstraint = new Notation.Bounds { X = 200, Y = 0, Width = 60, Height = 40 };
             target.PersistedChildren.Add(targetPort);
 
+            if (showsPortNames)
+            {
+                sourcePort.PersistedChildren.Add(new Notation.Node { Id = "n-name-src", Type = "5010", LayoutConstraint = new Notation.Location { X = 11 } });
+                targetPort.PersistedChildren.Add(new Notation.Node { Id = "n-name-tgt", Type = "5010", LayoutConstraint = new Notation.Location { X = 11 } });
+            }
+
             var notationEdge = new Notation.Edge
             {
                 Id = "n-edge-ports",
@@ -229,7 +236,11 @@ namespace Auriga.Reporting.Tests
 
             var diagram = this.DiagramBuilder.Build(Representation(new Notation.INode[] { source, target }, new[] { notationEdge }));
 
-            Assert.That(diagram.Edges.Single().Tooltip, Is.EqualTo("ComponentExchange: position\nPositioning → Display"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(diagram.Boxes.SelectMany(box => box.Children), Has.All.Matches<Box>(port => (port.Label != null) == showsPortNames));
+                Assert.That(diagram.Edges.Single().Tooltip, Is.EqualTo("ComponentExchange: position\nPositioning → Display"));
+            });
         }
 
         /// <summary>

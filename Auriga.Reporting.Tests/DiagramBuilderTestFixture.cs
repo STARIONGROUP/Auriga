@@ -138,7 +138,7 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
-        public void Verify_that_a_box_with_children_pins_its_title_to_the_top_band()
+        public void Verify_that_a_container_with_children_pins_its_title_to_the_top_band()
         {
             var containerSirius = new SiriusDiagram.DNodeContainer { Id = "cont-title", Name = "container" };
             var childNode = new Notation.Node { Id = "n-child-t", Element = new SiriusDiagram.DNode { Id = "child-t", Name = "child" } };
@@ -157,10 +157,29 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(container.Label!.PinTop, Is.True, "a box with children pins its title to the top band");
+                Assert.That(container.Label!.PinTop, Is.True, "a container with children pins its title to the top band");
                 Assert.That(container.Label!.Position, Is.Null);
                 Assert.That(leaf.Label!.PinTop, Is.False, "a childless node centers its title");
                 Assert.That(leaf.Label!.Position, Is.Null);
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_node_with_a_port_centers_its_title()
+        {
+            var port = new Notation.Node { Id = "n-port", Type = "3001", Element = new SiriusDiagram.DNode { Id = "port", Target = new Auriga.Model.Fa.FunctionInputPort() } };
+            port.LayoutConstraint = new Notation.Bounds { X = -2, Y = 20, Width = 10, Height = 10 };
+            var node = new Notation.Node { Id = "n-function", Element = new SiriusDiagram.DNode { Id = "function", Name = "function" } };
+            node.LayoutConstraint = new Notation.Bounds { X = 0, Y = 0, Width = 120, Height = 90 };
+            node.PersistedChildren.Add(port);
+
+            var box = this.DiagramBuilder.Build(Representation(new[] { node })).Boxes.Single();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(box.Children, Has.Count.EqualTo(1));
+                Assert.That(box.Label!.PinTop, Is.False, "a port is on the border and not below the title");
+                Assert.That(box.Label!.Position, Is.Null);
             });
         }
 
