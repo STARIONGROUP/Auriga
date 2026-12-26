@@ -712,7 +712,7 @@ namespace Auriga.Xmi.Core.Writers
                 return "#" + target.Id;
             }
 
-            return HrefReference.Relativize(context.DocumentName, target.SourceDocument!) + "#" + target.Id;
+            return HrefReference.Relativize(context.DocumentName, target.SourceDocument!, context.MainDirectory) + "#" + target.Id;
         }
     }
 }

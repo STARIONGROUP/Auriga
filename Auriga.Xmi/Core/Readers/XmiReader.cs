@@ -501,7 +501,7 @@ namespace Auriga.Xmi.Core.Readers
                 return;
             }
 
-            var canonical = HrefReference.Canonicalize(referringDocument, documentPath);
+            var canonical = this.workspaceRegistry.NameDocument(referringDocument, documentPath);
 
             if (!HasAnyExtension(canonical, fragmentExtensions))
             {
