@@ -197,18 +197,14 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
-        public void Verify_that_the_default_open_target_arrow_resolves_to_the_filled_arrow()
+        public void Verify_that_an_edge_that_persists_nothing_has_the_defaults_of_Sirius()
         {
-            // An edge that persists no targetArrow carries the metamodel default InputArrow (the
-            // open chevron), but Capella draws a solid filled arrowhead; the resolver normalizes it.
-            var edgeStyle = new SiriusDiagram.EdgeStyle();
-
-            var resolved = this.styleResolver.Resolve(EdgeWith(edgeStyle));
+            var resolved = this.styleResolver.Resolve(EdgeWith(new SiriusDiagram.EdgeStyle { StrokeColor = null! }));
 
             Assert.Multiple(() =>
             {
-                Assert.That(edgeStyle.TargetArrow, Is.EqualTo(SiriusDiagram.EdgeArrows.InputArrow), "the metamodel default is the open chevron");
-                Assert.That(resolved.TargetArrow, Is.EqualTo(SiriusDiagram.EdgeArrows.InputFillClosedArrow), "which resolves to the filled arrow Capella renders");
+                Assert.That(resolved.TargetArrow, Is.EqualTo(SiriusDiagram.EdgeArrows.InputArrow), "an open arrow");
+                Assert.That(resolved.StrokeColor, Is.EqualTo(new Color(136, 136, 136)));
                 Assert.That(resolved.SourceArrow, Is.EqualTo(SiriusDiagram.EdgeArrows.NoDecoration), "the source default stays undecorated");
             });
         }
@@ -339,6 +335,59 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_a_border_without_a_persisted_color_is_black()
+        {
+            // The reader leaves an attribute that is not persisted empty.
+            var palette = this.styleResolver.Resolve(BoxFor(new Auriga.Model.La.LogicalFunction())).StrokeColor;
+            var withBorder = BoxWith(new SiriusDiagram.FlatContainerStyle { BorderColor = null!, BorderSize = 2 });
+            withBorder.SemanticElement = new Auriga.Model.La.LogicalFunction();
+            var withoutBorder = BoxWith(new SiriusDiagram.FlatContainerStyle { BorderColor = null!, BorderSize = 0 });
+            withoutBorder.SemanticElement = new Auriga.Model.La.LogicalFunction();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(palette, Is.Not.EqualTo(new Color(0, 0, 0)), "the color of the palette");
+                Assert.That(this.styleResolver.Resolve(withBorder).StrokeColor, Is.EqualTo(new Color(0, 0, 0)));
+                Assert.That(this.styleResolver.Resolve(withoutBorder).StrokeColor, Is.EqualTo(palette));
+            });
+        }
+
+        [TestCase("SDFB_Function", 9)]
+        [TestCase("OAIB%20Operational%20Activity", 9)]
+        [TestCase("IDB_ExchangeItem", 6)]
+        [TestCase("SDFB_Actor", 0)]
+        public void Verify_that_the_mapping_of_a_container_determines_its_corners(string mapping, double expected)
+        {
+            Assert.That(this.styleResolver.Resolve(MappedBox(mapping, null)).CornerRadius, Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Verify_that_primitive_and_abstract_elements_have_square_corners()
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(this.styleResolver.Resolve(MappedBox("DT_Class", new Auriga.Model.Information.Class())).CornerRadius, Is.EqualTo(6));
+                Assert.That(this.styleResolver.Resolve(MappedBox("DT_Class", new Auriga.Model.Information.Class { IsPrimitive = true })).CornerRadius, Is.Zero);
+                Assert.That(this.styleResolver.Resolve(MappedBox("DT_Collection", new Auriga.Model.Information.Collection { IsPrimitive = true })).CornerRadius, Is.Zero);
+                Assert.That(this.styleResolver.Resolve(MappedBox("IDB_Interface", new Auriga.Model.Cs.Interface())).CornerRadius, Is.EqualTo(6));
+                Assert.That(this.styleResolver.Resolve(MappedBox("IDB_Interface", new Auriga.Model.Cs.Interface { Abstract = true })).CornerRadius, Is.Zero);
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_container_without_a_readable_mapping_has_square_corners()
+        {
+            var unnamed = MappedBox("SDFB_Function", null);
+            unnamed.SiriusElement!.SingleValueReferencePropertyIdentifiers["ActualMapping"] = "platform:/plugin/context.odesign#_someId";
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(this.styleResolver.Resolve(BoxWith(new SiriusDiagram.FlatContainerStyle())).CornerRadius, Is.Zero);
+                Assert.That(this.styleResolver.Resolve(unnamed).CornerRadius, Is.Zero);
+            });
+        }
+
+        [Test]
         public void Verify_that_unknown_and_malformed_styles_fall_back_without_throwing()
         {
             // A style type the resolver has no case for, and a square with malformed color values:
@@ -377,6 +426,24 @@ namespace Auriga.Reporting.Tests
         {
             var box = BoxWith(null);
             box.SemanticElement = semanticElement;
+            return box;
+        }
+
+        /// <summary>
+        /// Builds the box of a container that refers to its mapping as Capella persists it.
+        /// </summary>
+        /// <param name="mapping">the name of the mapping</param>
+        /// <param name="semanticElement">the semantic element</param>
+        /// <returns>the box</returns>
+        private static Box MappedBox(string mapping, object? semanticElement)
+        {
+            var element = new SiriusDiagram.DNodeContainer { Id = "container" };
+            element.SingleValueReferencePropertyIdentifiers["ActualMapping"] =
+                $"platform:/plugin/org.polarsys.capella.core.sirius.analysis/description/context.odesign#//@ownedViewpoints[name='System%20Analysis']/@ownedRepresentations[name='Diagram']/@defaultLayer/@containerMappings[name='{mapping}']";
+
+            var box = BoxWith(new SiriusDiagram.FlatContainerStyle());
+            box.SemanticElement = semanticElement;
+            box.SiriusElement = element;
             return box;
         }
 

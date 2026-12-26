@@ -30,6 +30,16 @@ namespace Auriga.Reporting.Styles
     public sealed class StyleResolver : IStyleResolver
     {
         /// <summary>
+        /// The color of a border that persists none.
+        /// </summary>
+        private static readonly Color DefaultBorderColor = new(0, 0, 0);
+
+        /// <summary>
+        /// The color of an edge that persists none.
+        /// </summary>
+        private static readonly Color DefaultEdgeColor = new(136, 136, 136);
+
+        /// <summary>
         /// The palette seeding the defaults of every resolved property.
         /// </summary>
         private readonly ICapellaDefaultPalette palette;
@@ -81,6 +91,11 @@ namespace Auriga.Reporting.Styles
 
             ApplyNotationStyles(box.Style.NotationStyles, resolved);
             this.ApplySiriusNodeStyle(box.Style.SiriusStyle, resolved);
+
+            if (box.Style.SiriusStyle is SiriusDiagramModel.IFlatContainerStyle)
+            {
+                resolved.CornerRadius = CornerRadii.Of(box.SiriusElement, box.SemanticElement);
+            }
 
             return resolved;
         }
@@ -220,6 +235,11 @@ namespace Auriga.Reporting.Styles
                 {
                     resolved.StrokeColor = borderColor;
                 }
+                else if (borderedStyle.BorderSize > 0 && string.IsNullOrEmpty(borderedStyle.BorderColor))
+                {
+                    // Sirius does not persist its default color.
+                    resolved.StrokeColor = DefaultBorderColor;
+                }
 
                 if (borderedStyle.BorderSize > 0)
                 {
@@ -252,6 +272,11 @@ namespace Auriga.Reporting.Styles
             {
                 resolved.StrokeColor = strokeColor;
             }
+            else if (string.IsNullOrEmpty(edgeStyle.StrokeColor))
+            {
+                // Sirius does not persist its default color.
+                resolved.StrokeColor = DefaultEdgeColor;
+            }
 
             if (edgeStyle.Size is { } size && size > 0)
             {
@@ -263,15 +288,9 @@ namespace Auriga.Reporting.Styles
                 resolved.Pattern = MapPattern(lineStyle);
             }
 
+            // A target arrow that is not persisted is the open arrow, the default of Sirius.
             resolved.SourceArrow = edgeStyle.SourceArrow;
-
-            // The Sirius metamodel defaults an unpersisted targetArrow to the open InputArrow
-            // chevron, but Capella renders these edges with a solid filled arrowhead and never
-            // persists an open arrow — so the open default resolves to the filled closed arrow
-            // Capella actually draws, while every persisted decoration passes through unchanged.
-            resolved.TargetArrow = edgeStyle.TargetArrow == SiriusDiagramModel.EdgeArrows.InputArrow
-                ? SiriusDiagramModel.EdgeArrows.InputFillClosedArrow
-                : edgeStyle.TargetArrow;
+            resolved.TargetArrow = edgeStyle.TargetArrow;
 
             this.ApplyLabelStyle(edgeStyle.CenterLabelStyle, resolved);
         }

@@ -38,7 +38,6 @@
     <ItemGroup>
         <EmbeddedResource Include="Assets\CapellaIcons\*.svg" />
         <EmbeddedResource Include="Assets\CapellaIcons\*.gif" />
-        <EmbeddedResource Include="Assets\CapellaIcons\*.png" />
     </ItemGroup>
 
     <ItemGroup>

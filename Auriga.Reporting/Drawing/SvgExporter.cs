@@ -506,6 +506,11 @@ namespace Auriga.Reporting.Drawing
                     new XAttribute("width", N(width)),
                     new XAttribute("height", N(height)),
                     new XAttribute("fill", Fill(style, defs)));
+
+                if (style.CornerRadius > 0)
+                {
+                    outline.Add(new XAttribute("rx", N(style.CornerRadius)));
+                }
             }
 
             outline.Add(
@@ -1108,7 +1113,7 @@ namespace Auriga.Reporting.Drawing
             }
 
             var size = MarkerSize(strokeWidth);
-            var (name, data, filled) = shape.Value;
+            var (name, data, fill) = shape.Value;
             var id = $"marker-{name}-{Hex(color)}-{N(size)}";
 
             if (defs.Elements(Svg + "marker").All(candidate => (string?)candidate.Attribute("id") != id))
@@ -1131,12 +1136,17 @@ namespace Auriga.Reporting.Drawing
                     new XElement(
                         Svg + "path",
                         new XAttribute("d", data),
-                        new XAttribute("fill", filled ? color.ToHex() : "#FFFFFF"),
+                        new XAttribute("fill", fill ?? color.ToHex()),
                         new XAttribute(StrokeAttribute, color.ToHex()))));
             }
 
             path.Add(new XAttribute(attribute, $"url(#{id})"));
         }
+
+        /// <summary>
+        /// The fill of an arrow decoration that is closed but not filled.
+        /// </summary>
+        private const string LightFill = "#FFFFFF";
 
         /// <summary>
         /// The side length a thin edge's arrowhead renders at, in user units.
@@ -1157,32 +1167,32 @@ namespace Auriga.Reporting.Drawing
 
         /// <summary>
         /// The marker geometry of an arrow decoration: a stable shape name, the marker path data
-        /// (in the marker's 10x10 view box, pointing right), and whether the shape is filled with
-        /// the stroke color (a light fill otherwise). Open arrows render as un-closed chevrons,
+        /// (in the marker's 10x10 view box, pointing right), and its fill, where <c>null</c> stands
+        /// for the stroke color. Open arrows render as un-closed chevrons without a fill,
         /// closed/filled arrows as triangles, diamonds as rhombi and dots as squares-approximating
         /// circles.
         /// </summary>
         /// <param name="arrow">the resolved arrow decoration, or <c>null</c></param>
         /// <returns>the shape, or <c>null</c> for no decoration</returns>
-        private static (string Name, string Data, bool Filled)? MarkerShape(Auriga.Diagram.Diagram.EdgeArrows? arrow)
+        private static (string Name, string Data, string? Fill)? MarkerShape(Auriga.Diagram.Diagram.EdgeArrows? arrow)
         {
             switch (arrow)
             {
                 case Auriga.Diagram.Diagram.EdgeArrows.InputArrow:
                 case Auriga.Diagram.Diagram.EdgeArrows.OutputArrow:
-                    return ("arrow", "M 1 1 L 9 5 L 1 9", false);
+                    return ("arrow", "M 1 1 L 9 5 L 1 9", "none");
                 case Auriga.Diagram.Diagram.EdgeArrows.InputClosedArrow:
                 case Auriga.Diagram.Diagram.EdgeArrows.OutputClosedArrow:
-                    return ("closed", "M 1 1 L 9 5 L 1 9 Z", false);
+                    return ("closed", "M 1 1 L 9 5 L 1 9 Z", LightFill);
                 case Auriga.Diagram.Diagram.EdgeArrows.InputFillClosedArrow:
                 case Auriga.Diagram.Diagram.EdgeArrows.OutputFillClosedArrow:
-                    return ("filled", "M 1 1 L 9 5 L 1 9 Z", true);
+                    return ("filled", "M 1 1 L 9 5 L 1 9 Z", null);
                 case Auriga.Diagram.Diagram.EdgeArrows.Diamond:
-                    return ("diamond", "M 1 5 L 5 1 L 9 5 L 5 9 Z", false);
+                    return ("diamond", "M 1 5 L 5 1 L 9 5 L 5 9 Z", LightFill);
                 case Auriga.Diagram.Diagram.EdgeArrows.FillDiamond:
-                    return ("filldiamond", "M 1 5 L 5 1 L 9 5 L 5 9 Z", true);
+                    return ("filldiamond", "M 1 5 L 5 1 L 9 5 L 5 9 Z", null);
                 case Auriga.Diagram.Diagram.EdgeArrows.Dot:
-                    return ("dot", "M 5 2 A 3 3 0 1 0 5 8 A 3 3 0 1 0 5 2 Z", true);
+                    return ("dot", "M 5 2 A 3 3 0 1 0 5 8 A 3 3 0 1 0 5 2 Z", null);
                 default:
                     return null;
             }

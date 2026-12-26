@@ -338,9 +338,9 @@ namespace Auriga.Reporting.Tests
             });
         }
 
-        [TestCase(true, 1d, ShapeKind.None)]
-        [TestCase(false, 10d, ShapeKind.Rectangle)]
-        public void Verify_that_a_collapsed_port_keeps_its_size_and_is_not_drawn(bool collapsed, double size, ShapeKind shape)
+        [TestCase(true, 1d, 248d, ShapeKind.None)]
+        [TestCase(false, 10d, 242d, ShapeKind.Rectangle)]
+        public void Verify_that_a_collapsed_port_keeps_its_size_and_is_not_drawn(bool collapsed, double size, double x, ShapeKind shape)
         {
             var container = Node(new SiriusDiagram.DNodeContainer { Id = "container" }, 100, 100, 152, 102);
             container.PersistedChildren.Add(Port(148, 40, collapsed));
@@ -351,7 +351,7 @@ namespace Auriga.Reporting.Tests
             {
                 Assert.That((port.Width, port.Height), Is.EqualTo(((double?)size, (double?)size)));
                 Assert.That(port.Style.Resolved.Shape, Is.EqualTo(shape));
-                Assert.That(port.Position, Is.EqualTo(new Point(248, 140)), "the persisted position is kept");
+                Assert.That(port.Position, Is.EqualTo(new Point(x, 140)), "a collapsed port is 2 pixels inside the border at 250, another one 8");
             });
         }
 

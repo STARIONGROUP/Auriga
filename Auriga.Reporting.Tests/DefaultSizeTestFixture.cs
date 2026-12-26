@@ -161,16 +161,42 @@ namespace Auriga.Reporting.Tests
             Assert.That(box.Position.X + box.Width, Is.EqualTo(inner.Position.X + 250 + 6));
         }
 
-        [Test]
-        public void Verify_that_the_ports_of_a_container_with_a_persisted_size_keep_their_position()
+        [TestCase(-2, 25, -2, 25, TestName = "a port on the left border keeps its position")]
+        [TestCase(189, 25, 189, 25, TestName = "a port next to the right border keeps its position")]
+        [TestCase(120, 90, 120, 90, TestName = "a port on the bottom border keeps its position")]
+        [TestCase(230, 25, 190, 25, TestName = "a port beside a container with a persisted size is placed on its border")]
+        [TestCase(120, 170, 120, 90, TestName = "a port below a container with a persisted size is placed on its border")]
+        [TestCase(120, -170, 120, -2, TestName = "a port above a container with a persisted size is placed on its border")]
+        public void Verify_that_the_ports_of_a_container_with_a_persisted_size_are_on_its_border(int x, int y, double expectedX, double expectedY)
         {
-            var box = this.Build(Flat(), 200, 100, Port(120, 25));
+            var box = this.Build(Flat(), 200, 100, Port(x, y));
 
             Assert.Multiple(() =>
             {
                 Assert.That(Size(box), Is.EqualTo((198d, 98d)));
-                Assert.That(box.Children.Single().Position, Is.EqualTo(box.Position + new Point(120, 25)));
+                Assert.That(box.Children.Single().Position, Is.EqualTo(box.Position + new Point(expectedX, expectedY)));
             });
+        }
+
+        [Test]
+        public void Verify_that_a_port_that_covers_another_one_moves_to_the_nearest_free_place()
+        {
+            var box = this.Build(Flat(), 200, 100, Port(-2, 30), Port(-2, 17), Port(-2, 25), Port(-2, 11), Port(60, -2), Port(61, -2), Port(71, -2));
+
+            // The first four are ports of the function "Store Digital Media" in a diagram of the
+            // In-Flight model; their places are those in its export.
+            Assert.That(box.Children.Select(port => new Point(port.Position.X - box.Position.X, port.Position.Y - box.Position.Y)), Is.EqualTo(new[]
+            {
+                new Point(-2, 30), new Point(-2, 17), new Point(-2, 41), new Point(-2, 6), new Point(60, -2), new Point(71, -2), new Point(82, -2),
+            }));
+        }
+
+        [Test]
+        public void Verify_that_a_port_without_a_free_place_stays_where_it_is()
+        {
+            var box = this.Build(Flat(), 200, 22, Port(-2, 5), Port(-2, 6));
+
+            Assert.That(box.Children.Select(port => new Point(port.Position.X - box.Position.X, port.Position.Y - box.Position.Y)), Is.EqualTo(new[] { new Point(-2, 5), new Point(-2, 6) }));
         }
 
         [TestCase(90, -1, 140, 30, 80, 30, TestName = "without a persisted height a port is placed on the border")]
