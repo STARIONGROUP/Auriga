@@ -248,13 +248,10 @@ namespace Auriga.Reporting.Builders
                 or Auriga.Model.Capellacommon.IPseudostate
                 or Auriga.Model.Capellacommon.IFinalState;
 
-            // The list of a state's entry, do and exit activities carries the state's own name, which
-            // Capella hides.
-            var hasHiddenTitle = siriusElement is SiriusDiagramModel.IDNodeList
-                && siriusElement.GraphicalFilters.OfType<SiriusDiagramModel.IHideLabelFilter>().Any();
-
+            // Capella hides the names that would only repeat another one: that of an exchange category
+            // at both ends of its edge, and that of a state on the list of its activities.
             var elementName = siriusElement.Name;
-            if (!glyphOnly && !hasHiddenTitle && !string.IsNullOrEmpty(elementName))
+            if (!glyphOnly && !HidesLabel(siriusElement) && !string.IsNullOrEmpty(elementName))
             {
                 box.Label = new Label(elementName)
                 {
@@ -263,6 +260,11 @@ namespace Auriga.Reporting.Builders
             }
 
             box.Style.Resolved = this.styleResolver.Resolve(box);
+
+            if (IsCollapsed(box))
+            {
+                box.Style.Resolved.Shape = ShapeKind.None;
+            }
 
             // The tooltip resolves after the box is attached: an item the model leaves nameless is
             // named by the element that owns it, which the attachment is what establishes.
@@ -286,6 +288,35 @@ namespace Auriga.Reporting.Builders
             {
                 this.ApplyListContainerLayout(box);
             }
+        }
+
+        /// <summary>
+        /// Whether the author of the diagram, or a filter of it, hides a label of an element.
+        /// </summary>
+        /// <param name="siriusElement">the diagram element, or <c>null</c></param>
+        /// <param name="labelType">
+        /// the GMF type of the label, for an edge: it has three labels, which are hidden separately
+        /// </param>
+        /// <returns>true when the label is hidden</returns>
+        private static bool HidesLabel(SiriusDiagramModel.IDDiagramElement? siriusElement, string? labelType = null)
+        {
+            // A filter that names no labels hides them all.
+            return siriusElement != null && siriusElement.GraphicalFilters
+                .OfType<SiriusDiagramModel.IHideLabelFilter>()
+                .Any(filter => labelType == null
+                    || filter.HiddenLabels.Count == 0
+                    || filter.HiddenLabels.Any(hidden => string.Equals(hidden.ToString(CultureInfo.InvariantCulture), labelType, StringComparison.Ordinal)));
+        }
+
+        /// <summary>
+        /// Whether a box is a collapsed border node, such as a port that Capella does not show. It
+        /// is persisted at a size of 1 by 1, and only tells where its edges end.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <returns>true when the border node is collapsed</returns>
+        private static bool IsCollapsed(Box box)
+        {
+            return IsBorderNode(box) && box.SiriusElement is { } element && element.GraphicalFilters.OfType<SiriusDiagramModel.ICollapseFilter>().Any();
         }
 
         /// <summary>
@@ -550,9 +581,9 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// The GMF default footprint of a border port. Capella persists an unsized port as the
-        /// <c>1×1</c> sentinel (or nothing) but renders its glyph at this size; giving the port
-        /// this footprint keeps the glyph visible and its attached edges anchored.
+        /// The GMF default footprint of a border port, for one that persists no usable size. It keeps
+        /// the glyph visible and its attached edges anchored. A collapsed port keeps the <c>1×1</c>
+        /// it persists.
         /// </summary>
         private const double PortFootprint = 10;
 
@@ -572,6 +603,12 @@ namespace Auriga.Reporting.Builders
         /// The part of a port that lies inside its container; the rest sticks out of the border.
         /// </summary>
         private const double PortOverlap = 8;
+
+        /// <summary>
+        /// The distance from the border of a container to the far side of a collapsed port, which lies
+        /// inside it completely.
+        /// </summary>
+        private const double CollapsedPortOverlap = 2;
 
         /// <summary>
         /// The number of pixels per unit of the width and height of a diagram element.
@@ -617,15 +654,20 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// Fills a box's unpersisted width and height. A border port takes the GMF default
-        /// footprint, replacing the <c>1×1</c> sentinel. Any other auto-sized box takes, per
-        /// dimension, the greatest of its children's extent, its own label's estimated size and, for
-        /// a container, its default size. The ports of a container do not count, except on an
-        /// image: they are placed on its border once the size is known.
+        /// Fills a box's unpersisted width and height. A collapsed border node keeps the size it
+        /// persists, and any other border port without one takes the GMF default footprint. Any other
+        /// auto-sized box takes, per dimension, the greatest of its children's extent, its own label's
+        /// estimated size and, for a container, its default size. The ports of a container do not
+        /// count, except on an image: they are placed on its border once the size is known.
         /// </summary>
         /// <param name="box">the box to size</param>
         private void EnsureSize(Box box)
         {
+            if (IsCollapsed(box) && box.Width != null && box.Height != null)
+            {
+                return;
+            }
+
             if (box.SemanticElement is Auriga.Model.Information.IPort)
             {
                 box.Width = box.Width is null or <= 1 ? PortFootprint : box.Width;
@@ -697,10 +739,20 @@ namespace Auriga.Reporting.Builders
             return box.Children
                 .Where(IsBorderNode)
                 .Where(port => port.Position.Y >= box.Position.Y && port.Position.Y + port.Height <= box.Position.Y + box.Height)
-                .Select(port => port.Position.X - box.Position.X)
-                .Where(x => x > estimatedWidth / 2)
-                .Select(x => (double?)(x + PortOverlap))
+                .Select(port => (X: port.Position.X - box.Position.X, Overlap: Overlap(port)))
+                .Where(port => port.X > estimatedWidth / 2)
+                .Select(port => (double?)(port.X + port.Overlap))
                 .Max();
+        }
+
+        /// <summary>
+        /// The distance from the border of a container to the far side of a port on it.
+        /// </summary>
+        /// <param name="port">the port</param>
+        /// <returns>the distance, in pixels</returns>
+        private static double Overlap(Box port)
+        {
+            return IsCollapsed(port) ? CollapsedPortOverlap : PortOverlap;
         }
 
         /// <summary>
@@ -718,6 +770,7 @@ namespace Auriga.Reporting.Builders
             {
                 var portWidth = port.Width ?? 0;
                 var portHeight = port.Height ?? 0;
+                var overlap = Overlap(port);
                 var x = port.Position.X - box.Position.X;
                 var y = port.Position.Y - box.Position.Y;
                 var centerX = x + (portWidth / 2);
@@ -729,11 +782,11 @@ namespace Auriga.Reporting.Builders
                 if (isHorizontalSide)
                 {
                     x = Math.Max(0, Math.Min(x, width - portWidth));
-                    y = centerY < height / 2 ? PortOverlap - portHeight : height - PortOverlap;
+                    y = centerY < height / 2 ? overlap - portHeight : height - overlap;
                 }
                 else
                 {
-                    x = centerX < width / 2 ? PortOverlap - portWidth : width - PortOverlap;
+                    x = centerX < width / 2 ? overlap - portWidth : width - overlap;
                     y = Math.Max(0, Math.Min(y, height - portHeight));
                 }
 
@@ -1027,7 +1080,7 @@ namespace Auriga.Reporting.Builders
 
             // Matching the name against a non-empty pattern also establishes that the edge itself is
             // there, so the style lookup below needs no further null check.
-            if (siriusEdge?.Name is { Length: > 0 } edgeName)
+            if (siriusEdge?.Name is { Length: > 0 } edgeName && !HidesLabel(siriusEdge, EdgeLabelLayout.NameType))
             {
                 edge.Label = new Label(edgeName)
                 {
@@ -1037,12 +1090,12 @@ namespace Auriga.Reporting.Builders
 
             // Association multiplicities and similar end texts persist as the DEdge's begin/end
             // labels, rendered near the respective route ends.
-            if (MeaningfulLabel(siriusEdge?.BeginLabel) is { } beginLabel)
+            if (MeaningfulLabel(siriusEdge?.BeginLabel) is { } beginLabel && !HidesLabel(siriusEdge, EdgeLabelLayout.BeginType))
             {
                 edge.BeginLabel = new Label(beginLabel);
             }
 
-            if (MeaningfulLabel(siriusEdge?.EndLabel) is { } endLabel)
+            if (MeaningfulLabel(siriusEdge?.EndLabel) is { } endLabel && !HidesLabel(siriusEdge, EdgeLabelLayout.EndType))
             {
                 edge.EndLabel = new Label(endLabel);
             }

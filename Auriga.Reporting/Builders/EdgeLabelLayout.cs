@@ -28,17 +28,17 @@ namespace Auriga.Reporting.Builders
         /// <summary>
         /// The GMF type of the label node that holds the name of the edge.
         /// </summary>
-        private const string NameType = "6001";
+        internal const string NameType = "6001";
 
         /// <summary>
         /// The GMF type of the label node near the source of the edge.
         /// </summary>
-        private const string BeginType = "6002";
+        internal const string BeginType = "6002";
 
         /// <summary>
         /// The GMF type of the label node near the target of the edge.
         /// </summary>
-        private const string EndType = "6003";
+        internal const string EndType = "6003";
 
         /// <summary>
         /// Sets the centre and the persisted size of the labels of an edge. A label without

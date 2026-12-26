@@ -22,10 +22,10 @@ namespace Auriga.Reporting.Tests
 
     /// <summary>
     /// The size-synthesis acceptance tests: Capella auto-sizes many nodes from their
-    /// content and persists no size (the GMF <c>-1</c> sentinel), and persists ports at a <c>1×1</c>
-    /// sentinel. The builder synthesizes those sizes from the children and label extents — so
-    /// functions, components and states render at their content size instead of collapsing to the
-    /// default footprint — and gives border ports the GMF <c>10×10</c> footprint. Verified on the
+    /// content and persists no size (the GMF <c>-1</c> sentinel). The builder synthesizes those
+    /// sizes from the children and label extents — so functions, components and states render at
+    /// their content size instead of collapsing to the default footprint. A collapsed port keeps the
+    /// <c>1×1</c> it persists. Verified on the
     /// In-Flight <c>[CDI]</c>, <c>[SDFB]</c> and <c>[MSM]</c> representations.
     /// </summary>
     [TestFixture]
@@ -50,15 +50,15 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
-        public void Verify_that_unsized_ports_take_the_default_footprint()
+        public void Verify_that_collapsed_ports_do_not_take_the_default_footprint()
         {
             var diagram = this.diagrams.Single(d => d.Identifier == ProvideVideoServicesSdfbUid);
             var ports = diagram.QueryAllBoxes().Where(box => box.SemanticElement is Auriga.Model.Information.IPort).ToList();
 
             Assert.Multiple(() =>
             {
-                Assert.That(ports, Is.Not.Empty, "the functions expose ports");
-                Assert.That(ports, Has.All.Matches<Box>(port => port.Width == 10 && port.Height == 10), "a port takes the 10x10 footprint, not the persisted 1x1 sentinel");
+                Assert.That(ports, Is.Not.Empty, "the functions have ports");
+                Assert.That(ports, Has.All.Matches<Box>(port => port.Width == 1 && port.Height == 1), "Capella collapses every port of this diagram to 1x1");
             });
         }
 

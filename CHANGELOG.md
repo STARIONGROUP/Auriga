@@ -35,6 +35,9 @@ that ship no package, so they are not recorded here.
 - [FIX] a container or list with a persisted size, such as a component or a class, is rendered at the size it has in Capella; it was 2 pixels too wide and too high, because the persisted size includes a shadow. Edges attach to its right and bottom border where they do in Capella, and the ports there stick out as far as those on the other sides
 - [FIX] a container without a persisted size, such as a component, function or entity that Capella sizes automatically, is rendered at Capella's default size of 150 by 70 pixels, or larger when its name or contents need more; it was only as large as its name, or as its ports. Its ports are placed on its border
 - [FIX] the name of a container without contents or ports, such as an operational activity or an entity, is rendered at the top of its box, as in Capella; it was in the middle
+- [FIX] a name that is hidden in Capella is not rendered: the names of edges, for each of their three labels, and those of diagram elements. The name of an exchange category is rendered once, on its edge, and no longer at both ends as well
+- [FIX] a port that is collapsed in Capella is not rendered; it was drawn as a normal port. Its edges still end at the border of its element
+- [ADD] ShapeKind.None, for a box that has a position and a size but is not drawn, such as a collapsed port
 - [FIX] the entry, do and exit activities of a state no longer repeat the name of the state above them
 - [FIX] text is rendered at the size it has in Capella; it was 25 percent too small, because font sizes in points were used as pixels. The icons in front of names have Capella's size too. Class boxes are as high as in Capella, and class boxes and tables become somewhat larger to hold the text
 - [CHG] a name that does not fit its element is cut off and ends in "...", as in Capella; the tooltip in the SVG has the full name. The labels of edges are not cut off
