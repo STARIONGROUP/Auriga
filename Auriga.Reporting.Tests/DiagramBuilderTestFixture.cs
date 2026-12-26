@@ -121,6 +121,22 @@ namespace Auriga.Reporting.Tests
             });
         }
 
+        [TestCase(120, 90)]
+        [TestCase(-1, -1)]
+        public void Verify_that_a_container_without_children_pins_its_title_to_the_top_band(int width, int height)
+        {
+            var node = new Notation.Node { Id = "n-empty", Element = new SiriusDiagram.DNodeContainer { Id = "empty", Name = "empty" } };
+            node.LayoutConstraint = new Notation.Bounds { X = 0, Y = 0, Width = width, Height = height };
+
+            var label = this.DiagramBuilder.Build(Representation(new[] { node })).Boxes.Single().Label!;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(label.PinTop, Is.True);
+                Assert.That(label.Position, Is.Null);
+            });
+        }
+
         [Test]
         public void Verify_that_a_box_with_children_pins_its_title_to_the_top_band()
         {
@@ -143,7 +159,7 @@ namespace Auriga.Reporting.Tests
             {
                 Assert.That(container.Label!.PinTop, Is.True, "a box with children pins its title to the top band");
                 Assert.That(container.Label!.Position, Is.Null);
-                Assert.That(leaf.Label!.PinTop, Is.False, "a childless box centers its title");
+                Assert.That(leaf.Label!.PinTop, Is.False, "a childless node centers its title");
                 Assert.That(leaf.Label!.Position, Is.Null);
             });
         }

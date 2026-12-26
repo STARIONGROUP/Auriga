@@ -355,10 +355,11 @@ namespace Auriga.Reporting.Builders
 
         /// <summary>
         /// Positions a box's title. An outside label (a caption below an icon, a border label)
-        /// keeps its persisted geometry. A childless box centers its title in the shape — Capella's
-        /// inside label, whose persisted text bounds are a render artifact. A box with children —
-        /// a container or a ported function — pins its title to the top band, centered
-        /// horizontally, so it sits above the children instead of overlapping them.
+        /// keeps its persisted geometry. A container pins its title to the top band, centered
+        /// horizontally, whether or not it has contents, and so does a node with children, such as
+        /// a function with ports: the title sits above them instead of overlapping them. A childless
+        /// node centers its title in the shape — Capella's inside label, whose persisted text bounds
+        /// are a render artifact.
         /// </summary>
         /// <param name="box">the box whose title is placed</param>
         private static void PlaceTitle(Box box)
@@ -376,7 +377,7 @@ namespace Auriga.Reporting.Builders
             label.Position = null;
             label.Width = null;
             label.Height = null;
-            label.PinTop = box.Children.Count > 0;
+            label.PinTop = box.SiriusElement is SiriusDiagramModel.IDNodeContainer || box.Children.Count > 0;
         }
 
         /// <summary>
