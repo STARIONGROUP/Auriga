@@ -30,12 +30,13 @@ namespace Auriga.Reporting.Builders
         /// <param name="styleResolver">the resolver producing each built item's resolved style</param>
         /// <param name="tooltipResolver">the resolver producing each built item's hover text</param>
         /// <param name="textMetrics">the measurer that boxes without a persisted size are sized with</param>
+        /// <param name="imageMetrics">the measurer of the images that nodes are drawn as</param>
         /// <param name="stackLayout">the layout of the containers whose compartments are stacked below their title</param>
         /// <param name="edgeRouter">the router that calculates the routes of the edges</param>
         /// <param name="edgeLabelLayout">the layout that places the labels of the edges</param>
-        /// <exception cref="System.ArgumentNullException">a resolver, the text metrics, the stack layout, the edge router or the edge label layout is null</exception>
-        public NodeDiagramBuilder(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ITextMetrics textMetrics, IStackLayout stackLayout, IEdgeRouter edgeRouter, IEdgeLabelLayout edgeLabelLayout)
-            : base(styleResolver, tooltipResolver, textMetrics, stackLayout, edgeRouter, edgeLabelLayout)
+        /// <exception cref="System.ArgumentNullException">a resolver, the text metrics, the image metrics, the stack layout, the edge router or the edge label layout is null</exception>
+        public NodeDiagramBuilder(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ITextMetrics textMetrics, IImageMetrics imageMetrics, IStackLayout stackLayout, IEdgeRouter edgeRouter, IEdgeLabelLayout edgeLabelLayout)
+            : base(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout)
         {
         }
 

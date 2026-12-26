@@ -222,6 +222,8 @@ namespace Auriga.Reporting.Tests
                 Assert.That(() => scope.UsingTooltipResolver(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).UsingTextMetrics(new FixedTextMetrics()), Throws.ArgumentNullException);
                 Assert.That(() => scope.UsingTextMetrics(null!), Throws.ArgumentNullException);
+                Assert.That(() => ((ReportingScope)null!).UsingImageMetrics(new ImageMetrics(new CapellaIconRegistry(NullLoggerFactory.Instance))), Throws.ArgumentNullException);
+                Assert.That(() => scope.UsingImageMetrics(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).UsingStackLayout(new FixedStackLayout()), Throws.ArgumentNullException);
                 Assert.That(() => scope.UsingStackLayout(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).UsingEdgeRouter(new FixedEdgeRouter()), Throws.ArgumentNullException);

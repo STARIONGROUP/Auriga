@@ -69,6 +69,7 @@ namespace Auriga.Reporting
             this.ContainerBuilder.RegisterType<StyleResolver>().As<IStyleResolver>().SingleInstance();
             this.ContainerBuilder.RegisterType<TooltipResolver>().As<ITooltipResolver>().SingleInstance();
             this.ContainerBuilder.RegisterType<TextMetrics>().As<ITextMetrics>().SingleInstance();
+            this.ContainerBuilder.RegisterType<ImageMetrics>().As<IImageMetrics>().SingleInstance();
             this.ContainerBuilder.RegisterType<StackLayout>().As<IStackLayout>().SingleInstance();
             this.ContainerBuilder.RegisterType<EdgeRouter>().As<IEdgeRouter>().SingleInstance();
             this.ContainerBuilder.RegisterType<EdgeLabelLayout>().As<IEdgeLabelLayout>().SingleInstance();

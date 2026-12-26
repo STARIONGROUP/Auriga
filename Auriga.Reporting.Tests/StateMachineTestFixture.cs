@@ -118,12 +118,11 @@ namespace Auriga.Reporting.Tests
         }
 
         // The second diagram has a namesake, which is not among the diagrams exported from Capella. In the
-        // last one, the line around the diagram to the final state does slope in Capella. The one to the
-        // history state does not: Capella draws that symbol less high than the size it persists.
+        // last one, the line around the diagram to the final state slopes in Capella too.
         [TestCase("[MSM] Aircraft Flying Phases", "", 0)]
         [TestCase("[MSM] IFE Operating Modes", "ohSdcPhoEeyYD7A3qrV3tA", 0)]
         [TestCase("[MSM] Seat TV Modes", "", 0)]
-        [TestCase("[MSM] Seat TV - Movie Player Modes", "", 2)]
+        [TestCase("[MSM] Seat TV - Movie Player Modes", "", 1)]
         public void Verify_that_transitions_are_horizontal_or_vertical(string name, string identifier, int slanted)
         {
             var transitions = this.diagrams.Where(diagram => diagram.Name == name && diagram.Identifier.Contains(identifier, System.StringComparison.Ordinal))

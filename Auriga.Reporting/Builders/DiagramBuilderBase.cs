@@ -54,6 +54,11 @@ namespace Auriga.Reporting.Builders
         private readonly ITextMetrics textMetrics;
 
         /// <summary>
+        /// The measurer of the images.
+        /// </summary>
+        private readonly IImageMetrics imageMetrics;
+
+        /// <summary>
         /// The layout of the containers whose compartments are stacked below their title.
         /// </summary>
         private readonly IStackLayout stackLayout;
@@ -74,15 +79,17 @@ namespace Auriga.Reporting.Builders
         /// <param name="styleResolver">the resolver producing each built item's resolved style</param>
         /// <param name="tooltipResolver">the resolver producing each built item's hover text</param>
         /// <param name="textMetrics">the measurer that boxes without a persisted size are sized with</param>
+        /// <param name="imageMetrics">the measurer of the images that nodes are drawn as</param>
         /// <param name="stackLayout">the layout of the containers whose compartments are stacked below their title</param>
         /// <param name="edgeRouter">the router that calculates the routes of the edges</param>
         /// <param name="edgeLabelLayout">the layout that places the labels of the edges</param>
-        /// <exception cref="ArgumentNullException">a resolver, the text metrics, the stack layout, the edge router or the edge label layout is null</exception>
-        protected DiagramBuilderBase(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ITextMetrics textMetrics, IStackLayout stackLayout, IEdgeRouter edgeRouter, IEdgeLabelLayout edgeLabelLayout)
+        /// <exception cref="ArgumentNullException">a resolver, the text metrics, the image metrics, the stack layout, the edge router or the edge label layout is null</exception>
+        protected DiagramBuilderBase(IStyleResolver styleResolver, ITooltipResolver tooltipResolver, ITextMetrics textMetrics, IImageMetrics imageMetrics, IStackLayout stackLayout, IEdgeRouter edgeRouter, IEdgeLabelLayout edgeLabelLayout)
         {
             this.styleResolver = styleResolver ?? throw new ArgumentNullException(nameof(styleResolver));
             this.tooltipResolver = tooltipResolver ?? throw new ArgumentNullException(nameof(tooltipResolver));
             this.textMetrics = textMetrics ?? throw new ArgumentNullException(nameof(textMetrics));
+            this.imageMetrics = imageMetrics ?? throw new ArgumentNullException(nameof(imageMetrics));
             this.stackLayout = stackLayout ?? throw new ArgumentNullException(nameof(stackLayout));
             this.edgeRouter = edgeRouter ?? throw new ArgumentNullException(nameof(edgeRouter));
             this.edgeLabelLayout = edgeLabelLayout ?? throw new ArgumentNullException(nameof(edgeLabelLayout));
@@ -129,12 +136,16 @@ namespace Auriga.Reporting.Builders
 
             // Both depend on the bounds of the box, which are final now the sizes are synthesized.
             OrientBorderArrows(rootBoxes);
-            this.PlacePortNames(rootBoxes);
+            this.PlaceOutsideNames(rootBoxes);
 
             // A hidden edge (its GMF view persists visible="false") is excluded like a hidden node,
             // so a hidden component-exchange or communication-means relationship draws no stray line.
+            // So is an edge to something in a collapsed compartment; when it comes from outside,
+            // Capella persists a second one that ends at the container.
+            var collapsedViews = new HashSet<NotationModel.IView>(notationDiagram.PersistedChildren.SelectMany(child => CollapsedViews(child, false)));
             var edges = notationDiagram.PersistedEdges
                 .Where(notationEdge => notationEdge.Visible != false)
+                .Where(notationEdge => !IsIn(collapsedViews, notationEdge.Source) && !IsIn(collapsedViews, notationEdge.Target))
                 .Select(notationEdge => this.BuildEdge(notationEdge, viewToBox, siriusDiagram.Id))
                 .ToList();
 
@@ -267,6 +278,8 @@ namespace Auriga.Reporting.Builders
                 box.Style.Resolved.Shape = ShapeKind.None;
             }
 
+            this.FitToImage(box);
+
             // The tooltip resolves after the box is attached: an item the model leaves nameless is
             // named by the element that owns it, which the attachment is what establishes.
             Attach(box, node, parentBox, siblings, viewToBox);
@@ -318,6 +331,38 @@ namespace Auriga.Reporting.Builders
         private static bool IsCollapsed(Box box)
         {
             return IsBorderNode(box) && box.SiriusElement is { } element && element.GraphicalFilters.OfType<SiriusDiagramModel.ICollapseFilter>().Any();
+        }
+
+        /// <summary>
+        /// Gives a node that is drawn as an image the proportions of that image, from its top-left
+        /// corner. The width it persists, or else the width of the diagram element, decides: Capella
+        /// ignores the height, which can be out of date. An unknown image leaves the size as it is.
+        /// </summary>
+        /// <param name="box">the box, with its resolved style</param>
+        private void FitToImage(Box box)
+        {
+            if (box.SiriusElement is not SiriusDiagramModel.IDNode node
+                || IsCollapsed(box)
+                || box.Style.Resolved.ImagePath is not { } imagePath
+                || this.imageMetrics.Size(imagePath) is not { } image)
+            {
+                return;
+            }
+
+            double width = image.Width;
+
+            // Capella takes a width of zero or less, which some models have, for one that is absent.
+            if (box.Width is > 0)
+            {
+                width = box.Width.Value;
+            }
+            else if (node.Width is > 0)
+            {
+                width = node.Width.Value * ElementSizeScale;
+            }
+
+            box.Width = width;
+            box.Height = Math.Max(1, Math.Floor(width * image.Height / image.Width));
         }
 
         /// <summary>
@@ -386,17 +431,18 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// Positions a box's title. An outside label (a caption below an icon, a border label)
-        /// keeps its persisted geometry. A container pins its title to the top band, centered
-        /// horizontally, whether or not it has contents: the title sits above them. A node centers
-        /// its title in the shape — Capella's inside label, whose persisted text bounds are a render
-        /// artifact — also when it has children, such as a function with ports: they are on its
-        /// border and not below the title. The name of a port is placed once its size is known.
+        /// Positions a box's title. A label that is persisted outside the box keeps its geometry. A
+        /// container pins its title to the top band, centered horizontally, whether or not it has
+        /// contents: the title sits above them. A node centers its title in the shape — Capella's
+        /// inside label, whose persisted text bounds are a render artifact — also when it has
+        /// children, such as a function with ports: they are on its border and not below the title.
+        /// A name that Capella puts outside the node, such as that of a port, is placed once the size
+        /// of the node is known.
         /// </summary>
         /// <param name="box">the box whose title is placed</param>
         private static void PlaceTitle(Box box)
         {
-            if (box.Label is not { } label || box.SemanticElement is Auriga.Model.Information.IPort)
+            if (box.Label is not { } label || HasNameOutside(box))
             {
                 return;
             }
@@ -852,14 +898,15 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// Places the names of ports, depth-first, at the side of the port where Capella puts them.
+        /// Places the names that are outside their node, such as those of ports, actors and
+        /// capabilities, depth-first, at the side of the node where Capella puts them.
         /// </summary>
-        /// <param name="boxes">the boxes to look for ports in</param>
-        private void PlacePortNames(IEnumerable<Box> boxes)
+        /// <param name="boxes">the boxes to look for such nodes in</param>
+        private void PlaceOutsideNames(IEnumerable<Box> boxes)
         {
             foreach (var box in boxes)
             {
-                if (box.SemanticElement is Auriga.Model.Information.IPort && box.Label is { } label)
+                if (HasNameOutside(box) && box.Label is { } label)
                 {
                     var size = new Point(this.TextWidth(label, box), this.textMetrics.LineHeight(box.Style.Resolved.FontSize));
 
@@ -868,14 +915,26 @@ namespace Auriga.Reporting.Builders
                     label.Height = null;
                 }
 
-                this.PlacePortNames(box.Children);
+                this.PlaceOutsideNames(box.Children);
             }
         }
 
         /// <summary>
-        /// The distance between a port and its name.
+        /// Whether the name of a box is outside it: that of a port, and that of a node whose style
+        /// does not say that the name is inside.
         /// </summary>
-        private const double PortNameGap = 1;
+        /// <param name="box">the box</param>
+        /// <returns>true when the name is outside the box</returns>
+        private static bool HasNameOutside(Box box)
+        {
+            return box.SemanticElement is Auriga.Model.Information.IPort
+                || (box.SiriusElement is SiriusDiagramModel.IDNode { OwnedStyle: SiriusDiagramModel.INodeStyle style } && style.LabelPosition != SiriusDiagramModel.LabelPosition.Node);
+        }
+
+        /// <summary>
+        /// The distance between a node and its name, when the name is outside it.
+        /// </summary>
+        private const double OutsideNameGap = 1;
 
         /// <summary>
         /// The position of a name outside a small box. The persisted position only tells which side
@@ -903,13 +962,13 @@ namespace Auriga.Reporting.Builders
             if (toEnd >= 0 && toSide <= toEnd)
             {
                 return box.Position + new Point(
-                    isLeft ? -size.X - PortNameGap : width + PortNameGap,
+                    isLeft ? -size.X - OutsideNameGap : width + OutsideNameGap,
                     offset.Y < 0 ? 0 : Math.Min(offset.Y, height - size.Y));
             }
 
             var left = size.X > width ? (width - size.X) / 2 : Math.Max(0, Math.Min(offset.X, width - size.X));
 
-            return box.Position + new Point(left, isAbove ? -size.Y - PortNameGap : height + PortNameGap);
+            return box.Position + new Point(left, isAbove ? -size.Y - OutsideNameGap : height + OutsideNameGap);
         }
 
         /// <summary>
@@ -1064,7 +1123,8 @@ namespace Auriga.Reporting.Builders
         /// Folds an auxiliary node — a label or compartment, recognizable by carrying no Sirius
         /// element of its own — into the enclosing box: a childless label node contributes its
         /// geometry to the box's label, a compartment's children keep nesting into the box, and
-        /// edges attaching to the auxiliary view route to the enclosing box.
+        /// edges attaching to the auxiliary view route to the enclosing box. The children of a
+        /// collapsed compartment are left out.
         /// </summary>
         /// <param name="node">the auxiliary notation node</param>
         /// <param name="position">the node's absolute position</param>
@@ -1086,6 +1146,11 @@ namespace Auriga.Reporting.Builders
                 }
 
                 viewToBox[node] = parentBox;
+            }
+
+            if (IsCollapsedCompartment(node))
+            {
+                return;
             }
 
             var childOrigin = IsFreeFormCompartment(node, parentSiriusElement) ? position + CompartmentInset : position;
@@ -1127,6 +1192,42 @@ namespace Auriga.Reporting.Builders
             return node.Type is ContainerCompartmentType or NestedContainerCompartmentType
                 && siriusElement is SiriusDiagramModel.IDNodeContainer container
                 && container.ChildrenPresentation is not (SiriusDiagramModel.ContainerLayout.VerticalStack or SiriusDiagramModel.ContainerLayout.HorizontalStack);
+        }
+
+        /// <summary>
+        /// Whether a notation node is a compartment that is collapsed, such as that of a functional
+        /// chain of which only the name is shown. What is in it is persisted, and not marked as
+        /// hidden.
+        /// </summary>
+        /// <param name="node">the notation node</param>
+        /// <returns>true when nothing in the node is shown</returns>
+        internal static bool IsCollapsedCompartment(NotationModel.INode node)
+        {
+            return node.Styles.OfType<NotationModel.IDrawerStyle>().Any(style => style.Collapsed == true);
+        }
+
+        /// <summary>
+        /// The views inside the collapsed compartments of a notation node, at any depth.
+        /// </summary>
+        /// <param name="node">the notation node</param>
+        /// <param name="isCollapsed">whether the node is inside a collapsed compartment itself</param>
+        /// <returns>the views that are not shown</returns>
+        private static IEnumerable<NotationModel.IView> CollapsedViews(NotationModel.INode node, bool isCollapsed)
+        {
+            var contents = node.PersistedChildren.SelectMany(child => CollapsedViews(child, isCollapsed || IsCollapsedCompartment(node)));
+
+            return isCollapsed ? contents.Prepend(node) : contents;
+        }
+
+        /// <summary>
+        /// Whether an end of an edge is among a set of views.
+        /// </summary>
+        /// <param name="views">the views</param>
+        /// <param name="end">the view the edge ends at, or <c>null</c></param>
+        /// <returns>true when it is one of the views</returns>
+        private static bool IsIn(HashSet<NotationModel.IView> views, NotationModel.IView? end)
+        {
+            return end != null && views.Contains(end);
         }
 
         /// <summary>

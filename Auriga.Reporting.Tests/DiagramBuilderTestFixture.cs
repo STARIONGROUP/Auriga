@@ -13,6 +13,7 @@ namespace Auriga.Reporting.Tests
 
     using Auriga.Reporting.Builders;
     using Auriga.Reporting.Drawing;
+    using Auriga.Reporting.Icons;
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
 
@@ -40,11 +41,12 @@ namespace Auriga.Reporting.Tests
             var styleResolver = new StyleResolver(new CapellaDefaultPalette(), NullLoggerFactory.Instance);
             var tooltipResolver = new TooltipResolver();
             var textMetrics = new TextMetrics();
+            var imageMetrics = new ImageMetrics(new CapellaIconRegistry(NullLoggerFactory.Instance));
             var stackLayout = new StackLayout(textMetrics);
             var edgeRouter = new EdgeRouter(NullLoggerFactory.Instance);
             var edgeLabelLayout = new EdgeLabelLayout();
-            var nodeDiagramBuilder = new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, edgeRouter, edgeLabelLayout);
-            var sequenceDiagramBuilder = new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, edgeRouter, edgeLabelLayout);
+            var nodeDiagramBuilder = new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout);
+            var sequenceDiagramBuilder = new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout);
 
             Assert.Multiple(() =>
             {
@@ -56,10 +58,12 @@ namespace Auriga.Reporting.Tests
                 Assert.That(() => new DiagramBuilder(nodeDiagramBuilder, null!, new TableBuilder(textMetrics), NullLoggerFactory.Instance), Throws.ArgumentNullException);
                 Assert.That(() => new DiagramBuilder(nodeDiagramBuilder, sequenceDiagramBuilder, null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
                 Assert.That(() => new DiagramBuilder(nodeDiagramBuilder, sequenceDiagramBuilder, new TableBuilder(textMetrics), null!), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(null!, tooltipResolver, textMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(styleResolver, null!, textMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, null!, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, null!, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(null!, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, null!, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, null!, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, null!, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, null!, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new ImageMetrics(null!), Throws.ArgumentNullException);
                 Assert.That(() => new EdgeRouter(null!), Throws.ArgumentNullException);
                 Assert.That(() => edgeRouter.Route(null!, null, null, null), Throws.ArgumentNullException);
                 Assert.That(() => edgeRouter.SeparateCoincidentEdges(null!), Throws.ArgumentNullException);
@@ -68,12 +72,12 @@ namespace Auriga.Reporting.Tests
                 Assert.That(() => new StackLayout(null!), Throws.ArgumentNullException);
                 Assert.That(() => stackLayout.AppliesTo(null!), Throws.ArgumentNullException);
                 Assert.That(() => stackLayout.Apply(null!), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, null!, edgeLabelLayout), Throws.ArgumentNullException);
-                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, edgeRouter, null!), Throws.ArgumentNullException);
-                Assert.That(() => new SequenceDiagramBuilder(null!, tooltipResolver, textMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
-                Assert.That(() => new SequenceDiagramBuilder(styleResolver, null!, textMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
-                Assert.That(() => new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, null!, edgeLabelLayout), Throws.ArgumentNullException);
-                Assert.That(() => new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, stackLayout, edgeRouter, null!), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, null!, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, null!), Throws.ArgumentNullException);
+                Assert.That(() => new SequenceDiagramBuilder(null!, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new SequenceDiagramBuilder(styleResolver, null!, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, null!, edgeLabelLayout), Throws.ArgumentNullException);
+                Assert.That(() => new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, null!), Throws.ArgumentNullException);
                 Assert.That(() => tooltipResolver.Resolve((Box)null!), Throws.ArgumentNullException);
                 Assert.That(() => tooltipResolver.Resolve((Edge)null!), Throws.ArgumentNullException);
                 Assert.That(() => this.DiagramBuilder.BuildAll(null!), Throws.ArgumentNullException);
