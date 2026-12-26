@@ -51,16 +51,17 @@ namespace Auriga.Reporting.Tests
             // Mission box (156, 34) 70x46, source anchor (0.5, 0.0) → reference (191, 34);
             // capability box (150, 154) 70x46, target anchor (0.5, 1.0) → reference (185, 200).
             // The rendered line is the segment between the two anchor-line/bounds crossings:
-            // out of the mission's bottom edge, into the capability's top edge.
+            // out of the mission's bottom edge, into the capability's top edge, up to the visible part
+            // of both images.
             var exploitation = this.diagram.Edges.Single(edge => edge.SiriusElement?.Id == "_oZSvMIoOEeaQmcRqIfTB6w");
 
             Assert.Multiple(() =>
             {
                 Assert.That(exploitation.Route, Has.Count.EqualTo(2));
                 Assert.That(exploitation.Route[0].X, Is.EqualTo(185).Within(0.01), "leaves the mission bottom right above the capability's center");
-                Assert.That(exploitation.Route[0].Y, Is.EqualTo(80).Within(0.01));
+                Assert.That(exploitation.Route[0].Y, Is.EqualTo(73).Within(0.01));
                 Assert.That(exploitation.Route[1].X, Is.EqualTo(185).Within(0.01), "arrives at the capability top in its center");
-                Assert.That(exploitation.Route[1].Y, Is.EqualTo(154).Within(0.01));
+                Assert.That(exploitation.Route[1].Y, Is.EqualTo(155).Within(0.01));
             });
         }
 
@@ -69,17 +70,18 @@ namespace Auriga.Reporting.Tests
         {
             // Capability source anchor (0.5, 0.0) → reference (185, 154); Cabin Crew actor box
             // (20, 274) 70x61, target anchor (0.5, 1.0) → reference (55, 335). The line toward the
-            // actor exits the capability's bottom edge — not its raw top-center anchor point — and
-            // enters the actor box on its right edge.
+            // actor leaves the capability box at the far left of its bottom edge, where the ellipse of
+            // its image ends halfway up, and enters the actor box on its right edge, from where it runs
+            // on to the figure of the actor.
             var involvement = this.diagram.Edges.Single(edge => edge.SiriusElement?.Id == "_oZJlQIoOEeaQmcRqIfTB6w");
 
             Assert.Multiple(() =>
             {
                 Assert.That(involvement.Route, Has.Count.EqualTo(2));
-                Assert.That(involvement.Route[0].X, Is.EqualTo(152).Within(0.01), "exits the capability's bottom-left");
-                Assert.That(involvement.Route[0].Y, Is.EqualTo(200).Within(0.01));
-                Assert.That(involvement.Route[1].X, Is.EqualTo(90).Within(0.01), "enters the actor's right edge");
-                Assert.That(involvement.Route[1].Y, Is.EqualTo(286).Within(0.01));
+                Assert.That(involvement.Route[0].X, Is.EqualTo(152).Within(0.01), "leaves the ellipse at its left");
+                Assert.That(involvement.Route[0].Y, Is.EqualTo(177).Within(0.01));
+                Assert.That(involvement.Route[1].X, Is.EqualTo(59).Within(0.01), "ends at the head of the actor");
+                Assert.That(involvement.Route[1].Y, Is.EqualTo(278).Within(0.01));
             });
         }
     }

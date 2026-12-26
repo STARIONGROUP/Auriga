@@ -126,9 +126,10 @@ namespace Auriga.Reporting.Tests
 
                 // sourceAnchor (0.0, 0.3225806451612903) of the 41x27 box at (380, 237) is
                 // (380, 245.7) on the box's left edge. The edge is a Manhattan one whose bendpoints,
-                // "[2, 5, 51, 5]$[-49, 5, 0, 5]", put its horizontal run 5 below that reference.
+                // "[2, 5, 51, 5]$[-49, 5, 0, 5]", put its horizontal run 5 below that reference. The
+                // image of the box is transparent up to 2 pixels from that edge.
                 Assert.That(edge.Route, Is.Not.Empty);
-                Assert.That(edge.Route[0].X, Is.EqualTo(380).Within(0.0001));
+                Assert.That(edge.Route[0].X, Is.EqualTo(382).Within(0.0001));
                 Assert.That(edge.Route[0].Y, Is.EqualTo(237 + (27 * 0.3225806451612903) + 5).Within(0.0001));
             });
         }

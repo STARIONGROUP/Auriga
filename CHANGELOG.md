@@ -55,10 +55,18 @@ that ship no package, so they are not recorded here.
 - [ADD] ResolvedStyle.CornerRadius, the radius of the corners of a rectangle
 - [FIX] a border or an edge without a persisted color has the default color of Capella, black for a border and grey for an edge; it had another color
 - [FIX] a port that is persisted beside its element, or on top of another port, is placed where Capella draws it: on the border, next to the other port
+- [FIX] an edge ends at the visible part of an image, such as the figure of an actor or the ellipse of a capability; it ended at the border of the image's box, some distance away
+- [FIX] an orthogonal edge has the route Capella draws: a jog of up to 3 pixels is straightened, a bend inside one of its elements is left out, and an edge whose style centers its ends starts and ends in the middle of its element. The name of such an edge is where Capella has it; it could be on top of another element
+- [FIX] the name of a pseudo-state, such as an initial state or a choice, and of a final state is rendered beside its symbol, unless the diagram hides it; it was always left out
+- [FIX] an interaction use in a scenario shows the name of the scenario it refers to, and hides the lifelines behind it. A constraint in a scenario has its icon
+- [FIX] an item that is wider than its list, such as an exchange item in an interface or a cell of a title block, continues on the next line; it ran out of the list. Empty lines in its text are left out, as in Capella
+- [FIX] a name without a persisted color is black, the default color of Capella, also where the file still has another one
+- [FIX] an edge whose name is blank no longer shows an icon by itself
+- [FIX] a container that is persisted narrower than the icon and one letter of its name is rendered at that width, as in Capella
 - [FIX] the icon in front of a name is the one of Capella 7.0, and depends on the element where it does in Capella: an actor, a human, a node or behaviour component, the function of an actor, the kind of a function, an exchange item, a control node or a message. A part has the icon of its component. An older drawing of the icon of the metaclass was used for all of them
 - [CHG] Label.IconPath of an icon in front of a name ends in .gif instead of .png, and can be another name than that of the metaclass, such as LogicalActor.gif. An IIconRegistry that replaces these icons must use the new names, and CapellaIconRegistry no longer has the .png icons
 - [ADD] ITextMetrics, which measures text to size elements and to wrap their labels, with TextMetrics as the default. ReportingBuilder.UsingTextMetrics replaces it, for example to measure with the real font
-- [ADD] IImageMetrics, which measures the images that nodes are drawn as, with ImageMetrics as the default. It reads SVG, PNG, GIF and JPEG images from the IIconRegistry. ReportingBuilder.UsingImageMetrics replaces it
+- [ADD] IImageMetrics, which measures the images that nodes are drawn as and tells which part of them is transparent, with ImageMetrics as the default. It reads SVG, PNG, GIF and JPEG images from the IIconRegistry. ReportingBuilder.UsingImageMetrics replaces it
 - [ADD] IStackLayout, which lays out a container whose compartments are stacked below its title, such as a state with its regions, with StackLayout as the default. ReportingBuilder.UsingStackLayout replaces it
 - [ADD] IEdgeRouter, which calculates the routes of the edges, with EdgeRouter as the default. ReportingBuilder.UsingEdgeRouter replaces it
 - [ADD] IEdgeLabelLayout, which places the labels of an edge along its route, with EdgeLabelLayout as the default. ReportingBuilder.UsingEdgeLabelLayout replaces it

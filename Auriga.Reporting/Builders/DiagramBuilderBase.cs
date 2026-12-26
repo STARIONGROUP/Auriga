@@ -255,12 +255,9 @@ namespace Auriga.Reporting.Builders
                 SemanticElement = siriusElement.Target,
             };
 
-            // A glyph-only element carries no name label. A state machine's pseudo-states and final
-            // state render as their glyph or diamond. A mode or state keeps its name, and so does a
-            // region, inside its own compartment. The name of a port is beside it, in a view of its
-            // own; Capella does not show the name of a port without that view.
-            var glyphOnly = box.SemanticElement is Auriga.Model.Capellacommon.IPseudostate or Auriga.Model.Capellacommon.IFinalState
-                || (box.SemanticElement is Auriga.Model.Information.IPort && !node.PersistedChildren.Any(IsBorderLabel));
+            // The name of a port is beside it, in a view of its own; Capella does not show the name of
+            // a port without that view.
+            var glyphOnly = box.SemanticElement is Auriga.Model.Information.IPort && !node.PersistedChildren.Any(IsBorderLabel);
 
             // Capella hides the names that would only repeat another one: that of an exchange category
             // at both ends of its edge, that of a state on the list of its activities, and those of
@@ -293,6 +290,12 @@ namespace Auriga.Reporting.Builders
             var shadow = Shadow(box);
             box.Width -= shadow;
             box.Height -= shadow;
+
+            // A container is never too narrow for the icon and a letter of its name.
+            if (siriusElement is SiriusDiagramModel.IDNodeContainer && box.Label?.IconPath != null && box.Width < TitleMinWidth)
+            {
+                box.Width = TitleMinWidth;
+            }
 
             foreach (var child in node.PersistedChildren)
             {
@@ -499,6 +502,12 @@ namespace Auriga.Reporting.Builders
         private const double ShadowSize = 2;
 
         /// <summary>
+        /// The least width of a container whose name has an icon: that of the icon and one letter,
+        /// with their margins.
+        /// </summary>
+        private const double TitleMinWidth = 31;
+
+        /// <summary>
         /// The height a box needs for its label beyond the line of text itself.
         /// </summary>
         private const double ListTitlePadding = 12;
@@ -537,6 +546,7 @@ namespace Auriga.Reporting.Builders
             var titleFontSize = box.Style.Resolved.FontSize;
             var titleHeight = box.Label == null ? ListItemIndent : this.stackLayout.TitleHeight(titleFontSize, 1);
             var items = box.Children.Where(child => child.SiriusElement is SiriusDiagramModel.IDNodeListElement).ToList();
+            var isWidthPersisted = box.Width != null;
 
             if (box.Width == null)
             {
@@ -552,9 +562,21 @@ namespace Auriga.Reporting.Builders
             var rowTop = box.Position.Y + titleHeight + 1;
             foreach (var item in items)
             {
-                var rowHeight = Math.Max(ListRowHeight, this.textMetrics.LineHeight(item.Style.Resolved.FontSize));
+                // Unlike a note, an item does not show the empty lines of its text.
+                if (item.Label is { } text && text.Text.Contains('\n'))
+                {
+                    item.Label = new Label(string.Join("\n", text.Text.Split('\n').Where(line => !string.IsNullOrWhiteSpace(line)))) { IconPath = text.IconPath };
+                }
+
                 item.Position = new Point(box.Position.X + ListItemIndent, rowTop);
                 item.Width = box.Width - (2 * ListItemIndent);
+
+                // An item that is wider than the list continues on the next line.
+                var style = item.Style.Resolved;
+                double? textWidth = isWidthPersisted ? Math.Max(1, item.Width.Value - (item.Label?.IconPath == null ? 0 : LabelIcon.Space)) : null;
+                var lineHeight = this.textMetrics.LineHeight(style.FontSize);
+                var lines = item.Label == null ? 1 : this.textMetrics.Wrap(item.Label.Text, textWidth ?? double.PositiveInfinity, style.FontSize, style.Bold).Count;
+                var rowHeight = Math.Max(ListRowHeight, lines * lineHeight);
                 item.Height = rowHeight;
                 item.Style.Resolved.FillColor = null;
                 item.Style.Resolved.GradientColor = null;
@@ -562,8 +584,8 @@ namespace Auriga.Reporting.Builders
 
                 if (item.Label is { } itemLabel)
                 {
-                    itemLabel.Position = new Point(item.Position.X, this.LabelTop(item, rowTop + (rowHeight / 2)));
-                    itemLabel.Width = null;
+                    itemLabel.Position = new Point(item.Position.X, this.LabelTop(item, rowTop + ((rowHeight - ((lines - 1) * lineHeight)) / 2)));
+                    itemLabel.Width = textWidth;
                     itemLabel.Height = null;
                 }
 
@@ -1407,7 +1429,7 @@ namespace Auriga.Reporting.Builders
 
             // Matching the name against a non-empty pattern also establishes that the edge itself is
             // there, so the style lookup below needs no further null check.
-            if (siriusEdge?.Name is { Length: > 0 } edgeName && !HidesLabel(siriusEdge, EdgeLabelLayout.NameType))
+            if (siriusEdge?.Name is { } edgeName && !string.IsNullOrWhiteSpace(edgeName) && !HidesLabel(siriusEdge, EdgeLabelLayout.NameType))
             {
                 edge.Label = new Label(edgeName)
                 {

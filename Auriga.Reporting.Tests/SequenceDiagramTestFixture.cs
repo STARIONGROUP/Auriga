@@ -339,6 +339,30 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_an_interaction_use_names_its_scenario_and_hides_the_lifelines()
+        {
+            var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "TestData", "In-Flight Entertainment System.aird");
+            using var scope = XmiReaderBuilder.Create();
+            var result = scope.BuildAirdModelLoader().Load(path);
+
+            // Of the two diagrams with this name, one has the interaction use.
+            var scenario = this.DiagramBuilder.BuildAll(result.Elements.Values)
+                .Single(candidate => candidate.Name == "[ES] Start Playing VOD Movie" && candidate.Boxes.Any(box => box.SemanticElement is Auriga.Model.Interaction.IInteractionUse));
+            var use = scenario.Boxes.Single(box => box.SemanticElement is Auriga.Model.Interaction.IInteractionUse);
+            var reference = use.Children.Single(child => child.Label != null);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(use.Label!.Text, Is.EqualTo(" ref"));
+                Assert.That(reference.Label!.Text, Is.EqualTo("[ES] Select VOD Movie"));
+                Assert.That(reference.Label.Position, Is.Null, "centered in the frame");
+                Assert.That((reference.Position, reference.Width, reference.Height), Is.EqualTo((use.Position, use.Width, use.Height)));
+                Assert.That(reference.Style.Resolved.Shape, Is.EqualTo(ShapeKind.None));
+                Assert.That(scenario.Boxes[^1], Is.SameAs(use), "drawn over the lifelines");
+            });
+        }
+
+        [Test]
         public void Verify_that_a_constraint_centers_its_text_and_keeps_its_dotted_link()
         {
             var path = Path.Combine(TestContext.CurrentContext.TestDirectory, "TestData", "In-Flight Entertainment System.aird");
@@ -356,6 +380,7 @@ namespace Auriga.Reporting.Tests
                 // being pinned into an operator tab.
                 Assert.That(constraint.Label!.Position, Is.Null, "centered, not pinned top-left");
                 Assert.That(constraint.Label.Framed, Is.False);
+                Assert.That(constraint.Label.IconPath, Is.EqualTo("Constraint.gif"), "unlike the other fragments, it has an icon");
 
                 // Its link keeps the persisted dotted amber style and the generic point-to-point
                 // route — the message router must not flatten it.

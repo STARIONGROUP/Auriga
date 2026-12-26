@@ -63,6 +63,44 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_a_component_has_room_for_its_icon_and_a_letter()
+        {
+            var diagram = this.diagrams.Single(d => d.Name == "[PAB] Focus on SVDU Audio Video Playing");
+            var bus = diagram.QueryAllBoxes().Single(box => box.Label?.Text == "BUS");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(bus.Width, Is.EqualTo(31), "the persisted width of 21 is too small");
+                Assert.That(bus.Children.Max(port => port.Position.X), Is.EqualTo(bus.Position.X + 25), "the ports on the right stay where they are persisted");
+            });
+        }
+
+        [Test]
+        public void Verify_that_an_item_wider_than_its_list_continues_on_the_next_line()
+        {
+            var diagram = this.diagrams.Single(d => d.Identifier == StreamingServerCdiUid);
+            var list = diagram.QueryAllBoxes().Single(box => box.Label?.Text == "Streaming Protocol");
+            var items = list.Children.Where(child => child.Label != null).ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(items, Has.Count.EqualTo(2));
+                Assert.That(items, Has.All.Matches<Box>(item => item.Height > 20), "two lines");
+                Assert.That(items, Has.All.Matches<Box>(item => item.Label!.Width < item.Width), "the text wraps beside its icon");
+                Assert.That(items[1].Position.Y, Is.EqualTo(items[0].Position.Y + items[0].Height));
+            });
+        }
+
+        [Test]
+        public void Verify_that_an_item_of_a_list_shows_no_empty_lines()
+        {
+            var diagram = this.diagrams.Single(d => d.Name == "[SAB] High Level System Overview with some FCs");
+            var description = diagram.QueryAllBoxes().Single(box => box.Label?.Text.StartsWith("The SAB diagram is", System.StringComparison.Ordinal) == true);
+
+            Assert.That(description.Label!.Text.Split('\n'), Has.Length.EqualTo(5).And.All.Matches<string>(line => line.Trim().Length > 0));
+        }
+
+        [Test]
         public void Verify_that_a_component_without_a_width_takes_the_default_one()
         {
             var diagram = this.diagrams.Single(d => d.Identifier == StreamingServerCdiUid);

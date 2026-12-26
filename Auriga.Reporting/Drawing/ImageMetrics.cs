@@ -18,10 +18,14 @@ namespace Auriga.Reporting.Drawing
 
     using Auriga.Reporting.Icons;
 
+    using SkiaSharp;
+
+    using Svg.Skia;
+
     /// <summary>
     /// The default <see cref="IImageMetrics"/>: reads the size from the start of the image that the
-    /// <see cref="IIconRegistry"/> serves, which is an SVG, PNG, GIF or JPEG file. Sizes are cached
-    /// per instance.
+    /// <see cref="IIconRegistry"/> serves, which is an SVG, PNG, GIF or JPEG file. What it measures is
+    /// cached per instance.
     /// </summary>
     public sealed class ImageMetrics : IImageMetrics
     {
@@ -46,6 +50,12 @@ namespace Auriga.Reporting.Drawing
         private readonly ConcurrentDictionary<string, (int Width, int Height)?> cache = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
+        /// For each pixel of an image, row by row, whether it is transparent (or <c>null</c> for images
+        /// that cannot be drawn), by requested path.
+        /// </summary>
+        private readonly ConcurrentDictionary<string, bool[]?> transparency = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="ImageMetrics"/> class.
         /// </summary>
         /// <param name="iconRegistry">the registry that serves the images</param>
@@ -66,6 +76,87 @@ namespace Auriga.Reporting.Drawing
         public (int Width, int Height)? Size(string imagePath)
         {
             return string.IsNullOrEmpty(imagePath) ? null : this.cache.GetOrAdd(imagePath, this.Measure);
+        }
+
+        /// <summary>
+        /// Whether nothing is visible at a position in an image.
+        /// </summary>
+        /// <param name="imagePath">the persisted workspace-image path</param>
+        /// <param name="x">the horizontal position, from 0 at the left to 1 at the right</param>
+        /// <param name="y">the vertical position, from 0 at the top to 1 at the bottom</param>
+        /// <returns>
+        /// true when the image is transparent there; false when the image has no size, or when it
+        /// cannot be drawn because Skia's native library is not there
+        /// </returns>
+        public bool IsTransparent(string imagePath, double x, double y)
+        {
+            if (this.Size(imagePath) is not { } size
+                || this.transparency.GetOrAdd(imagePath, path => this.Draw(path, size.Width, size.Height)) is not { } pixels)
+            {
+                return false;
+            }
+
+            var column = (int)Math.Floor(x * size.Width);
+            var row = (int)Math.Floor(y * size.Height);
+
+            return column < 0 || column >= size.Width || row < 0 || row >= size.Height || pixels[(row * size.Width) + column];
+        }
+
+        /// <summary>
+        /// Draws an image that is not in the cache, to find its transparent pixels.
+        /// </summary>
+        /// <param name="imagePath">the persisted workspace-image path</param>
+        /// <param name="width">the width of the image</param>
+        /// <param name="height">the height of the image</param>
+        /// <returns>whether each pixel is transparent, or <c>null</c> when the image cannot be drawn</returns>
+        private bool[]? Draw(string imagePath, int width, int height)
+        {
+            var uri = this.iconRegistry.Resolve(imagePath)!;
+            var content = Convert.FromBase64String(uri.Substring(uri.IndexOf(Base64Marker, StringComparison.OrdinalIgnoreCase) + Base64Marker.Length));
+
+            try
+            {
+                using var bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
+                using var canvas = new SKCanvas(bitmap);
+                canvas.Clear(SKColors.Transparent);
+
+                if (uri.StartsWith("data:image/svg", StringComparison.OrdinalIgnoreCase))
+                {
+                    using var stream = new MemoryStream(content);
+                    using var svg = new SKSvg();
+
+                    if (svg.Load(stream) is not { CullRect: { Width: > 0, Height: > 0 } bounds } picture)
+                    {
+                        return null;
+                    }
+
+                    canvas.Scale(width / bounds.Width, height / bounds.Height);
+                    canvas.Translate(-bounds.Left, -bounds.Top);
+                    canvas.DrawPicture(picture);
+                }
+                else
+                {
+                    using var data = SKData.CreateCopy(content);
+                    using var codec = SKCodec.Create(data);
+                    using var image = codec == null ? null : SKBitmap.Decode(codec);
+
+                    if (image == null)
+                    {
+                        return null;
+                    }
+
+                    canvas.DrawBitmap(image, new SKRect(0, 0, width, height));
+                }
+
+                canvas.Flush();
+
+                return bitmap.Pixels.Select(pixel => pixel.Alpha == 0).ToArray();
+            }
+            catch (Exception exception) when (exception is TypeInitializationException or DllNotFoundException or XmlException)
+            {
+                // The SVG export does not need Skia, so its edges then end at the border of the box.
+                return null;
+            }
         }
 
         /// <summary>

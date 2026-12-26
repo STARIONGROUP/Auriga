@@ -28,5 +28,15 @@ namespace Auriga.Reporting.Drawing
         /// proportions of its own
         /// </returns>
         (int Width, int Height)? Size(string imagePath);
+
+        /// <summary>
+        /// Whether nothing is visible at a position in an image. The edge router uses it to let an edge
+        /// end at the visible part of the image, and not at the border of its box.
+        /// </summary>
+        /// <param name="imagePath">the persisted workspace-image path</param>
+        /// <param name="x">the horizontal position, from 0 at the left to 1 at the right</param>
+        /// <param name="y">the vertical position, from 0 at the top to 1 at the bottom</param>
+        /// <returns>true when the image is transparent there; false for an image that is not known</returns>
+        bool IsTransparent(string imagePath, double x, double y);
     }
 }
