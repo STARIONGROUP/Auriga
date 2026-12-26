@@ -216,6 +216,57 @@ namespace Auriga.Reporting.Tests
             });
         }
 
+        [TestCase("[PFCD] Start Playing VOD Movie", "Broadcast VOD Movie [+]", "Broadcast Data")]
+        [TestCase("[PFCD] PFC of PFCs", "PFC1 [+]", "FE7")]
+        public void Verify_that_a_collapsed_functional_chain_is_closed(string name, string chainName, string exchange)
+        {
+            var chains = this.diagrams.Single(candidate => candidate.Name == name);
+            var chain = chains.QueryAllBoxes().Single(box => box.Label?.Text == chainName);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(chain.Children.Single().Children, Is.Empty, "the functions of the chain are not built");
+                Assert.That(chain.Height, Is.EqualTo(56));
+                Assert.That(chains.Edges.Where(edge => edge.Label?.Text == exchange).Select(edge => edge.Target), Is.EqualTo(new[] { chain }), "one exchange, which ends at the chain");
+                Assert.That(chains.Edges, Has.All.Matches<Edge>(edge => edge.Source != null && edge.Target != null), "no exchange inside the chain is left");
+            });
+        }
+
+        [Test]
+        public void Verify_that_only_the_edges_into_a_collapsed_compartment_are_left_out()
+        {
+            var inner = Node(new SiriusDiagram.DNodeContainer { Id = "inner" }, 10, 10, 60, 60);
+            var nested = Node(new SiriusDiagram.DNode { Id = "nested" }, 5, 5, 20, 20);
+            inner.PersistedChildren.Add(nested);
+
+            var compartment = new NotationModel.Node { Id = "compartment", Type = "7001" };
+            compartment.Styles.Add(new NotationModel.DrawerStyle { Collapsed = true });
+            compartment.PersistedChildren.Add(inner);
+
+            var container = Node(new SiriusDiagram.DNodeContainer { Id = "container" }, 0, 0, 100, 100);
+            container.PersistedChildren.Add(compartment);
+            var other = Node(new SiriusDiagram.DNode { Id = "other" }, 200, 0, 50, 50);
+
+            var built = this.Build(
+                new[] { container, other },
+                Link("into", other, nested),
+                Link("out-of", inner, other),
+                Link("to-container", other, container),
+                Link("to-compartment", compartment, other),
+                Link("without-an-end", other, null));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(built.QueryAllBoxes().Select(box => box.Identifier), Is.EqualTo(new[] { "container", "other" }));
+                Assert.That(built.Edges.Select(edge => edge.Identifier), Is.EqualTo(new[] { "to-container", "to-compartment", "without-an-end" }));
+            });
+
+            static NotationModel.Edge Link(string id, NotationModel.IView source, NotationModel.IView? target)
+            {
+                return new NotationModel.Edge { Id = $"n-{id}", Source = source, Target = target, Element = new SiriusDiagram.DEdge { Id = id } };
+            }
+        }
+
         [Test]
         public void Verify_that_the_name_of_an_exchange_category_is_built_once()
         {

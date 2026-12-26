@@ -55,6 +55,11 @@ namespace Auriga.Reporting.Builders
         private const double DefaultCompartmentSize = 40;
 
         /// <summary>
+        /// The height of a collapsed compartment that persists none.
+        /// </summary>
+        private const double CollapsedCompartmentHeight = 28;
+
+        /// <summary>
         /// The position of a region's name within the region.
         /// </summary>
         private static readonly Point RegionNameOffset = new(5, 6);
@@ -115,7 +120,7 @@ namespace Auriga.Reporting.Builders
                 ?? Math.Max(titleWidth + TitlePadding, compartments.Max(compartment => this.DefaultWidth(compartment.Box)));
 
             var heights = compartments
-                .Select(compartment => compartment.Persisted.Height ?? Math.Max(DefaultCompartmentSize, ContentExtent(compartment.Box).Y))
+                .Select(compartment => compartment.Persisted.Height ?? DefaultHeight(compartment.Box))
                 .ToList();
 
             var titleHeight = this.TitleHeight(box.Style.Resolved.FontSize, titleWidth + TitlePadding > width ? 2 : 1);
@@ -221,6 +226,19 @@ namespace Auriga.Reporting.Builders
             var nameWidth = compartment.Label == null ? 0 : this.textMetrics.Width(compartment.Label.Text.Trim(), compartment.Style.Resolved.FontSize);
 
             return Math.Max(DefaultCompartmentSize, Math.Max(nameWidth, ContentExtent(compartment).X));
+        }
+
+        /// <summary>
+        /// The height of a compartment that persists none: that of its contents, or the fixed height
+        /// of a collapsed one.
+        /// </summary>
+        /// <param name="compartment">the compartment</param>
+        /// <returns>the height, in pixels</returns>
+        private static double DefaultHeight(Box compartment)
+        {
+            return compartment.NotationView.PersistedChildren.Any(DiagramBuilderBase.IsCollapsedCompartment)
+                ? CollapsedCompartmentHeight
+                : Math.Max(DefaultCompartmentSize, ContentExtent(compartment).Y);
         }
 
         /// <summary>

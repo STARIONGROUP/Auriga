@@ -257,6 +257,32 @@ namespace Auriga.Reporting
         }
 
         /// <summary>
+        /// Configures the composed builders to measure the images that nodes are drawn as with the
+        /// supplied <see cref="IImageMetrics"/>, replacing the default <see cref="ImageMetrics"/>.
+        /// The default measures what the icon registry of the scope serves, so it needs no
+        /// replacement for other artwork.
+        /// </summary>
+        /// <param name="scope">the scope to register the measurer on</param>
+        /// <param name="imageMetrics">the measurer of the images</param>
+        /// <returns>the same scope, for chaining</returns>
+        /// <exception cref="ArgumentNullException">the scope or the measurer is null</exception>
+        public static ReportingScope UsingImageMetrics(this ReportingScope scope, IImageMetrics imageMetrics)
+        {
+            if (scope == null)
+            {
+                throw new ArgumentNullException(nameof(scope));
+            }
+
+            if (imageMetrics == null)
+            {
+                throw new ArgumentNullException(nameof(imageMetrics));
+            }
+
+            scope.ContainerBuilder.RegisterInstance(imageMetrics).As<IImageMetrics>().ExternallyOwned();
+            return scope;
+        }
+
+        /// <summary>
         /// Configures the composed builders to lay out a container whose compartments are stacked
         /// below its title, such as a state with its regions, with the supplied
         /// <see cref="IStackLayout"/>, replacing the default <see cref="StackLayout"/>.

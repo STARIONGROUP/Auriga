@@ -91,6 +91,28 @@ namespace Auriga.Reporting.Tests
             });
         }
 
+        [TestCase(true, -1, 28d, 0, TestName = "a collapsed region without a height has Capella's fixed one")]
+        [TestCase(true, 50, 50d, 0, TestName = "a collapsed region keeps the height it persists")]
+        [TestCase(false, -1, 126d, 1, TestName = "a region that is not collapsed shows its contents")]
+        public void Verify_that_a_collapsed_region_is_closed(bool collapsed, int height, double expected, int contents)
+        {
+            var region = Region("chain", Bounds(0, 0, 309, height));
+            var compartment = new Notation.Node { Id = "n-contents", Type = "7002" };
+            compartment.Styles.Add(new Notation.DrawerStyle { Collapsed = collapsed });
+            compartment.PersistedChildren.Add(new Notation.Node { Id = "n-nested", Type = "3007", Element = new SiriusDiagram.DNode { Id = "nested" }, LayoutConstraint = Bounds(200, 100, 30, 20) });
+            region.PersistedChildren.Add(compartment);
+
+            var chain = this.Stack(new Auriga.Model.Fa.FunctionalChainReference(), "PFC1 [+]", Location(0, 0), region);
+            var box = chain.Children.Single();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(box.Children, Has.Count.EqualTo(contents));
+                Assert.That((box.Width, box.Height), Is.EqualTo((309d, expected)));
+                Assert.That((chain.Width, chain.Height), Is.EqualTo((311d, expected + 28)));
+            });
+        }
+
         [Test]
         public void Verify_that_a_title_over_two_lines_gets_a_higher_band()
         {

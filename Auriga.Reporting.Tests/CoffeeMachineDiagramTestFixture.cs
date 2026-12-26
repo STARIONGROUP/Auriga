@@ -76,14 +76,17 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 // <layoutConstraint xsi:type="notation:Bounds" x="380" y="237" width="41" height="31"/>
-                // on a top-level node: relative equals absolute.
+                // on a top-level node: relative equals absolute. The height follows from the width and
+                // the proportions of the image.
                 Assert.That(box.Position, Is.EqualTo(new Point(380, 237)));
                 Assert.That(box.Width, Is.EqualTo(41));
-                Assert.That(box.Height, Is.EqualTo(31));
+                Assert.That(box.Height, Is.EqualTo(27));
 
-                // The label node persists <layoutConstraint x="-9" y="32"/> relative to its box.
+                // The label node persists <layoutConstraint x="-9" y="32"/> relative to its box. That is
+                // below the box, so the name is one pixel below it, and in the middle.
                 Assert.That(box.Label!.Text, Is.EqualTo("make coffee"));
-                Assert.That(box.Label.Position, Is.EqualTo(new Point(371, 269)));
+                Assert.That(box.Label.Position!.Value.X, Is.EqualTo(371).Within(1));
+                Assert.That(box.Label.Position!.Value.Y, Is.EqualTo(265));
             });
         }
 
@@ -122,12 +125,12 @@ namespace Auriga.Reporting.Tests
                 // unpersisted targetArrow resolves to — never the open chevron of the ecore literal.
                 Assert.That(edge.Style.Resolved.TargetArrow, Is.EqualTo(Auriga.Diagram.Diagram.EdgeArrows.InputFillClosedArrow), "the exchange arrowhead is filled");
 
-                // sourceAnchor (0.0, 0.3225806451612903) of the 41x31 box at (380, 237) is
-                // (380, 247) on the box's left edge. The edge is a Manhattan one whose bendpoints,
+                // sourceAnchor (0.0, 0.3225806451612903) of the 41x27 box at (380, 237) is
+                // (380, 245.7) on the box's left edge. The edge is a Manhattan one whose bendpoints,
                 // "[2, 5, 51, 5]$[-49, 5, 0, 5]", put its horizontal run 5 below that reference.
                 Assert.That(edge.Route, Is.Not.Empty);
                 Assert.That(edge.Route[0].X, Is.EqualTo(380).Within(0.0001));
-                Assert.That(edge.Route[0].Y, Is.EqualTo(252).Within(0.0001));
+                Assert.That(edge.Route[0].Y, Is.EqualTo(237 + (27 * 0.3225806451612903) + 5).Within(0.0001));
             });
         }
 
