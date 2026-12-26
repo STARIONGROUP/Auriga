@@ -47,7 +47,8 @@ namespace Auriga.Reporting.Model
 
         /// <summary>
         /// Nothing is drawn for the box itself, whatever its style. It still has a position and a
-        /// size, to which its edges attach — a port that is collapsed in Capella.
+        /// size, to which its edges attach — a port that is collapsed in Capella. Its label, if it
+        /// has one, is drawn — a text that is not on a note.
         /// </summary>
         None,
     }

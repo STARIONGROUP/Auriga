@@ -40,7 +40,9 @@ that ship no package, so they are not recorded here.
 - [FIX] the name of a function with ports is rendered in the middle of its box where Capella does so, as in an architecture diagram; it was at the top
 - [FIX] the arrows at both ends of an exchange category are turned to the side of the element they are on, as those of ports are; they always pointed up or down
 - [FIX] the name of a port is rendered beside the port where the diagram shows it; it was always left out
-- [ADD] ShapeKind.None, for a box that has a position and a size but is not drawn, such as a collapsed port
+- [FIX] a note without a persisted size is rendered as large as its text needs, and at least 100 by 56 pixels, as in Capella; it was one line high, and the rest of its text was below it. The text of every note has the margins it has in Capella, so its lines break in the same places
+- [FIX] a text that is not on a note is rendered without a border, and on one line when it has no persisted width; it was drawn as a note
+- [ADD] ShapeKind.None, for a box that has a position and a size but is not drawn, such as a collapsed port. The label of such a box, if it has one, is drawn
 - [FIX] the entry, do and exit activities of a state no longer repeat the name of the state above them
 - [FIX] text is rendered at the size it has in Capella; it was 25 percent too small, because font sizes in points were used as pixels. The icons in front of names have Capella's size too. Class boxes are as high as in Capella, and class boxes and tables become somewhat larger to hold the text
 - [CHG] a name that does not fit its element is cut off and ends in "...", as in Capella; the tooltip in the SVG has the full name. The labels of edges are not cut off

@@ -260,8 +260,8 @@ namespace Auriga.Reporting.Tests
                 Assert.That(box.SiriusElement, Is.Null, "a note has no Sirius counterpart");
                 Assert.That(box.Position, Is.EqualTo(new Point(700, 20)));
                 Assert.That(box.Label!.Text, Is.EqualTo("A note\r\n\r\nwith paragraphs"));
-                Assert.That(box.Label.Position, Is.EqualTo(new Point(704, 22)), "the text starts at the note's top-left");
-                Assert.That(box.Label.Width, Is.EqualTo(292), "wrapped to the note's width");
+                Assert.That(box.Label.Position, Is.EqualTo(new Point(706, 26)), "the text starts inside the border and margin of the note");
+                Assert.That(box.Label.Width, Is.EqualTo(279), "wrapped to the note's width, clear of the folded corner");
                 Assert.That(box.Style.Resolved.FillColor, Is.EqualTo(new Color(255, 255, 204)), "the note's own fill applies");
             });
         }
