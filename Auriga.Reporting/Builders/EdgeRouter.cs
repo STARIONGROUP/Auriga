@@ -60,6 +60,16 @@ namespace Auriga.Reporting.Builders
         private const double RouteTolerance = 2;
 
         /// <summary>
+        /// The distance from the parent to the line that the edges of a tree share, when none is persisted.
+        /// </summary>
+        private const double TrunkHeight = 16;
+
+        /// <summary>
+        /// The distance the lines of a persisted tree edge can be out of line and still count as straight.
+        /// </summary>
+        private const double TreeTolerance = 3;
+
+        /// <summary>
         /// The logger reporting the persisted anchors and bendpoints that did not parse.
         /// </summary>
         private readonly ILogger<EdgeRouter> logger;
@@ -104,13 +114,11 @@ namespace Auriga.Reporting.Builders
 
             var routing = ((notationEdge.Element as SiriusDiagramModel.IDEdge)?.OwnedStyle as SiriusDiagramModel.IEdgeStyle)?.RoutingStyle;
 
-            // A tree connector (a breakdown-diagram containment edge) is rectilinear: Capella
-            // discards the persisted bendpoints — stale artifacts that resolve far outside the
-            // canvas — and routes the child onto a shared horizontal bus between the two rows,
-            // then into the parent. Both ends must resolve to a box for the bus geometry to exist.
-            if (routing == SiriusDiagramModel.EdgeRouting.Tree && source != null && target != null && TreeRoute(source, target) is { } treeRoute)
+            // Where the tree edges of one parent meet is known when all of them have been built (see
+            // AlignTreeEdges).
+            if (routing == SiriusDiagramModel.EdgeRouting.Tree && source != null && target != null && AreStacked(source, target))
             {
-                return treeRoute;
+                return TreeRoute(source, target, this.AnchorPoint(source, notationEdge.SourceAnchor, representationId), DefaultTrunk(source, target));
             }
 
             var persistedBendpoints = (notationEdge.Bendpoints as NotationModel.IRelativeBendpoints)?.Points;
@@ -150,6 +158,36 @@ namespace Auriga.Reporting.Builders
             }
 
             return Array.Empty<Point>();
+        }
+
+        /// <summary>
+        /// Lets the tree edges that lead to the same parent share one trunk. As in Sirius, that is the
+        /// one persisted with the last of them that has a usable one, or else a trunk at the centre of
+        /// the parent.
+        /// </summary>
+        /// <param name="edges">the built edges, rerouted in place</param>
+        /// <exception cref="ArgumentNullException">the edges are null</exception>
+        public void AlignTreeEdges(IReadOnlyList<Edge> edges)
+        {
+            if (edges == null)
+            {
+                throw new ArgumentNullException(nameof(edges));
+            }
+
+            var trees = edges
+                .Where(edge => (edge.SiriusElement as SiriusDiagramModel.IDEdge)?.OwnedStyle is SiriusDiagramModel.IEdgeStyle { RoutingStyle: SiriusDiagramModel.EdgeRouting.Tree })
+                .Where(edge => edge.Source != null && edge.Target != null && AreStacked(edge.Source, edge.Target))
+                .GroupBy(edge => (edge.Target, IsAbove: edge.Source!.Position.Y < edge.Target!.Position.Y));
+
+            foreach (var tree in trees)
+            {
+                var trunk = tree.Aggregate(DefaultTrunk(tree.First().Source!, tree.Key.Target!), (current, edge) => this.PersistedTrunk(edge, current));
+
+                foreach (var edge in tree)
+                {
+                    edge.Route = TreeRoute(edge.Source!, edge.Target!, this.AnchorPoint(edge.Source!, edge.NotationView.SourceAnchor, null), trunk);
+                }
+            }
         }
 
         /// <summary>
@@ -233,12 +271,7 @@ namespace Auriga.Reporting.Builders
 
             for (var index = 1; index < bendpoints.Count - 1; index++)
             {
-                // A bend is persisted relative to both ends. The nearer end counts the most, which
-                // matters when the boxes are no longer as far apart as they were.
-                var weight = index / (bendpoints.Count - 1d);
-                var fromSource = sourceReference + bendpoints[index].SourceRelative;
-                var fromTarget = targetReference + bendpoints[index].TargetRelative;
-                var bend = WholePixels(new Point(fromSource.X + (weight * (fromTarget.X - fromSource.X)), fromSource.Y + (weight * (fromTarget.Y - fromSource.Y))));
+                var bend = ResolveBendpoint(bendpoints[index], index / (bendpoints.Count - 1d), sourceReference, targetReference);
 
                 if (!Covers(source, bend) && !Covers(target, bend))
                 {
@@ -377,54 +410,144 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// The rectilinear route of a breakdown-tree containment edge: a vertical stub from the
-        /// child's facing edge onto a horizontal bus midway between the two rows, along the bus to
-        /// the parent's centre, then a vertical stub into the parent's facing edge — the org-chart
-        /// shape Capella draws, with every sibling of a parent sharing the bus and the parent stub.
-        /// The child is the source and the parent the target (the folding arrow lands on it).
-        /// Returns <c>null</c> when the boxes overlap vertically, so the caller keeps the generic
-        /// route rather than an ill-defined bus.
+        /// The route of a tree edge, such as those of a functional breakdown: from the child, the
+        /// source, straight to the line it shares with the other children, along it to the trunk, and
+        /// through the trunk into the parent, the target.
         /// </summary>
-        /// <param name="source">the child box (the edge's source)</param>
-        /// <param name="target">the parent box (the edge's target)</param>
-        /// <returns>the tree route, or <c>null</c> when no vertical bus is well-defined</returns>
-        private static IReadOnlyList<Point>? TreeRoute(Box source, Box target)
+        /// <param name="source">the box of the child</param>
+        /// <param name="target">the box of the parent</param>
+        /// <param name="sourceReference">the source anchor reference point</param>
+        /// <param name="trunk">the point where the trunk meets the shared line</param>
+        /// <returns>the route</returns>
+        private static IReadOnlyList<Point> TreeRoute(Box source, Box target, Point sourceReference, Point trunk)
         {
-            var childCentreX = source.Position.X + ((source.Width ?? 0) / 2);
-            var parentCentreX = target.Position.X + ((target.Width ?? 0) / 2);
-            var childTop = source.Position.Y;
-            var childBottom = source.Position.Y + (source.Height ?? 0);
-            var parentTop = target.Position.Y;
-            var parentBottom = target.Position.Y + (target.Height ?? 0);
+            var isInside = sourceReference.X >= source.Position.X && sourceReference.X <= source.Position.X + (source.Width ?? 0);
+            var childX = isInside ? sourceReference.X : CenterX(source);
 
-            double childEdge;
-            double parentEdge;
-            if (parentBottom <= childTop)
+            // A child right below the trunk is connected by a straight line.
+            if (Math.Abs(childX - trunk.X) <= TreeTolerance)
             {
-                // The parent sits above the child: the bus runs between them.
-                childEdge = childTop;
-                parentEdge = parentBottom;
+                childX = trunk.X;
             }
-            else if (childBottom <= parentTop)
-            {
-                // The parent sits below the child.
-                childEdge = childBottom;
-                parentEdge = parentTop;
-            }
-            else
-            {
-                return null;
-            }
-
-            var busY = (childEdge + parentEdge) / 2;
 
             return SimplifyRoute(new[]
             {
-                new Point(childCentreX, childEdge),
-                new Point(childCentreX, busY),
-                new Point(parentCentreX, busY),
-                new Point(parentCentreX, parentEdge),
+                new Point(childX, trunk.Y < source.Position.Y ? source.Position.Y : source.Position.Y + (source.Height ?? 0)),
+                new Point(childX, trunk.Y),
+                trunk,
+                new Point(trunk.X, trunk.Y < target.Position.Y ? target.Position.Y : target.Position.Y + (target.Height ?? 0)),
             });
+        }
+
+        /// <summary>
+        /// Whether two boxes are above each other, so that a tree can connect them.
+        /// </summary>
+        /// <param name="source">the box of the child</param>
+        /// <param name="target">the box of the parent</param>
+        /// <returns>true when one box ends before the other one starts</returns>
+        private static bool AreStacked(Box source, Box target)
+        {
+            return target.Position.Y + (target.Height ?? 0) <= source.Position.Y
+                || source.Position.Y + (source.Height ?? 0) <= target.Position.Y;
+        }
+
+        /// <summary>
+        /// The trunk of a tree of which no edge persists one: at the centre of the parent, a fixed
+        /// distance from it, on the side of the children.
+        /// </summary>
+        /// <param name="source">the box of a child</param>
+        /// <param name="target">the box of the parent</param>
+        /// <returns>the point where the trunk meets the shared line</returns>
+        private static Point DefaultTrunk(Box source, Box target)
+        {
+            return new Point(
+                CenterX(target),
+                source.Position.Y < target.Position.Y
+                    ? target.Position.Y - TrunkHeight
+                    : target.Position.Y + (target.Height ?? 0) + TrunkHeight);
+        }
+
+        /// <summary>
+        /// The trunk a tree edge persists. Its bendpoints can be out of date: the horizontal position
+        /// of the trunk is used only when both ends are at their boxes, and its height only when the
+        /// line is rectilinear too.
+        /// </summary>
+        /// <param name="edge">the edge, with both its boxes</param>
+        /// <param name="current">the trunk of the tree so far</param>
+        /// <returns>the trunk, which is the current one when the edge does not persist another</returns>
+        private Point PersistedTrunk(Edge edge, Point current)
+        {
+            var source = edge.Source!;
+            var target = edge.Target!;
+            var bendpoints = DiagramBuilderBase.ParseBendpoints((edge.NotationView.Bendpoints as NotationModel.IRelativeBendpoints)?.Points);
+
+            if (bendpoints.Count != 4)
+            {
+                return current;
+            }
+
+            var points = ResolveBendpoints(bendpoints, this.AnchorPoint(source, edge.NotationView.SourceAnchor, null), this.AnchorPoint(target, edge.NotationView.TargetAnchor, null));
+
+            if (!IsBetweenSides(source, points[0].X) || !IsBetweenSides(target, points[3].X))
+            {
+                return current;
+            }
+
+            var isRectilinear = Math.Abs(points[0].X - points[1].X) <= TreeTolerance
+                && Math.Abs(points[1].Y - points[2].Y) <= TreeTolerance
+                && Math.Abs(points[2].X - points[3].X) <= TreeTolerance;
+
+            return new Point(points[3].X, isRectilinear ? points[1].Y : current.Y);
+        }
+
+        /// <summary>
+        /// The absolute positions of persisted bendpoints. Each is persisted relative to both ends of
+        /// the edge, and the nearer end counts the most.
+        /// </summary>
+        /// <param name="bendpoints">the persisted bendpoints, at least two</param>
+        /// <param name="sourceReference">the source anchor reference point</param>
+        /// <param name="targetReference">the target anchor reference point</param>
+        /// <returns>the positions</returns>
+        private static List<Point> ResolveBendpoints(List<(Point SourceRelative, Point TargetRelative)> bendpoints, Point sourceReference, Point targetReference)
+        {
+            return bendpoints.Select((bendpoint, index) => ResolveBendpoint(bendpoint, index / (bendpoints.Count - 1d), sourceReference, targetReference)).ToList();
+        }
+
+        /// <summary>
+        /// The absolute position of a persisted bendpoint, in whole pixels.
+        /// </summary>
+        /// <param name="bendpoint">the bendpoint, relative to both ends of the edge</param>
+        /// <param name="weight">the part the target end counts for, from 0 to 1</param>
+        /// <param name="sourceReference">the source anchor reference point</param>
+        /// <param name="targetReference">the target anchor reference point</param>
+        /// <returns>the position</returns>
+        private static Point ResolveBendpoint((Point SourceRelative, Point TargetRelative) bendpoint, double weight, Point sourceReference, Point targetReference)
+        {
+            var fromSource = sourceReference + bendpoint.SourceRelative;
+            var fromTarget = targetReference + bendpoint.TargetRelative;
+
+            return WholePixels(new Point(fromSource.X + (weight * (fromTarget.X - fromSource.X)), fromSource.Y + (weight * (fromTarget.Y - fromSource.Y))));
+        }
+
+        /// <summary>
+        /// Whether a horizontal position is between the left and right side of a box.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <param name="x">the position</param>
+        /// <returns>true when it is</returns>
+        private static bool IsBetweenSides(Box box, double x)
+        {
+            return x > box.Position.X && x < box.Position.X + (box.Width ?? 0);
+        }
+
+        /// <summary>
+        /// The horizontal centre of a box.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <returns>the centre</returns>
+        private static double CenterX(Box box)
+        {
+            return box.Position.X + ((box.Width ?? 0) / 2);
         }
 
         /// <summary>

@@ -76,9 +76,10 @@ SPDX-License-Identifier for these files: EPL-2.0
 8. Eclipse Capella diagram artwork
    Source: https://github.com/eclipse-capella/capella (tag v7.0.0)
    Project: https://projects.eclipse.org/projects/polarsys.capella
-   Files (in Auriga.Reporting/Assets/CapellaIcons): the SVG, GIF and PNG
+   Files (in Auriga.Reporting/Assets/CapellaIcons): the SVG and GIF
    diagram and metaclass icons redistributed unmodified from
-   core/plugins/org.polarsys.capella.core.sirius.analysis/ and
+   core/plugins/org.polarsys.capella.core.sirius.analysis/,
+   core/plugins/org.polarsys.capella.core.data.res.edit/ and
    core/plugins/org.polarsys.capella.core.ui.resources/; these are also
    EPL-2.0 (see Auriga.Reporting/Assets/CapellaIcons/LICENSE-EPL-2.0.md and
    README.md for the per-file provenance). They are embedded in the

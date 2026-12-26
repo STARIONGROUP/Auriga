@@ -441,6 +441,10 @@ namespace Auriga.Reporting.Tests
             }
 
             /// <inheritdoc/>
+            public void AlignTreeEdges(IReadOnlyList<Edge> edges)
+            {
+            }
+
             public void SeparateCoincidentEdges(IReadOnlyList<Edge> edges)
             {
                 this.Separated++;

@@ -41,6 +41,14 @@ namespace Auriga.Reporting.Builders
         IReadOnlyList<Point> Route(NotationModel.IEdge notationEdge, Box? source, Box? target, string? representationId);
 
         /// <summary>
+        /// Lets the edges of a tree that lead to the same parent share one line into it. It is called
+        /// once per diagram, when every edge has its route, before <see cref="SeparateCoincidentEdges"/>.
+        /// </summary>
+        /// <param name="edges">the edges of the diagram, of which the routes may be replaced</param>
+        /// <exception cref="ArgumentNullException">the edges are null</exception>
+        void AlignTreeEdges(IReadOnlyList<Edge> edges);
+
+        /// <summary>
         /// Moves edges that would be drawn on top of each other apart. It is called once per diagram,
         /// when every edge has its route.
         /// </summary>

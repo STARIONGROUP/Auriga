@@ -10,6 +10,7 @@
 namespace Auriga.Reporting.Tests
 {
     using System.Collections.Generic;
+    using System.Linq;
 
     using Auriga.Reporting.Builders;
     using Auriga.Reporting.Model;
@@ -32,11 +33,67 @@ namespace Auriga.Reporting.Tests
         private readonly EdgeRouter router = new(NullLoggerFactory.Instance);
 
         [Test]
-        public void Verify_that_a_tree_edge_runs_over_a_bus_between_the_rows()
+        public void Verify_that_a_tree_edge_runs_over_a_line_just_below_its_parent()
         {
             var route = this.router.Route(Edge(SiriusDiagram.EdgeRouting.Tree, "[900, 900, 900, 900]$[950, 950, 950, 950]"), Box(0, 200), Box(200, 0), null);
 
-            Assert.That(route, Is.EqualTo(new[] { new Point(50, 200), new Point(50, 130), new Point(250, 130), new Point(250, 60) }), "the persisted bendpoints are not used");
+            Assert.That(route, Is.EqualTo(new[] { new Point(50, 200), new Point(50, 76), new Point(250, 76), new Point(250, 60) }), "the persisted bendpoints are not used");
+        }
+
+        [Test]
+        public void Verify_that_the_tree_edges_of_a_parent_share_the_persisted_trunk()
+        {
+            var parent = Box(200, 0);
+
+            // The persisted trunk is at 280, 90.
+            var persisted = TreeEdge(Box(0, 200), parent, "[0, -30, -200, 170]$[0, -140, -200, 60]$[230, -140, 30, 60]$[230, -170, 30, 30]");
+            var stale = TreeEdge(Box(400, 200), parent, "[900, 900, 900, 900]$[950, 900, 950, 900]$[950, 950, 950, 950]$[990, 950, 990, 950]");
+            var other = TreeEdge(Box(0, 500), Box(200, 300), string.Empty);
+
+            this.router.AlignTreeEdges(new[] { persisted, stale, other });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(persisted.Route, Is.EqualTo(new[] { new Point(50, 200), new Point(50, 90), new Point(280, 90), new Point(280, 60) }));
+                Assert.That(stale.Route, Is.EqualTo(new[] { new Point(450, 200), new Point(450, 90), new Point(280, 90), new Point(280, 60) }), "it takes over the trunk of the other one");
+                Assert.That(other.Route, Is.EqualTo(new[] { new Point(50, 500), new Point(50, 376), new Point(250, 376), new Point(250, 360) }), "another parent has a trunk of its own");
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_child_right_below_the_trunk_has_a_straight_line()
+        {
+            var edge = TreeEdge(Box(2, 200), Box(0, 0), string.Empty);
+
+            this.router.AlignTreeEdges(new[] { edge });
+
+            Assert.That(edge.Route.Select(point => point.X), Is.All.EqualTo(50));
+        }
+
+        [Test]
+        public void Verify_that_children_above_their_parent_have_a_trunk_above_it()
+        {
+            var edge = TreeEdge(Box(0, 0), Box(200, 200), string.Empty);
+
+            this.router.AlignTreeEdges(new[] { edge });
+
+            Assert.That(edge.Route, Is.EqualTo(new[] { new Point(50, 60), new Point(50, 184), new Point(250, 184), new Point(250, 200) }));
+        }
+
+        [Test]
+        public void Verify_that_only_tree_edges_between_two_rows_are_aligned()
+        {
+            var straight = new Edge("edge", new[] { new Point(1, 2), new Point(3, 4) }, Edge(SiriusDiagram.EdgeRouting.Straight, string.Empty), new Style(null, new List<Notation.IStyle>())) { Source = Box(0, 200), Target = Box(200, 0) };
+            var beside = TreeEdge(Box(0, 0), Box(200, 0), string.Empty);
+
+            this.router.AlignTreeEdges(new[] { straight, beside });
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(straight.Route, Is.EqualTo(new[] { new Point(1, 2), new Point(3, 4) }));
+                Assert.That(beside.Route, Is.Empty, "it keeps the route it was built with");
+                Assert.That(() => this.router.AlignTreeEdges(null!), Throws.ArgumentNullException);
+            });
         }
 
         [Test]
@@ -105,6 +162,18 @@ namespace Auriga.Reporting.Tests
                 Id = "n-edge",
                 Element = new SiriusDiagram.DEdge { Id = "edge", OwnedStyle = new SiriusDiagram.EdgeStyle { RoutingStyle = routing } },
                 Bendpoints = new Notation.RelativeBendpoints { Points = points },
+            };
+        }
+
+        private static Edge TreeEdge(Box child, Box parent, string points)
+        {
+            var notationEdge = Edge(SiriusDiagram.EdgeRouting.Tree, points);
+
+            return new Edge("edge", new List<Point>(), notationEdge, new Style(null, new List<Notation.IStyle>()))
+            {
+                SiriusElement = (SiriusDiagram.DEdge)notationEdge.Element!,
+                Source = child,
+                Target = parent,
             };
         }
 

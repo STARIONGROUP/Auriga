@@ -49,6 +49,14 @@ that ship no package, so they are not recorded here.
 - [FIX] the entry, do and exit activities of a state no longer repeat the name of the state above them
 - [FIX] text is rendered at the size it has in Capella; it was 25 percent too small, because font sizes in points were used as pixels. The icons in front of names have Capella's size too. Class boxes are as high as in Capella, and class boxes and tables become somewhat larger to hold the text
 - [CHG] a name that does not fit its element is cut off and ends in "...", as in Capella; the tooltip in the SVG has the full name. The labels of edges are not cut off
+- [FIX] an edge has the open arrow it has in Capella; it had a filled one, also where Capella draws an open arrow. The edges of a breakdown tree have their arrow at the parent, which was left out
+- [FIX] the edges of a breakdown tree share one line, at the height and with the connection to the parent they have in Capella; the line was halfway between the rows, where it could run through other elements
+- [FIX] functions, operational activities, behaviour components, states, classes, interfaces and exchange items have rounded corners in the diagrams where Capella rounds them
+- [ADD] ResolvedStyle.CornerRadius, the radius of the corners of a rectangle
+- [FIX] a border or an edge without a persisted color has the default color of Capella, black for a border and grey for an edge; it had another color
+- [FIX] a port that is persisted beside its element, or on top of another port, is placed where Capella draws it: on the border, next to the other port
+- [FIX] the icon in front of a name is the one of Capella 7.0, and depends on the element where it does in Capella: an actor, a human, a node or behaviour component, the function of an actor, the kind of a function, an exchange item, a control node or a message. A part has the icon of its component. An older drawing of the icon of the metaclass was used for all of them
+- [CHG] Label.IconPath of an icon in front of a name ends in .gif instead of .png, and can be another name than that of the metaclass, such as LogicalActor.gif. An IIconRegistry that replaces these icons must use the new names, and CapellaIconRegistry no longer has the .png icons
 - [ADD] ITextMetrics, which measures text to size elements and to wrap their labels, with TextMetrics as the default. ReportingBuilder.UsingTextMetrics replaces it, for example to measure with the real font
 - [ADD] IImageMetrics, which measures the images that nodes are drawn as, with ImageMetrics as the default. It reads SVG, PNG, GIF and JPEG images from the IIconRegistry. ReportingBuilder.UsingImageMetrics replaces it
 - [ADD] IStackLayout, which lays out a container whose compartments are stacked below its title, such as a state with its regions, with StackLayout as the default. ReportingBuilder.UsingStackLayout replaces it

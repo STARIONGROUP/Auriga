@@ -16,6 +16,7 @@ namespace Auriga.Reporting.Builders
     using System.Linq;
 
     using Auriga.Reporting.Drawing;
+    using Auriga.Reporting.Icons;
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
 
@@ -150,6 +151,8 @@ namespace Auriga.Reporting.Builders
                 .ToList();
 
             this.ApplyRepresentationRules(rootBoxes, edges);
+
+            this.edgeRouter.AlignTreeEdges(edges);
 
             // Two exchanges between the same boxes with no distinguishing bendpoints resolve to one
             // coincident line with their labels stacked; fan them into distinct parallel routes.
@@ -479,7 +482,7 @@ namespace Auriga.Reporting.Builders
         /// </summary>
         /// <param name="semanticElement">the resolved Capella semantic element, or <c>null</c></param>
         /// <param name="labelStyle">the Sirius label style governing the label, or <c>null</c></param>
-        /// <returns>the icon path (e.g. <c>Class.png</c>), or <c>null</c></returns>
+        /// <returns>the icon path (e.g. <c>Class.gif</c>), or <c>null</c></returns>
         private static string? TypeIconPath(object? semanticElement, SiriusViewpoint.IBasicLabelStyle? labelStyle)
         {
             if (semanticElement == null || labelStyle?.ShowIcon == false)
@@ -487,7 +490,7 @@ namespace Auriga.Reporting.Builders
                 return null;
             }
 
-            return $"{semanticElement.GetType().Name}.png";
+            return MetaclassIcon.PathOf(semanticElement);
         }
 
         /// <summary>
@@ -652,6 +655,16 @@ namespace Auriga.Reporting.Builders
         private const double PortOverlap = 8;
 
         /// <summary>
+        /// The distance a port can be off its place on the border and still count as on it.
+        /// </summary>
+        private const double BorderTolerance = 2;
+
+        /// <summary>
+        /// The space between a port that is moved and the ports next to it.
+        /// </summary>
+        private const double PortGap = 1;
+
+        /// <summary>
         /// The distance from the border of a container to the far side of a collapsed port, which lies
         /// inside it completely.
         /// </summary>
@@ -705,7 +718,8 @@ namespace Auriga.Reporting.Builders
         /// persists, and any other border port without one takes the GMF default footprint. Any other
         /// auto-sized box takes, per dimension, the greatest of its children's extent, its own label's
         /// estimated size and, for a container, its default size. The ports of a container do not
-        /// count, except on an image: they are placed on its border once the size is known.
+        /// count, except on an image: they are placed on its border once the size is known. A port that
+        /// is not on the border of a box with a persisted size is placed on it too.
         /// </summary>
         /// <param name="box">the box to size</param>
         private void EnsureSize(Box box)
@@ -729,8 +743,6 @@ namespace Auriga.Reporting.Builders
             var contents = box.Children.Where(child => isImage || !IsBorderNode(child)).Select(Extent).ToList();
             var right = contents.Count == 0 ? 0 : contents.Max(extent => extent.X) - box.Position.X;
             var bottom = contents.Count == 0 ? 0 : contents.Max(extent => extent.Y) - box.Position.Y;
-
-            var isUnsized = box.Width == null || box.Height == null;
 
             // The default size and the margins of the label include the shadow.
             var shadow = Shadow(box);
@@ -767,7 +779,8 @@ namespace Auriga.Reporting.Builders
                 box.Width = Math.Max(withoutLabel, fromLabel);
             }
 
-            if (isUnsized && container != null && !isImage)
+            // The border nodes of a lifeline are its executions, which lie on it.
+            if (this is not ISequenceDiagramBuilder && box.Style.SiriusStyle is not SiriusDiagramModel.IWorkspaceImage)
             {
                 PlacePortsOnBorder(box);
             }
@@ -803,9 +816,9 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// Moves the ports of a container onto its border. Sirius takes the persisted position of a
-        /// port as a suggestion only: it was right for the size the container had when it was saved,
-        /// and that size is not persisted.
+        /// Moves the ports of a box that are not on its border onto it. Sirius takes the
+        /// persisted position of a port as a suggestion only: it was right for the size the box
+        /// had when it was saved, and that size can be another one or not be persisted.
         /// </summary>
         /// <param name="box">the container, with its final size</param>
         private static void PlacePortsOnBorder(Box box)
@@ -813,8 +826,17 @@ namespace Auriga.Reporting.Builders
             var width = box.Width ?? 0;
             var height = box.Height ?? 0;
 
+            var placed = new List<Box>();
+
             foreach (var port in box.Children.Where(IsBorderNode))
             {
+                if (IsOnVerticalSide(box, port) || IsOnHorizontalSide(box, port))
+                {
+                    AvoidOtherPorts(box, port, placed, !IsOnVerticalSide(box, port));
+                    placed.Add(port);
+                    continue;
+                }
+
                 var portWidth = port.Width ?? 0;
                 var portHeight = port.Height ?? 0;
                 var overlap = Overlap(port);
@@ -838,7 +860,98 @@ namespace Auriga.Reporting.Builders
                 }
 
                 StackLayout.Move(port, box.Position + new Point(x - port.Position.X, y - port.Position.Y));
+                AvoidOtherPorts(box, port, placed, isHorizontalSide);
+                placed.Add(port);
             }
+        }
+
+        /// <summary>
+        /// Whether a port is on the left or right side of its container.
+        /// </summary>
+        /// <param name="box">the container, with its final size</param>
+        /// <param name="port">the port</param>
+        /// <returns>true when it is</returns>
+        private static bool IsOnVerticalSide(Box box, Box port)
+        {
+            return IsOnSide(port.Position.X - box.Position.X, port.Width ?? 0, box.Width ?? 0, port.Position.Y - box.Position.Y, port.Height ?? 0, box.Height ?? 0, Overlap(port));
+        }
+
+        /// <summary>
+        /// Whether a port is on the top or bottom of its container.
+        /// </summary>
+        /// <param name="box">the container, with its final size</param>
+        /// <param name="port">the port</param>
+        /// <returns>true when it is</returns>
+        private static bool IsOnHorizontalSide(Box box, Box port)
+        {
+            return IsOnSide(port.Position.Y - box.Position.Y, port.Height ?? 0, box.Height ?? 0, port.Position.X - box.Position.X, port.Width ?? 0, box.Width ?? 0, Overlap(port));
+        }
+
+        /// <summary>
+        /// Whether a port is on one of two opposite sides of its container.
+        /// </summary>
+        /// <param name="across">the position of the port across the sides, relative to the first one</param>
+        /// <param name="portAcross">the size of the port across the sides</param>
+        /// <param name="boxAcross">the distance between the sides</param>
+        /// <param name="along">the position of the port along the sides, relative to their start</param>
+        /// <param name="portAlong">the size of the port along the sides</param>
+        /// <param name="boxAlong">the length of the sides</param>
+        /// <param name="overlap">the part of a port that lies inside its container</param>
+        /// <returns>true when it is on one of them</returns>
+        private static bool IsOnSide(double across, double portAcross, double boxAcross, double along, double portAlong, double boxAlong, double overlap)
+        {
+            var isAtSide = Math.Abs(across - (overlap - portAcross)) <= BorderTolerance || Math.Abs(across - (boxAcross - overlap)) <= BorderTolerance;
+
+            return isAtSide && along >= -portAlong && along <= boxAlong;
+        }
+
+        /// <summary>
+        /// Moves a port that covers another one along its side, to the nearest free place. It stays where it is when the side has no room.
+        /// </summary>
+        /// <param name="box">the container</param>
+        /// <param name="port">the port, on the border</param>
+        /// <param name="others">the ports that are in their place</param>
+        /// <param name="isHorizontalSide">whether the port is on the top or the bottom</param>
+        private static void AvoidOtherPorts(Box box, Box port, List<Box> others, bool isHorizontalSide)
+        {
+            if (!others.Any(other => IsWithin(other, port.Position, port, 0)))
+            {
+                return;
+            }
+
+            var step = isHorizontalSide ? new Point(1, 0) : new Point(0, 1);
+            var length = (isHorizontalSide ? box.Width - port.Width : box.Height - port.Height) ?? 0;
+            var start = isHorizontalSide ? port.Position.X - box.Position.X : port.Position.Y - box.Position.Y;
+
+            for (var distance = 0; start + distance <= length || start - distance >= 0; distance++)
+            {
+                foreach (var shift in new[] { distance, -distance })
+                {
+                    var moved = port.Position + new Point(step.X * shift, step.Y * shift);
+
+                    if (start + shift >= 0 && start + shift <= length && !others.Any(other => IsWithin(other, moved, port, PortGap)))
+                    {
+                        StackLayout.Move(port, new Point(moved.X - port.Position.X, moved.Y - port.Position.Y));
+                        return;
+                    }
+                }
+            }
+        }
+
+        /// <summary>
+        /// Whether a port would be too close to another one.
+        /// </summary>
+        /// <param name="other">the other port</param>
+        /// <param name="position">the position of the port</param>
+        /// <param name="port">the port, for its size</param>
+        /// <param name="gap">the space they need between them; zero when they may touch</param>
+        /// <returns>true when there is less space than that, or when they cover each other</returns>
+        private static bool IsWithin(Box other, Point position, Box port, double gap)
+        {
+            return position.X < other.Position.X + (other.Width ?? 0) + gap
+                && other.Position.X < position.X + (port.Width ?? 0) + gap
+                && position.Y < other.Position.Y + (other.Height ?? 0) + gap
+                && other.Position.Y < position.Y + (port.Height ?? 0) + gap;
         }
 
         /// <summary>
@@ -1322,14 +1435,6 @@ namespace Auriga.Reporting.Builders
             if (string.Equals(notationEdge.Type, "NoteAttachment", StringComparison.Ordinal))
             {
                 edge.Style.Resolved.Pattern = LinePattern.Dot;
-            }
-
-            // A breakdown-tree containment connector is a plain line: Capella draws no arrowhead on
-            // it, so the filled default the metamodel would give it is cleared.
-            if ((siriusEdge?.OwnedStyle as SiriusDiagramModel.IEdgeStyle)?.RoutingStyle == SiriusDiagramModel.EdgeRouting.Tree)
-            {
-                edge.Style.Resolved.SourceArrow = null;
-                edge.Style.Resolved.TargetArrow = null;
             }
 
             return edge;

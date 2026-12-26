@@ -102,7 +102,7 @@ namespace Auriga.Reporting.Tests
                 Assert.That(
                     registry.Resolve("/org.polarsys.capella.core.sirius.analysis/icons/full/obj16/Blank.gif"),
                     Does.StartWith("data:image/gif;base64,"));
-                Assert.That(registry.Resolve("Class.png"), Does.StartWith("data:image/png;base64,"), "the metaclass icon set");
+                Assert.That(registry.Resolve("Class.gif"), Does.StartWith("data:image/gif;base64,"), "the metaclass icon set");
                 Assert.That(registry.Resolve("/some.plugin/images/NotVendored.svg"), Is.Null);
                 Assert.That(registry.Resolve(string.Empty), Is.Null);
             });
@@ -151,7 +151,7 @@ namespace Auriga.Reporting.Tests
         public void Verify_that_a_top_pinned_title_renders_at_the_top_with_a_clamped_icon()
         {
             var box = MakeBox("titled", 485, 674, 124, 68);
-            box.Label = new Label("Synchronize Audio Video") { PinTop = true, IconPath = "PhysicalFunction.png" };
+            box.Label = new Label("Synchronize Audio Video") { PinTop = true, IconPath = "PhysicalFunction.gif" };
             box.Add(MakeBox("port", 483, 704, 10, 10));
 
             var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box> { box }, new List<Edge>())));
@@ -172,10 +172,10 @@ namespace Auriga.Reporting.Tests
         public void Verify_that_a_label_icon_renders_before_the_shifted_text()
         {
             var box = MakeBox("classbox", 0, 0, 100, 40);
-            box.Label = new Label("Passenger") { Position = new Point(10, 10), IconPath = "Class.png" };
+            box.Label = new Label("Passenger") { Position = new Point(10, 10), IconPath = "Class.gif" };
 
             var unresolvable = MakeBox("plain", 200, 0, 100, 40);
-            unresolvable.Label = new Label("plain") { Position = new Point(210, 10), IconPath = "NoSuchType.png" };
+            unresolvable.Label = new Label("plain") { Position = new Point(210, 10), IconPath = "NoSuchType.gif" };
 
             var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box> { box, unresolvable }, new List<Edge>())));
 
@@ -189,7 +189,7 @@ namespace Auriga.Reporting.Tests
                 Assert.That((string?)icon.Attribute("x"), Is.EqualTo("10"), "the icon sits at the label position");
                 Assert.That((string?)icon.Attribute("y"), Is.EqualTo("8.933"), "vertically centered on the text line");
                 Assert.That((string?)icon.Attribute("width"), Is.EqualTo("16"), "the size of an icon in Capella");
-                Assert.That((string?)icon.Attribute("href"), Does.StartWith("data:image/png;base64,"));
+                Assert.That((string?)icon.Attribute("href"), Does.StartWith("data:image/gif;base64,"));
                 Assert.That((string?)text.Attribute("x"), Is.EqualTo("29"), "the text shifts right of the icon");
 
                 Assert.That(plainGroup.Element(Svg + "image"), Is.Null, "an unresolvable icon renders text only");
@@ -238,7 +238,7 @@ namespace Auriga.Reporting.Tests
         public void Verify_that_an_edge_label_and_its_icon_are_centred_together()
         {
             var edge = MakeEdge("exchange", new List<Point> { new(0, 100), new(100, 100) });
-            edge.Label = new Label("Audio") { Center = new Point(50, 90), IconPath = "Class.png" };
+            edge.Label = new Label("Audio") { Center = new Point(50, 90), IconPath = "Class.gif" };
 
             var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box>(), new List<Edge> { edge })));
             var icon = document.Descendants(Svg + "image").Single();
@@ -553,6 +553,7 @@ namespace Auriga.Reporting.Tests
                 Assert.That((string?)path.Attribute("stroke-dasharray"), Is.EqualTo("1 3"));
                 Assert.That((string?)path.Attribute("fill"), Is.EqualTo("none"));
                 Assert.That((string?)path.Attribute("marker-end"), Is.EqualTo("url(#marker-arrow-72496e-8)"));
+                Assert.That((string?)marker.Elements().Single().Attribute("fill"), Is.EqualTo("none"), "an open arrow has nothing inside it");
                 Assert.That((string?)marker.Attribute("id"), Is.EqualTo("marker-arrow-72496e-8"));
                 Assert.That((string?)marker.Attribute("markerUnits"), Is.EqualTo("userSpaceOnUse"), "the arrowhead is a fixed size, not scaled by the stroke width");
                 Assert.That((string?)marker.Attribute("markerWidth"), Is.EqualTo("8"), "a thin edge keeps the base arrowhead size");
@@ -561,6 +562,19 @@ namespace Auriga.Reporting.Tests
                 Assert.That(label.Value, Is.EqualTo("flow label"));
                 Assert.That((string?)label.Attribute("text-anchor"), Is.EqualTo("middle"));
             });
+        }
+
+        [TestCase(9, "9")]
+        [TestCase(0, null)]
+        public void Verify_that_a_rectangle_has_rounded_corners_when_it_has_a_radius(double radius, string? expected)
+        {
+            var box = new Box("rounded", new Point(0, 0), new Notation.Node(), new Style(null, new List<Notation.IStyle>())) { Width = 100, Height = 50 };
+            box.Style.Resolved.CornerRadius = radius;
+
+            var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box> { box }, new List<Edge>())));
+            var group = document.Descendants(Svg + "g").Single(candidate => (string?)candidate.Attribute("id") == "rounded");
+
+            Assert.That((string?)group.Element(Svg + "rect")!.Attribute("rx"), Is.EqualTo(expected));
         }
 
         [Test]

@@ -107,8 +107,8 @@ namespace Auriga.Reporting.Icons
         }
 
         /// <summary>
-        /// The MIME type of a vendored image file. The vendored set contains SVG artwork, GIF
-        /// artwork and the PNG metaclass icons; extend it alongside the set if other formats are
+        /// The MIME type of a vendored image file. The vendored set contains SVG artwork
+        /// and the GIF icons in front of names; extend it alongside the set if other formats are
         /// ever vendored.
         /// </summary>
         /// <param name="fileName">the image file name</param>

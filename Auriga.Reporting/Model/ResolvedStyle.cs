@@ -46,6 +46,11 @@ namespace Auriga.Reporting.Model
         public double StrokeWidth { get; set; } = 1;
 
         /// <summary>
+        /// Gets or sets the radius of the corners of a rectangle, in pixels. Zero for square corners.
+        /// </summary>
+        public double CornerRadius { get; set; }
+
+        /// <summary>
         /// Gets or sets the stroke pattern of the border or edge line.
         /// </summary>
         public LinePattern Pattern { get; set; }
