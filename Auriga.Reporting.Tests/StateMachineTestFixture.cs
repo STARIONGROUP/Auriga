@@ -23,7 +23,7 @@ namespace Auriga.Reporting.Tests
     /// <summary>
     /// The mode/state-machine acceptance tests: a choice pseudo-state renders as a
     /// diamond (a Sirius lozenge style), pseudo-states and the final state render as their glyph
-    /// with no name label drawn over it, and a region is a compartment below the title of its state,
+    /// with their name beside it, unless the diagram hides that, and a region is a compartment below the title of its state,
     /// with its own name, such as <c>[Region1]</c>, in its top-left corner. Transitions run
     /// horizontally and vertically. Verified on the In-Flight <c>[MSM]</c> diagrams.
     /// </summary>
@@ -49,7 +49,7 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
-        public void Verify_that_choice_pseudo_states_render_as_labelless_diamonds()
+        public void Verify_that_choice_pseudo_states_render_as_diamonds_with_their_name_beside_them()
         {
             var diagram = this.diagrams.Single(d => d.Identifier == OperatingModesMsmUid);
             var choices = diagram.QueryAllBoxes().Where(box => box.SemanticElement?.GetType().Name == "ChoicePseudoState").ToList();
@@ -60,11 +60,10 @@ namespace Auriga.Reporting.Tests
             {
                 Assert.That(choices, Is.Not.Empty, "the state machine has choice pseudo-states");
                 Assert.That(choices, Has.All.Matches<Box>(choice => choice.Style.Resolved.Shape == ShapeKind.Diamond), "a choice resolves to a diamond");
-                Assert.That(choices, Has.All.Matches<Box>(choice => choice.Label == null), "a choice carries no name label");
+                Assert.That(choices, Has.All.Matches<Box>(choice => choice.Label is { Position: { } name } && (name.X < choice.Position.X || name.X > choice.Position.X + choice.Width || name.Y < choice.Position.Y || name.Y > choice.Position.Y + choice.Height)), "the name starts outside the diamond");
 
-                // The rendered SVG draws a diamond path, never a 'Choice' label on top of it.
                 Assert.That(document.Descendants(Svg + "path"), Has.Some.Matches<System.Xml.Linq.XElement>(path => ((string?)path.Attribute("d"))!.EndsWith('Z') && ((string?)path.Attribute("fill")) != "none"), "a filled diamond path renders");
-                Assert.That(document.Descendants(Svg + "text").Select(text => text.Value), Has.None.EqualTo("Choice"));
+                Assert.That(document.Descendants(Svg + "text").Select(text => text.Value), Has.Some.EqualTo("Choice").And.Some.EqualTo("init").And.Some.EqualTo("Final"));
             });
         }
 
@@ -147,14 +146,14 @@ namespace Auriga.Reporting.Tests
         public void Verify_that_history_pseudo_state_text_is_not_drawn_over_its_glyph()
         {
             var diagram = this.diagrams.Single(d => d.Identifier == SeatTvModesMsmUid);
-            var history = diagram.QueryAllBoxes().Where(box => box.SemanticElement is Auriga.Model.Capellacommon.IPseudostate).ToList();
+            var history = diagram.QueryAllBoxes().Where(box => box.SemanticElement is Auriga.Model.Capellacommon.IDeepHistoryPseudoState).ToList();
 
             var texts = System.Xml.Linq.XDocument.Parse(this.SvgExporter.Export(diagram)).Descendants(Svg + "text").Select(text => text.Value).ToList();
 
             Assert.Multiple(() =>
             {
-                Assert.That(history, Is.Not.Empty, "the state machine has pseudo-states");
-                Assert.That(history, Has.All.Matches<Box>(pseudo => pseudo.Label == null), "a pseudo-state renders glyph-only");
+                Assert.That(history, Is.Not.Empty, "the state machine has a history pseudo-state");
+                Assert.That(history, Has.All.Matches<Box>(pseudo => pseudo.Label == null), "the diagram hides the name");
                 Assert.That(texts, Has.None.EqualTo("Deep History"), "the 'Deep History' text no longer draws over the H* glyph");
             });
         }

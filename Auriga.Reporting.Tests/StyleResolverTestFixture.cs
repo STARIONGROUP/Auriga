@@ -270,6 +270,17 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_a_label_without_a_persisted_color_is_black()
+        {
+            // The reader leaves an attribute that is not in the file null.
+            var container = new SiriusDiagram.FlatContainerStyle { LabelColor = null! };
+
+            var resolved = this.styleResolver.Resolve(BoxWith(container, new Notation.ShapeStyle { FontColor = 9914954 }));
+
+            Assert.That(resolved.FontColor, Is.EqualTo(new Color(0, 0, 0)), "the notation has another color");
+        }
+
+        [Test]
         public void Verify_the_capella_palette_fallbacks()
         {
             Assert.Multiple(() =>

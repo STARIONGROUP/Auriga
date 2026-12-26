@@ -9,16 +9,20 @@
 
 namespace Auriga.Reporting.Tests
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
 
     using Auriga.Reporting.Builders;
+    using Auriga.Reporting.Drawing;
+    using Auriga.Reporting.Icons;
     using Auriga.Reporting.Model;
 
     using Microsoft.Extensions.Logging.Abstractions;
 
     using NUnit.Framework;
 
+    using CenteringStyle = Auriga.Diagram.Diagram.Description.CenteringStyle;
     using Notation = Auriga.Diagram.Notation;
     using SiriusDiagram = Auriga.Diagram.Diagram;
 
@@ -30,7 +34,7 @@ namespace Auriga.Reporting.Tests
     [TestFixture]
     public class EdgeRouterTestFixture
     {
-        private readonly EdgeRouter router = new(NullLoggerFactory.Instance);
+        private readonly EdgeRouter router = new(new ImageMetrics(new CapellaIconRegistry(NullLoggerFactory.Instance)), NullLoggerFactory.Instance);
 
         [Test]
         public void Verify_that_a_tree_edge_runs_over_a_line_just_below_its_parent()
@@ -104,6 +108,62 @@ namespace Auriga.Reporting.Tests
             Assert.That(route, Is.EqualTo(new[] { new Point(354, 60), new Point(354, 135), new Point(100, 135) }));
         }
 
+        [TestCase(CenteringStyle.None, "70,60 70,110")]
+        [TestCase(CenteringStyle.Both, "50,60 50,85 60,85 60,110")]
+        [TestCase(CenteringStyle.Source, "50,60 50,85 70,85 70,110")]
+        [TestCase(CenteringStyle.Target, "70,60 70,85 60,85 60,110")]
+        public void Verify_that_the_ends_of_a_straight_line_are_centered(CenteringStyle centering, string expected)
+        {
+            var route = this.router.Route(Centered(centering, "[20, 30, 10, -80]$[20, 80, 10, -30]"), Box(0, 0), Box(10, 110), null);
+
+            Assert.That(Text(route), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void Verify_that_a_centered_end_moves_the_line_next_to_it()
+        {
+            var route = this.router.Route(Centered(CenteringStyle.Both, "[4, 30, 304, -70]$[4, 105, 304, 5]$[-250, 105, 50, 5]"), Box(300, 0), Box(0, 100), null);
+
+            Assert.That(Text(route), Is.EqualTo("350,60 350,130 100,130"));
+        }
+
+        [Test]
+        public void Verify_that_a_centered_end_does_not_reverse_the_other_end()
+        {
+            // The centre of the source is to the right of where the edge enters the target.
+            var route = this.router.Route(Centered(CenteringStyle.Source, "[-40, 30, -60, -70]$[-40, 100, -60, 0]$[-30, 100, -50, 0]"), Box(300, 0), Box(320, 100), null);
+
+            Assert.That(Text(route), Is.EqualTo("350,60 350,80 310,80 310,130 320,130"));
+        }
+
+        [Test]
+        public void Verify_that_an_edge_ends_at_the_visible_part_of_an_image()
+        {
+            var framed = new EdgeRouter(new FramedImage(0.2), NullLoggerFactory.Instance);
+
+            var rectilinear = framed.Route(Edge(SiriusDiagram.EdgeRouting.Manhattan, "[4, 30, 304, -70]$[4, 105, 304, 5]$[-250, 105, 50, 5]"), Image(300, 0), Image(0, 100), null);
+            var straight = framed.Route(Edge(SiriusDiagram.EdgeRouting.Straight, string.Empty), Image(0, 0), Image(300, 200), null);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Text(rectilinear), Is.EqualTo("354,48 354,135 80,135"), "the lines become longer");
+                Assert.That(Text(straight), Is.EqualTo("79,48 320,212"), "a line that passes the image moves sideways to it");
+            });
+        }
+
+        [TestCase(0.6, ShapeKind.Rectangle, TestName = "Verify_that_an_edge_ends_at_the_border_of_an_invisible_image")]
+        [TestCase(0.2, ShapeKind.None, TestName = "Verify_that_an_edge_ends_at_the_border_of_a_box_that_does_not_show_its_image")]
+        public void Verify_that_an_edge_ends_at_the_border(double margin, ShapeKind shape)
+        {
+            var (source, target) = (Image(0, 0), Image(0, 110));
+            source.Style.Resolved.Shape = shape;
+            target.Style.Resolved.Shape = shape;
+
+            var route = new EdgeRouter(new FramedImage(margin), NullLoggerFactory.Instance).Route(Edge(SiriusDiagram.EdgeRouting.Manhattan, string.Empty), source, target, null);
+
+            Assert.That(Text(route), Is.EqualTo("50,60 50,110"));
+        }
+
         [Test]
         public void Verify_that_a_straight_edge_joins_the_facing_borders()
         {
@@ -150,6 +210,27 @@ namespace Auriga.Reporting.Tests
             });
         }
 
+        private static string Text(IEnumerable<Point> route)
+        {
+            return string.Join(" ", route.Select(point => FormattableString.Invariant($"{point.X},{point.Y}")));
+        }
+
+        private static Notation.Edge Centered(CenteringStyle centering, string points)
+        {
+            var edge = Edge(SiriusDiagram.EdgeRouting.Manhattan, points);
+            ((SiriusDiagram.EdgeStyle)((SiriusDiagram.DEdge)edge.Element!).OwnedStyle!).Centered = centering;
+
+            return edge;
+        }
+
+        private static Box Image(double x, double y)
+        {
+            var box = Box(x, y);
+            box.Style.Resolved.ImagePath = "image";
+
+            return box;
+        }
+
         private static Box Box(double x, double y)
         {
             return new Box("box", new Point(x, y), new Notation.Node(), new Style(null, new List<Notation.IStyle>())) { Width = 100, Height = 60 };
@@ -180,6 +261,29 @@ namespace Auriga.Reporting.Tests
         private static Edge Routed(params Point[] route)
         {
             return new Edge("edge", route, new Notation.Edge(), new Style(null, new List<Notation.IStyle>()));
+        }
+
+        /// <summary>
+        /// Image metrics for which every image is transparent up to some distance from its border.
+        /// </summary>
+        private sealed class FramedImage : IImageMetrics
+        {
+            private readonly double margin;
+
+            public FramedImage(double margin)
+            {
+                this.margin = margin;
+            }
+
+            public (int Width, int Height)? Size(string imagePath)
+            {
+                return (100, 60);
+            }
+
+            public bool IsTransparent(string imagePath, double x, double y)
+            {
+                return x < this.margin || x > 1 - this.margin || y < this.margin || y > 1 - this.margin;
+            }
         }
     }
 }

@@ -628,9 +628,12 @@ namespace Auriga.Reporting.Drawing
             if (label.Position is { } position)
             {
                 var baseline = position.Y + FontSize.ToPixels(style.FontSize);
+                var labelLines = this.textMetrics.Wrap(label.Text, label.Width ?? double.PositiveInfinity, style.FontSize, style.Bold);
                 if (icon != null)
                 {
-                    group.Add(BuildLabelIcon(icon, position.X, baseline - this.textMetrics.MiddleToBaseline(style.FontSize)));
+                    // Halfway between the first and the last line.
+                    var middle = baseline - this.textMetrics.MiddleToBaseline(style.FontSize) + ((labelLines.Count - 1) * this.textMetrics.LineHeight(style.FontSize) / 2);
+                    group.Add(BuildLabelIcon(icon, position.X, middle));
                 }
 
                 var text = BuildText(label.Text, position.X + iconSpace, baseline, "start", style);
@@ -638,7 +641,7 @@ namespace Auriga.Reporting.Drawing
                 // A persisted-width label word-wraps; a widthless one still splits on its explicit
                 // line breaks (a note paragraph, a "Foo\nBar" name) into one tspan per line instead
                 // of collapsing the newline into a single run.
-                this.AddWrappedLines(text, this.textMetrics.Wrap(label.Text, label.Width ?? double.PositiveInfinity, style.FontSize, style.Bold), position.X + iconSpace, style);
+                this.AddWrappedLines(text, labelLines, position.X + iconSpace, style);
 
                 group.Add(text);
                 return;

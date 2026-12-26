@@ -312,6 +312,12 @@ namespace Auriga.Reporting.Styles
             {
                 resolved.FontColor = labelColor;
             }
+            else if (string.IsNullOrEmpty(labelStyle.LabelColor))
+            {
+                // A color that is not persisted is black, the default of Sirius, also where the
+                // notation still has another one.
+                resolved.FontColor = new Color(0, 0, 0);
+            }
 
             if (labelStyle.LabelSize is { } labelSize && labelSize > 0)
             {

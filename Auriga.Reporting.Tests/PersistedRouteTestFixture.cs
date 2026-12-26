@@ -99,16 +99,18 @@ namespace Auriga.Reporting.Tests
         [Test]
         public void Verify_that_a_manhattan_edge_reaches_a_target_that_moved()
         {
-            // The entries place the target 20 higher than it is: the last segment follows the target.
+            // The entries place the target 20 higher than it is. As in GMF, a bend halfway between the
+            // two ends moves half as far.
             var route = this.Route(Bounds(300, 0, 100, 60), Bounds(0, 100, 100, 60), "[0, 30, 300, -50]$[0, 80, 300, 0]$[-250, 80, 50, 0]", Manhattan);
 
-            Assert.That(route, Is.EqualTo(new[] { new Point(350, 60), new Point(350, 130), new Point(100, 130) }));
+            Assert.That(route, Is.EqualTo(new[] { new Point(350, 60), new Point(350, 120), new Point(100, 120) }));
         }
 
         [TestCase("[0, 200, 0, 90]$[0, 260, 0, 150]", TestName = "Verify_that_a_persisted_route_away_from_its_boxes_is_not_used")]
         [TestCase("[0, 0, 0, 0]$[0, 0, 0, 0]", TestName = "Verify_that_a_persisted_route_without_length_is_not_used")]
         [TestCase("[0, 0, 0, 0]$[40, 70, 20, 30]", TestName = "Verify_that_a_slanted_persisted_route_is_not_used")]
         [TestCase("", TestName = "Verify_that_a_manhattan_edge_needs_no_persisted_route")]
+        [TestCase("[0, 30, -3, -80]$[0, 80, -3, -30]", TestName = "Verify_that_ends_a_few_pixels_out_of_line_do_not_bend_an_edge")]
         public void Verify_the_route_between_facing_sides(string points)
         {
             var route = this.Route(Bounds(0, 0, 100, 60), Bounds(0, 110, 100, 60), points, Manhattan);
@@ -117,11 +119,37 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
-        public void Verify_that_anchors_on_the_other_sides_do_not_attach_an_edge_at_the_corners()
+        public void Verify_that_an_edge_without_bends_ends_on_the_line_between_its_anchors()
         {
             var route = this.Route(Bounds(0, 0, 100, 60), Bounds(0, 110, 100, 60), string.Empty, Manhattan, "(1.0,0.5)", "(0.0,0.5)");
 
-            Assert.That(route, Is.EqualTo(new[] { new Point(50, 60), new Point(50, 110) }));
+            Assert.That(route, Is.EqualTo(new[] { new Point(73, 60), new Point(73, 85), new Point(27, 85), new Point(27, 110) }));
+        }
+
+        [TestCase("[0, 30, 0, -80]$[0, 55, 0, -55]$[3, 55, 3, -55]$[3, 80, 3, -30]", 53, TestName = "Verify_that_a_jog_of_a_few_pixels_is_straightened")]
+        [TestCase("[0, 30, 0, -80]$[0, 40, 0, -70]$[0, 44, 0, -66]$[2, 44, 2, -66]$[2, 70, 2, -40]$[2, 80, 2, -30]", 50, TestName = "Verify_that_a_jog_between_other_bends_is_straightened")]
+        public void Verify_that_a_jog_is_straightened(string points, double x)
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(0, 110, 100, 60), points, Manhattan);
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(x, 60), new Point(x, 110) }));
+        }
+
+        [Test]
+        public void Verify_that_a_longer_jog_is_kept()
+        {
+            var route = this.Route(Bounds(0, 0, 100, 60), Bounds(0, 110, 100, 60), "[0, 30, 0, -80]$[0, 55, 0, -55]$[8, 55, 8, -55]$[8, 80, 8, -30]", Manhattan);
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(50, 60), new Point(50, 85), new Point(58, 85), new Point(58, 110) }));
+        }
+
+        [TestCase("[4, 30, 304, -70]$[4, 105, 304, 5]$[-260, 105, 40, 5]$[-260, 110, 40, 10]", TestName = "Verify_that_a_manhattan_edge_leaves_out_a_bend_inside_the_target")]
+        [TestCase("[-10, 10, 290, -90]$[4, 10, 304, -90]$[4, 105, 304, 5]$[-250, 105, 50, 5]", TestName = "Verify_that_a_manhattan_edge_leaves_out_a_bend_inside_the_source")]
+        public void Verify_that_a_bend_inside_a_box_of_a_manhattan_edge_is_left_out(string points)
+        {
+            var route = this.Route(Bounds(300, 0, 100, 60), Bounds(0, 100, 100, 60), points, Manhattan);
+
+            Assert.That(route, Is.EqualTo(new[] { new Point(354, 60), new Point(354, 135), new Point(100, 135) }));
         }
 
         [TestCase(9, 0, TestName = "Verify_that_a_straight_edge_less_than_ten_pixels_out_of_line_is_level")]

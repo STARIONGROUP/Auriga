@@ -20,6 +20,8 @@ namespace Auriga.Reporting.Tests
 
     using NUnit.Framework;
 
+    using SkiaSharp;
+
     /// <summary>
     /// Tests the sizes <see cref="ImageMetrics"/> reads from images, both the vendored ones and small
     /// hand-made files of each format.
@@ -107,6 +109,56 @@ namespace Auriga.Reporting.Tests
             Assert.That(registry.Requests, Is.EqualTo(1));
         }
 
+        [Test]
+        public void Verify_that_the_transparent_part_of_an_svg_is_known()
+        {
+            var metrics = Metrics("image/svg+xml", Encoding.UTF8.GetBytes("<svg xmlns='http://www.w3.org/2000/svg' viewBox='10 10 40 20'><rect x='30' y='10' width='20' height='10' fill='red'/></svg>"));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(metrics.IsTransparent("image", 0.75, 0.25), Is.False, "the rectangle fills the top right quarter");
+                Assert.That(metrics.IsTransparent("image", 0.25, 0.25), Is.True);
+                Assert.That(metrics.IsTransparent("image", 0.75, 0.75), Is.True);
+                Assert.That(metrics.IsTransparent("image", 1, 0.25), Is.True, "outside the image");
+                Assert.That(metrics.IsTransparent("image", 0.75, -0.1), Is.True);
+            });
+        }
+
+        [Test]
+        public void Verify_that_the_transparent_part_of_a_raster_image_is_known()
+        {
+            using var bitmap = new SKBitmap(20, 10);
+            bitmap.Erase(SKColors.Transparent);
+            bitmap.SetPixel(3, 4, SKColors.Black);
+            using var png = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+
+            var metrics = Metrics("image/png", png.ToArray());
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(metrics.IsTransparent("image", 3.5 / 20, 4.5 / 10), Is.False);
+                Assert.That(metrics.IsTransparent("image", 4.5 / 20, 4.5 / 10), Is.True);
+            });
+        }
+
+        [Test]
+        public void Verify_that_an_image_that_cannot_be_drawn_is_not_transparent()
+        {
+            var header = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 1, 2, 0, 0, 0, 7 };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(new ImageMetrics(new FixedIconRegistry(null)).IsTransparent("unknown.svg", 0.5, 0.5), Is.False);
+                Assert.That(Metrics("image/png", header).IsTransparent("image", 0.5, 0.5), Is.False, "a header without pixels");
+                Assert.That(Metrics("image/svg+xml", Encoding.UTF8.GetBytes("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'><rect")).IsTransparent("image", 0.5, 0.5), Is.False, "a file that is cut off");
+            });
+        }
+
+        private static ImageMetrics Metrics(string mediaType, byte[] content)
+        {
+            return new ImageMetrics(new FixedIconRegistry($"data:{mediaType};base64,{Convert.ToBase64String(content)}"));
+        }
+
         private static (int Width, int Height)? SizeOfSvg(string svg)
         {
             return Size("image/svg+xml", Encoding.UTF8.GetBytes(svg));
@@ -114,7 +166,7 @@ namespace Auriga.Reporting.Tests
 
         private static (int Width, int Height)? Size(string mediaType, byte[] content)
         {
-            return new ImageMetrics(new FixedIconRegistry($"data:{mediaType};base64,{Convert.ToBase64String(content)}")).Size("image");
+            return Metrics(mediaType, content).Size("image");
         }
 
         /// <summary>

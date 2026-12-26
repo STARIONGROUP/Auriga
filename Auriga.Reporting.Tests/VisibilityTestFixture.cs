@@ -97,6 +97,20 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_an_edge_with_a_blank_name_has_no_name()
+        {
+            var edges = this.diagrams.Single(candidate => candidate.Name == "[CDB] Play Video Movie - Logical").Edges
+                .Where(edge => edge.SiriusElement?.Name == " ")
+                .ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(edges, Is.Not.Empty);
+                Assert.That(edges, Has.All.Matches<Edge>(edge => edge.Label == null), "there would be only an icon");
+            });
+        }
+
+        [Test]
         public void Verify_that_the_name_of_a_port_is_built_where_the_diagram_shows_it()
         {
             var ports = this.diagrams.Single(candidate => candidate.Identifier == ImplementationComponentsUid).QueryAllBoxes()

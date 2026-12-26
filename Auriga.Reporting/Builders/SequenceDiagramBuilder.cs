@@ -13,6 +13,8 @@ namespace Auriga.Reporting.Builders
     using System.Collections.Generic;
     using System.Linq;
 
+    using Auriga.Model.Capellacore;
+    using Auriga.Model.Interaction;
     using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
@@ -109,10 +111,11 @@ namespace Auriga.Reporting.Builders
             // A combined fragment / interaction use is a background frame: it paints first (largest
             // area first, so nested frames stay visible), the lifeline content on top — and its
             // label sits in the frame's top-left corner, not centered, as do its operands' guard
-            // labels.
+            // labels. An interaction use stands for what happens in another scenario, so it hides the
+            // lifelines that run through it.
             var headers = new HashSet<Box>(lifelines.Select(pair => pair.Header));
             var ordered = rootBoxes
-                .OrderBy(box => headers.Contains(box) ? 1 : 0)
+                .OrderBy(box => headers.Contains(box) ? 1 : box.SemanticElement is IInteractionUse ? 2 : 0)
                 .ThenByDescending(box => (box.Width ?? 0) * (box.Height ?? 0))
                 .ToList();
             rootBoxes.Clear();
@@ -144,6 +147,8 @@ namespace Auriga.Reporting.Builders
                         edges.Add(OperandSeparator(fragment, operands[i], i));
                     }
                 }
+
+                AddReferencedScenario(fragment);
             }
 
             // Center each lifeline under its header first, so a message attached to the lifeline
@@ -204,8 +209,8 @@ namespace Auriga.Reporting.Builders
 
         /// <summary>
         /// Suppresses the metaclass label icons everywhere except the instance-role headers:
-        /// Capella's sequence renderer draws icons only there — message labels, fragment
-        /// operators, states and constraints are plain text.
+        /// Capella's sequence renderer draws icons only there and on constraints — message labels,
+        /// fragment operators and states are plain text.
         /// </summary>
         /// <param name="rootBoxes">the top-level boxes</param>
         /// <param name="edges">the message edges</param>
@@ -214,7 +219,7 @@ namespace Auriga.Reporting.Builders
         {
             void Visit(Box box)
             {
-                if (!headers.Contains(box) && box.Label is { } label)
+                if (!headers.Contains(box) && box.SemanticElement is not IConstraint && box.Label is { } label)
                 {
                     label.IconPath = null;
                 }
@@ -237,6 +242,35 @@ namespace Auriga.Reporting.Builders
                     edgeLabel.IconPath = null;
                 }
             }
+        }
+
+        /// <summary>
+        /// Adds the name of the scenario an interaction use refers to, which Capella shows in the
+        /// middle of the frame. The diagram does not persist it.
+        /// </summary>
+        /// <param name="fragment">the frame, which does not change when it is not an interaction use</param>
+        private static void AddReferencedScenario(Box fragment)
+        {
+            if (fragment.SemanticElement is not IInteractionUse { ReferencedScenario: { Name: { Length: > 0 } name } scenario })
+            {
+                return;
+            }
+
+            var reference = new Box($"{fragment.Identifier}-reference", fragment.Position, new NotationModel.Node(), new Style(null, new List<NotationModel.IStyle>()))
+            {
+                Width = fragment.Width,
+                Height = fragment.Height,
+                SemanticElement = scenario,
+                Label = new Label(name),
+            };
+
+            var style = fragment.Style.Resolved;
+            reference.Style.Resolved.Shape = ShapeKind.None;
+            reference.Style.Resolved.FontName = style.FontName;
+            reference.Style.Resolved.FontSize = style.FontSize;
+            reference.Style.Resolved.FontColor = style.FontColor;
+
+            fragment.Add(reference);
         }
 
         /// <summary>

@@ -43,7 +43,7 @@ namespace Auriga.Reporting.Tests
             var textMetrics = new TextMetrics();
             var imageMetrics = new ImageMetrics(new CapellaIconRegistry(NullLoggerFactory.Instance));
             var stackLayout = new StackLayout(textMetrics);
-            var edgeRouter = new EdgeRouter(NullLoggerFactory.Instance);
+            var edgeRouter = new EdgeRouter(imageMetrics, NullLoggerFactory.Instance);
             var edgeLabelLayout = new EdgeLabelLayout();
             var nodeDiagramBuilder = new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout);
             var sequenceDiagramBuilder = new SequenceDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, stackLayout, edgeRouter, edgeLabelLayout);
@@ -64,7 +64,8 @@ namespace Auriga.Reporting.Tests
                 Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, imageMetrics, null!, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
                 Assert.That(() => new NodeDiagramBuilder(styleResolver, tooltipResolver, textMetrics, null!, stackLayout, edgeRouter, edgeLabelLayout), Throws.ArgumentNullException);
                 Assert.That(() => new ImageMetrics(null!), Throws.ArgumentNullException);
-                Assert.That(() => new EdgeRouter(null!), Throws.ArgumentNullException);
+                Assert.That(() => new EdgeRouter(null!, NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new EdgeRouter(imageMetrics, null!), Throws.ArgumentNullException);
                 Assert.That(() => edgeRouter.Route(null!, null, null, null), Throws.ArgumentNullException);
                 Assert.That(() => edgeRouter.SeparateCoincidentEdges(null!), Throws.ArgumentNullException);
                 Assert.That(() => edgeLabelLayout.Apply(null!, false), Throws.ArgumentNullException);

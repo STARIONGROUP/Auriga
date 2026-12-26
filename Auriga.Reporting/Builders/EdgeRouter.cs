@@ -13,10 +13,12 @@ namespace Auriga.Reporting.Builders
     using System.Collections.Generic;
     using System.Linq;
 
+    using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Model;
 
     using Microsoft.Extensions.Logging;
 
+    using CenteringStyle = Auriga.Diagram.Diagram.Description.CenteringStyle;
     using NotationModel = Auriga.Diagram.Notation;
     using SiriusDiagramModel = Auriga.Diagram.Diagram;
 
@@ -54,10 +56,26 @@ namespace Auriga.Reporting.Builders
         private const double CornerTolerance = 0.5;
 
         /// <summary>
-        /// The deviation, in pixels, up to which a persisted segment counts as axis-aligned and the
-        /// two ends of a route count as agreeing: GMF persists bendpoints as whole pixels.
+        /// The difference, in pixels, up to which two positions count as the same.
         /// </summary>
-        private const double RouteTolerance = 2;
+        private const double SamePosition = 0.001;
+
+        /// <summary>
+        /// The deviation, in pixels, up to which the two persisted ends of an edge without bends count
+        /// as in line with each other.
+        /// </summary>
+        private const double InLineTolerance = 2;
+
+        /// <summary>
+        /// The length of the first line of a route that needs an extra bend to start at the centre of
+        /// its box.
+        /// </summary>
+        private const double CenteredLineLength = 20;
+
+        /// <summary>
+        /// The length up to which a jog in a rectilinear route is straightened.
+        /// </summary>
+        private const double JogTolerance = 3;
 
         /// <summary>
         /// The distance from the parent to the line that the edges of a tree share, when none is persisted.
@@ -75,12 +93,20 @@ namespace Auriga.Reporting.Builders
         private readonly ILogger<EdgeRouter> logger;
 
         /// <summary>
+        /// The metrics that tell which part of an image is visible.
+        /// </summary>
+        private readonly IImageMetrics imageMetrics;
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="EdgeRouter"/> class.
         /// </summary>
+        /// <param name="imageMetrics">the metrics that tell which part of an image is visible</param>
         /// <param name="loggerFactory">the factory the router creates its logger from</param>
-        /// <exception cref="ArgumentNullException">the logger factory is null</exception>
-        public EdgeRouter(ILoggerFactory loggerFactory)
+        /// <exception cref="ArgumentNullException">a dependency is null</exception>
+        public EdgeRouter(IImageMetrics imageMetrics, ILoggerFactory loggerFactory)
         {
+            this.imageMetrics = imageMetrics ?? throw new ArgumentNullException(nameof(imageMetrics));
+
             if (loggerFactory == null)
             {
                 throw new ArgumentNullException(nameof(loggerFactory));
@@ -92,9 +118,8 @@ namespace Auriga.Reporting.Builders
         /// <summary>
         /// Builds the absolute route polyline. GMF persists the connection's two endpoints as the
         /// first and last entries of the bendpoint list but recomputes them at render time (see
-        /// <see cref="ObliqueRoute"/>), so the persisted first and last entries are stale artifacts.
-        /// A Manhattan edge is the exception: its first and last entries are the ends Capella draws,
-        /// so the route keeps every entry (see <see cref="ManhattanRoute"/>).
+        /// <see cref="ObliqueRoute"/> and <see cref="RectilinearRoute"/>), so the persisted first and
+        /// last entries are stale artifacts.
         /// When only one end resolves to a box, the artifact offsets are kept
         /// for the unknown end and the known end is clipped to its box; without any resolvable
         /// end the route is empty.
@@ -112,7 +137,8 @@ namespace Auriga.Reporting.Builders
                 throw new ArgumentNullException(nameof(notationEdge));
             }
 
-            var routing = ((notationEdge.Element as SiriusDiagramModel.IDEdge)?.OwnedStyle as SiriusDiagramModel.IEdgeStyle)?.RoutingStyle;
+            var style = (notationEdge.Element as SiriusDiagramModel.IDEdge)?.OwnedStyle as SiriusDiagramModel.IEdgeStyle;
+            var routing = style?.RoutingStyle;
 
             // Where the tree edges of one parent meet is known when all of them have been built (see
             // AlignTreeEdges).
@@ -130,17 +156,13 @@ namespace Auriga.Reporting.Builders
 
             if (sourceReference is { } refSource && targetReference is { } refTarget)
             {
-                // A Manhattan edge follows its persisted route, ends included. Without a usable one
-                // it is still rectilinear, between the facing sides of the two boxes, and not the
-                // anchor-reference line that clips to a diagonal corner.
                 if (routing == SiriusDiagramModel.EdgeRouting.Manhattan
-                    && (ManhattanRoute(source!, target!, refSource, refTarget, bendpoints)
-                        ?? (bendpoints.Count <= 2 ? OrthogonalRoute(source!, target!, refSource, refTarget) : null)) is { } orthogonal)
+                    && this.RectilinearRoute(source!, target!, refSource, refTarget, bendpoints) is { } rectilinear)
                 {
-                    return orthogonal;
+                    return CenterEnds(rectilinear, source!, target!, style?.Centered);
                 }
 
-                return ObliqueRoute(source!, target!, refSource, refTarget, bendpoints);
+                return this.ObliqueRoute(source!, target!, refSource, refTarget, bendpoints);
             }
 
             if (bendpoints.Count > 0 && sourceReference is { } soleSource)
@@ -265,7 +287,7 @@ namespace Auriga.Reporting.Builders
         /// <param name="targetReference">the target anchor reference point</param>
         /// <param name="bendpoints">the persisted bendpoints, the two ends included</param>
         /// <returns>the absolute route</returns>
-        private static IReadOnlyList<Point> ObliqueRoute(Box source, Box target, Point sourceReference, Point targetReference, List<(Point SourceRelative, Point TargetRelative)> bendpoints)
+        private IReadOnlyList<Point> ObliqueRoute(Box source, Box target, Point sourceReference, Point targetReference, List<(Point SourceRelative, Point TargetRelative)> bendpoints)
         {
             var bends = new List<Point>();
 
@@ -279,8 +301,8 @@ namespace Auriga.Reporting.Builders
                 }
             }
 
-            var start = AttachTo(source, sourceReference, bends.Count > 0 ? bends[0] : targetReference);
-            var end = AttachTo(target, targetReference, bends.Count > 0 ? bends[^1] : start);
+            var start = this.AttachTo(source, sourceReference, bends.Count > 0 ? bends[0] : targetReference);
+            var end = this.AttachTo(target, targetReference, bends.Count > 0 ? bends[^1] : start);
 
             // A bend can lie on the border, right where the edge attaches.
             var route = new List<Point> { WholePixels(start) };
@@ -362,15 +384,15 @@ namespace Auriga.Reporting.Builders
         /// <param name="reference">the anchor reference point</param>
         /// <param name="next">the point of the route next to the box</param>
         /// <returns>the attachment point</returns>
-        private static Point AttachTo(Box box, Point reference, Point next)
+        private Point AttachTo(Box box, Point reference, Point next)
         {
             var levelled = Math.Abs(next.X - reference.X) < StraightLineTolerance ? new Point(next.X, reference.Y)
                 : Math.Abs(next.Y - reference.Y) < StraightLineTolerance ? new Point(reference.X, next.Y)
                 : reference;
 
-            var centre = new Point(box.Position.X + ((box.Width ?? 0) / 2), box.Position.Y + ((box.Height ?? 0) / 2));
+            var centre = Center(box);
 
-            return BorderCrossing(box, levelled, next) ?? BorderCrossing(box, centre, next) ?? centre;
+            return this.VisiblePoint(box, BorderCrossing(box, levelled, next) ?? BorderCrossing(box, centre, next) ?? centre, null);
         }
 
         /// <summary>
@@ -551,243 +573,467 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// The persisted route of a Manhattan edge, every bendpoint entry included. The first and
-        /// last entries are where Capella attaches the edge, which is generally not where a line
-        /// from the anchor would leave the box: dropping them slants the outer segments. Each entry
-        /// is resolved against the source, and the last one against the target, so an edge between
-        /// boxes whose rendered distance differs from the persisted one (an auto-sized box) still
-        /// reaches both.
+        /// The route of a Manhattan edge: its persisted bends, joined by horizontal and vertical lines
+        /// only. As in GMF, the persisted ends count only when no bend is left, a bend inside a box is
+        /// left out, and a jog of a few pixels is straightened.
         /// </summary>
         /// <param name="source">the source box</param>
         /// <param name="target">the target box</param>
         /// <param name="sourceReference">the source anchor reference point</param>
         /// <param name="targetReference">the target anchor reference point</param>
-        /// <param name="bendpoints">the persisted bendpoints</param>
+        /// <param name="bendpoints">the persisted bendpoints, the two ends included</param>
         /// <returns>
-        /// the rectilinear route, or <c>null</c> when fewer than two entries are persisted, when they
-        /// are not rectilinear, or when an end does not lie at its box
+        /// the rectilinear route, or <c>null</c> when it has no bends and the two boxes are the same
+        /// one or overlap, so that there is no line between them
         /// </returns>
-        private static IReadOnlyList<Point>? ManhattanRoute(Box source, Box target, Point sourceReference, Point targetReference, List<(Point SourceRelative, Point TargetRelative)> bendpoints)
+        private IReadOnlyList<Point>? RectilinearRoute(Box source, Box target, Point sourceReference, Point targetReference, List<(Point SourceRelative, Point TargetRelative)> bendpoints)
         {
-            if (bendpoints.Count < 2)
+            var persisted = new List<Point> { sourceReference, targetReference };
+
+            if (bendpoints.Count > 1)
+            {
+                persisted = ResolveBendpoints(bendpoints, sourceReference, targetReference);
+
+                // Not rounded, because it matters whether the two are in line.
+                persisted[0] = sourceReference + bendpoints[0].SourceRelative;
+                persisted[^1] = targetReference + bendpoints[^1].TargetRelative;
+            }
+
+            var isLoop = ReferenceEquals(source, target);
+            var route = this.RouteThrough(source, target, sourceReference, targetReference, persisted);
+
+            if (route == null || isLoop || (LeavesSquarely(source, route[0], route[1]) && LeavesSquarely(target, route[^1], route[^2])))
+            {
+                return route;
+            }
+
+            // The route runs into one of the boxes: once more, from the bends it has now.
+            return this.RouteThrough(source, target, sourceReference, targetReference, route) ?? route;
+        }
+
+        /// <summary>
+        /// Joins two boxes through the bends of a route.
+        /// </summary>
+        /// <param name="source">the source box</param>
+        /// <param name="target">the target box</param>
+        /// <param name="sourceReference">the source anchor reference point</param>
+        /// <param name="targetReference">the target anchor reference point</param>
+        /// <param name="route">the route, of which the two ends are replaced</param>
+        /// <returns>the rectilinear route, or <c>null</c> when there is no line between the boxes</returns>
+        private List<Point>? RouteThrough(Box source, Box target, Point sourceReference, Point targetReference, IReadOnlyList<Point> route)
+        {
+            var bends = SimplifyRoute(Square(route.Skip(1).Take(route.Count - 2).ToList(), null, null)).ToList();
+
+            if (!ReferenceEquals(source, target))
+            {
+                var inSource = bends.TakeWhile(bend => HasInside(source, bend)).ToList();
+                bends.RemoveRange(0, inSource.Count);
+
+                var inTarget = Enumerable.Reverse(bends).TakeWhile(bend => HasInside(target, bend)).ToList();
+                bends.RemoveRange(bends.Count - inTarget.Count, inTarget.Count);
+
+                if (bends.Count == 0 && Between(source, target, inSource.Append(route[0]).First(), inTarget.Append(route[^1]).First()) is { } middle)
+                {
+                    bends.Add(middle);
+                }
+            }
+
+            bends = Straighten(bends);
+
+            var points = new List<Point>();
+
+            if (bends.Count > 0)
+            {
+                points.Add(this.AttachAcross(source, sourceReference, bends[0]));
+                points.AddRange(bends);
+                points.Add(this.AttachAcross(target, targetReference, bends[^1]));
+            }
+            else if (ReferenceEquals(source, target) || Overlap(source, target))
             {
                 return null;
-            }
-
-            var squareRoute = SquareRoute(bendpoints.Select(bendpoint => sourceReference + bendpoint.SourceRelative).ToList());
-            if (squareRoute == null)
-            {
-                return null;
-            }
-
-            // Without the entries along a straight run, so that a segment always runs across the next.
-            var route = SimplifyRoute(squareRoute).ToList();
-
-            var end = targetReference + bendpoints[^1].TargetRelative;
-            var vertical = IsVertical(route[^2], route[^1]);
-
-            if (route.Count > 2)
-            {
-                // Move the last segment onto the target's end; the segment before it runs across,
-                // so it only changes length.
-                route[^2] = vertical ? new Point(end.X, route[^2].Y) : new Point(route[^2].X, end.Y);
-                route[^1] = end;
-            }
-            else if (Math.Abs(vertical ? end.X - route[0].X : end.Y - route[0].Y) <= RouteTolerance)
-            {
-                route[^1] = vertical ? new Point(route[0].X, end.Y) : new Point(end.X, route[0].Y);
             }
             else
             {
-                route = Elbow(route[0].X, route[0].Y, end.X, end.Y, vertical).ToList();
+                var start = WholePixels(this.AttachTo(source, sourceReference, targetReference));
+                var end = WholePixels(this.AttachTo(target, targetReference, start));
+                var halfway = new Point(Math.Abs(end.X - start.X) / 2, Math.Abs(end.Y - start.Y) / 2);
+
+                points.Add(start);
+                points.Add(WholePixels(MoveOff(source, start, halfway)));
+                points.Add(WholePixels(MoveOff(target, end, halfway)));
+                points.Add(end);
             }
 
-            if (!SnapStart(source, route))
-            {
-                return null;
-            }
-
-            route.Reverse();
-            var attached = SnapStart(target, route);
-            route.Reverse();
-
-            return attached ? SimplifyRoute(route) : null;
+            var simplified = SimplifyRoute(Square(points, IsOnVerticalLine(source, points[0]), IsOnVerticalLine(target, points[^1]))).ToList();
+            return simplified.Count > 1 ? simplified : null;
         }
 
         /// <summary>
-        /// Makes a persisted route exactly rectilinear, levelling the small deviation a segment
-        /// can carry and dropping entries that repeat the point before them.
+        /// Moves the ends of a rectilinear route to the middle of the side they are on, for an edge
+        /// whose style asks for that.
         /// </summary>
-        /// <param name="points">the absolute persisted points</param>
-        /// <returns>the levelled route, or <c>null</c> when it is not rectilinear or has no length</returns>
-        private static List<Point>? SquareRoute(List<Point> points)
+        /// <param name="points">the route</param>
+        /// <param name="source">the source box</param>
+        /// <param name="target">the target box</param>
+        /// <param name="centering">which ends the style centers, or <c>null</c> for none</param>
+        /// <returns>the route</returns>
+        private static IReadOnlyList<Point> CenterEnds(IReadOnlyList<Point> points, Box source, Box target, CenteringStyle? centering)
         {
-            var route = new List<Point> { points[0] };
+            var route = points.ToList();
+            var isBoth = centering == CenteringStyle.Both;
 
-            foreach (var point in points.Skip(1))
+            if (isBoth || centering == CenteringStyle.Source)
+            {
+                CenterStart(route, Center(source));
+            }
+
+            if (isBoth || centering == CenteringStyle.Target)
+            {
+                route.Reverse();
+                CenterStart(route, Center(target));
+                route.Reverse();
+            }
+
+            return SimplifyRoute(route);
+        }
+
+        /// <summary>
+        /// Moves the first line of a rectilinear route in line with the centre of the box it starts at.
+        /// </summary>
+        /// <param name="route">the route, changed in place</param>
+        /// <param name="center">the centre of the box</param>
+        private static void CenterStart(List<Point> route, Point center)
+        {
+            var vertical = Math.Abs(route[0].X - route[1].X) <= SamePosition;
+
+            if (route.Count == 2)
+            {
+                // A straight line gets a jog halfway, so that its other end stays where it is.
+                var middle = new Point(Math.Floor((route[0].X + route[1].X) / 2), Math.Floor((route[0].Y + route[1].Y) / 2));
+                route.InsertRange(1, new[] { middle, middle });
+            }
+            else if (route.Count == 3 && TurnsAround(route, center))
+            {
+                var bend = vertical
+                    ? new Point(route[0].X, route[0].Y + (Math.Sign(route[1].Y - route[0].Y) * CenteredLineLength))
+                    : new Point(route[0].X + (Math.Sign(route[1].X - route[0].X) * CenteredLineLength), route[0].Y);
+                route.InsertRange(1, new[] { bend, bend });
+            }
+
+            for (var index = 0; index < 2; index++)
+            {
+                route[index] = vertical ? new Point(center.X, route[index].Y) : new Point(route[index].X, center.Y);
+            }
+        }
+
+        /// <summary>
+        /// Whether the last line of a route with one corner would run the other way when the first line
+        /// moves to the centre of its box.
+        /// </summary>
+        /// <param name="route">the route, of three points</param>
+        /// <param name="center">the centre of the box the route starts at</param>
+        /// <returns>true when it would</returns>
+        private static bool TurnsAround(List<Point> route, Point center)
+        {
+            var (corner, end) = (route[1], route[2]);
+
+            return Math.Abs(corner.X - end.X) <= SamePosition
+                ? (end.Y > corner.Y) != (end.Y > center.Y)
+                : (end.X > corner.X) != (end.X > center.X);
+        }
+
+        /// <summary>
+        /// The centre of a box.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <returns>the centre</returns>
+        private static Point Center(Box box)
+        {
+            return box.Position + new Point((box.Width ?? 0) / 2, (box.Height ?? 0) / 2);
+        }
+
+        /// <summary>
+        /// Adds a corner between any two points of a route that are neither above nor beside each other.
+        /// </summary>
+        /// <param name="points">the points</param>
+        /// <param name="startsVertical">whether the first line is vertical, or <c>null</c> when it can be either</param>
+        /// <param name="endsVertical">whether the last line is vertical, or <c>null</c> when it can be either</param>
+        /// <returns>the rectilinear route</returns>
+        private static List<Point> Square(List<Point> points, bool? startsVertical, bool? endsVertical)
+        {
+            var route = points.Take(1).ToList();
+            var vertical = startsVertical;
+
+            for (var index = 1; index < points.Count; index++)
             {
                 var last = route[^1];
-                var deltaX = Math.Abs(point.X - last.X);
-                var deltaY = Math.Abs(point.Y - last.Y);
+                var next = points[index];
 
-                if (deltaX < 0.001 && deltaY < 0.001)
+                if (Math.Abs(next.X - last.X) > SamePosition && Math.Abs(next.Y - last.Y) > SamePosition)
                 {
+                    var first = index == points.Count - 1 && endsVertical is { } ends
+                        ? !ends
+                        : vertical ?? Math.Abs(next.X - last.X) >= Math.Abs(next.Y - last.Y);
+
+                    route.Add(first ? new Point(last.X, next.Y) : new Point(next.X, last.Y));
+                    vertical = !first;
+                }
+                else
+                {
+                    vertical = Math.Abs(next.X - last.X) <= SamePosition;
+                }
+
+                route.Add(next);
+            }
+
+            return route;
+        }
+
+        /// <summary>
+        /// Takes the jogs of a few pixels out of a rectilinear route.
+        /// </summary>
+        /// <param name="points">the bends of the route</param>
+        /// <returns>the bends that are left</returns>
+        private static List<Point> Straighten(IReadOnlyList<Point> points)
+        {
+            var route = points.ToList();
+            var isChanged = false;
+
+            for (var index = 1; index < route.Count - 1;)
+            {
+                var isNearPrevious = Distance(route[index - 1], route[index]) <= JogTolerance;
+
+                if (!isNearPrevious && DistanceToLine(route[index], route[index - 1], route[index + 1]) >= JogTolerance - 0.5)
+                {
+                    index++;
                     continue;
                 }
 
-                if (Math.Min(deltaX, deltaY) > RouteTolerance)
-                {
-                    return null;
-                }
-
-                route.Add(deltaX <= deltaY ? new Point(last.X, point.Y) : new Point(point.X, last.Y));
+                route.RemoveAt(index);
+                index = Math.Max(1, index - 1);
+                isChanged = true;
             }
 
-            return route.Count < 2 ? null : route;
-        }
+            for (var index = 1; isChanged && index < route.Count; index++)
+            {
+                var (previous, point) = (route[index - 1], route[index]);
 
-        /// <summary>
-        /// Moves the start of a rectilinear route along its first segment onto the side of the box
-        /// the segment leaves through, first dropping the leading points a bend inside the box
-        /// makes redundant.
-        /// </summary>
-        /// <param name="box">the box the route starts at</param>
-        /// <param name="route">the route, changed in place</param>
-        /// <returns>false when the first segment does not leave through a side of the box</returns>
-        private static bool SnapStart(Box box, List<Point> route)
-        {
-            var left = box.Position.X;
-            var top = box.Position.Y;
-            var right = left + (box.Width ?? 0);
-            var bottom = top + (box.Height ?? 0);
+                route[index] = Math.Abs(point.X - previous.X) < JogTolerance ? new Point(previous.X, point.Y)
+                    : Math.Abs(point.Y - previous.Y) < JogTolerance ? new Point(point.X, previous.Y)
+                    : point;
+            }
 
-            while (route.Count > 2 && route[1].X > left && route[1].X < right && route[1].Y > top && route[1].Y < bottom)
+            if (route.Count == 2 && Distance(route[0], route[1]) <= JogTolerance)
             {
                 route.RemoveAt(0);
             }
 
-            var start = route[0];
-            var next = route[1];
-
-            if (IsVertical(start, next))
-            {
-                var side = next.Y > start.Y ? bottom : top;
-                if (start.X < left - RouteTolerance || start.X > right + RouteTolerance || (next.Y - side) * (next.Y - start.Y) < 0)
-                {
-                    return false;
-                }
-
-                route[0] = new Point(start.X, side);
-                return true;
-            }
-
-            var edge = next.X > start.X ? right : left;
-            if (start.Y < top - RouteTolerance || start.Y > bottom + RouteTolerance || (next.X - edge) * (next.X - start.X) < 0)
-            {
-                return false;
-            }
-
-            route[0] = new Point(edge, start.Y);
-            return true;
+            return route;
         }
 
         /// <summary>
-        /// Whether the segment between two points of a rectilinear route is vertical.
-        /// </summary>
-        /// <param name="from">the segment's start</param>
-        /// <param name="to">the segment's end</param>
-        /// <returns>true when the segment runs more along y than along x</returns>
-        private static bool IsVertical(Point from, Point to)
-        {
-            return Math.Abs(to.Y - from.Y) > Math.Abs(to.X - from.X);
-        }
-
-        /// <summary>
-        /// The rectilinear route of a Manhattan edge without a usable persisted route: the connector
-        /// leaves the source's facing side and enters the target's facing side — the side chosen by
-        /// which gap the boxes sit across — at each end's persisted anchor position along that side
-        /// (its middle when the anchor lies on another side, and so says nothing about it), turning
-        /// once on the mid-line between them. So a stacked pair with aligned anchors joins by a
-        /// clean vertical (or a side-by-side pair by a horizontal), a pair with offset anchors by a
-        /// rectilinear step, and neither by a diagonal corner-to-corner line — while the persisted
-        /// anchor (an off-centre connection) is honoured. Returns <c>null</c> when the boxes overlap
-        /// on both axes, so the caller keeps the generic route.
+        /// The bend halfway between two boxes, for an edge whose persisted ends are in line with each
+        /// other and which has no other bends.
         /// </summary>
         /// <param name="source">the source box</param>
         /// <param name="target">the target box</param>
-        /// <param name="sourceAnchor">the source anchor reference point, positioning the exit along its side</param>
-        /// <param name="targetAnchor">the target anchor reference point, positioning the entry along its side</param>
-        /// <returns>the orthogonal route, or <c>null</c> when no facing corridor is well-defined</returns>
-        private static IReadOnlyList<Point>? OrthogonalRoute(Box source, Box target, Point sourceAnchor, Point targetAnchor)
+        /// <param name="start">the persisted start</param>
+        /// <param name="end">the persisted end</param>
+        /// <returns>the bend, or <c>null</c> when the ends are not in line</returns>
+        private static Point? Between(Box source, Box target, Point start, Point end)
         {
-            var sourceRight = source.Position.X + (source.Width ?? 0);
-            var sourceBottom = source.Position.Y + (source.Height ?? 0);
-            var targetRight = target.Position.X + (target.Width ?? 0);
-            var targetBottom = target.Position.Y + (target.Height ?? 0);
-
-            var sourceX = AlongSide(sourceAnchor.X, source.Position.X, sourceRight);
-            var targetX = AlongSide(targetAnchor.X, target.Position.X, targetRight);
-
-            if (target.Position.Y >= sourceBottom)
+            if (Math.Abs(start.X - end.X) <= InLineTolerance)
             {
-                return Elbow(sourceX, sourceBottom, targetX, target.Position.Y, vertical: true);
+                return new Point(start.X, Halfway(source.Position.Y, source.Height ?? 0, target.Position.Y, target.Height ?? 0));
             }
 
-            if (source.Position.Y >= targetBottom)
+            if (Math.Abs(start.Y - end.Y) <= InLineTolerance)
             {
-                return Elbow(sourceX, source.Position.Y, targetX, targetBottom, vertical: true);
-            }
-
-            var sourceY = AlongSide(sourceAnchor.Y, source.Position.Y, sourceBottom);
-            var targetY = AlongSide(targetAnchor.Y, target.Position.Y, targetBottom);
-
-            if (target.Position.X >= sourceRight)
-            {
-                return Elbow(sourceRight, sourceY, target.Position.X, targetY, vertical: false);
-            }
-
-            if (source.Position.X >= targetRight)
-            {
-                return Elbow(source.Position.X, sourceY, targetRight, targetY, vertical: false);
+                return new Point(Halfway(source.Position.X, source.Width ?? 0, target.Position.X, target.Width ?? 0), start.Y);
             }
 
             return null;
         }
 
         /// <summary>
-        /// The position at which an edge attaches along a side of a box: that of the anchor, or the
-        /// middle when the anchor lies at either end of the side, which would be a corner.
+        /// The middle of the space between two boxes, along one axis.
         /// </summary>
-        /// <param name="anchor">the anchor's coordinate along the side</param>
-        /// <param name="start">the coordinate at which the side starts</param>
-        /// <param name="end">the coordinate at which the side ends</param>
-        /// <returns>the coordinate to attach at</returns>
-        private static double AlongSide(double anchor, double start, double end)
+        /// <param name="source">the start of the source box</param>
+        /// <param name="sourceSize">the size of the source box</param>
+        /// <param name="target">the start of the target box</param>
+        /// <param name="targetSize">the size of the target box</param>
+        /// <returns>the middle, in whole pixels</returns>
+        private static double Halfway(double source, double sourceSize, double target, double targetSize)
         {
-            return anchor <= start + 0.001 || anchor >= end - 0.001 ? (start + end) / 2 : anchor;
+            return Math.Floor((source < target ? source + sourceSize + target : source + target + targetSize) / 2);
         }
 
         /// <summary>
-        /// A one-turn orthogonal connector between two side points: it runs out of the first point
-        /// along the facing axis to the mid-line, across, then into the second point. A pair whose
-        /// facing centres align on the crossing axis collapses to a single straight segment.
+        /// The point where a horizontal or vertical line from a bend attaches to a box. A bend that is
+        /// neither above nor beside the box attaches as in <see cref="AttachTo"/>.
         /// </summary>
-        /// <param name="fromX">the exit point's x</param>
-        /// <param name="fromY">the exit point's y</param>
-        /// <param name="toX">the entry point's x</param>
-        /// <param name="toY">the entry point's y</param>
-        /// <param name="vertical">true when the boxes are stacked (the corridor runs vertically)</param>
-        /// <returns>the orthogonal route</returns>
-        private static IReadOnlyList<Point> Elbow(double fromX, double fromY, double toX, double toY, bool vertical)
+        /// <param name="box">the box the edge attaches to</param>
+        /// <param name="reference">the anchor reference point</param>
+        /// <param name="bend">the bend next to the box</param>
+        /// <returns>the attachment point</returns>
+        private Point AttachAcross(Box box, Point reference, Point bend)
         {
-            if (vertical)
+            var isAbove = bend.X >= box.Position.X && bend.X <= box.Position.X + (box.Width ?? 0);
+            var isBeside = bend.Y >= box.Position.Y && bend.Y <= box.Position.Y + (box.Height ?? 0);
+
+            if (!isAbove && !isBeside)
             {
-                var midY = (fromY + toY) / 2;
-                return SimplifyRoute(new[] { new Point(fromX, fromY), new Point(fromX, midY), new Point(toX, midY), new Point(toX, toY) });
+                return this.AttachTo(box, reference, bend);
             }
 
-            var midX = (fromX + toX) / 2;
-            return SimplifyRoute(new[] { new Point(fromX, fromY), new Point(midX, fromY), new Point(midX, toY), new Point(toX, toY) });
+            var vertical = isAbove && (!isBeside || IsOnVerticalLine(box, reference));
+            var own = vertical ? new Point(bend.X, reference.Y) : new Point(reference.X, bend.Y);
+
+            return BorderCrossing(box, own, bend) is { } crossing
+                ? this.VisiblePoint(box, crossing, vertical)
+                : this.AttachTo(box, reference, bend);
+        }
+
+        /// <summary>
+        /// The point where an edge that would end at the border of a box meets what the box shows. An
+        /// image can be transparent up to some distance from its border.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <param name="end">the end of the edge, on the border</param>
+        /// <param name="vertical">whether the edge ends in a vertical line, or <c>null</c> for a slanted one</param>
+        /// <returns>the point, which is the end itself for a box that is not drawn as an image</returns>
+        private Point VisiblePoint(Box box, Point end, bool? vertical)
+        {
+            var width = (int)(box.Width ?? 0);
+            var height = (int)(box.Height ?? 0);
+
+            if (box.Style.Resolved.Shape is ShapeKind.Line or ShapeKind.None || box.Style.Resolved.ImagePath is not { } imagePath || width < 1 || height < 1)
+            {
+                return end;
+            }
+
+            var x = end.X - box.Position.X;
+            var y = end.Y - box.Position.Y;
+            var down = vertical ?? IsOnVerticalLine(box, end);
+            var fromFarSide = down ? y >= height / 2d : x >= width / 2d;
+            var (depth, breadth, position) = down ? (height, width, (int)x) : (width, height, (int)y);
+
+            // Straight into the image, and where that meets nothing, a little further to either side.
+            foreach (var across in Enumerable.Range(0, breadth).SelectMany(step => new[] { position + step, position - step }).Where(value => value >= 0 && value < breadth))
+            {
+                for (var step = 0; step < depth; step++)
+                {
+                    var along = fromFarSide ? depth - 1 - step : step;
+                    var (column, row) = down ? (across, along) : (along, across);
+
+                    if (!this.imageMetrics.IsTransparent(imagePath, (column + 0.5) / width, (row + 0.5) / height))
+                    {
+                        var inward = fromFarSide ? along + 1 : along;
+                        var sideways = vertical == null && across != position ? across : down ? x : y;
+
+                        return box.Position + (down ? new Point(sideways, inward) : new Point(inward, sideways));
+                    }
+                }
+            }
+
+            return end;
+        }
+
+        /// <summary>
+        /// Whether a route leaves a box through the side its end is on, without passing through the box.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <param name="end">the end of the route at the box</param>
+        /// <param name="next">the point next to it</param>
+        /// <returns>true when it does</returns>
+        private static bool LeavesSquarely(Box box, Point end, Point next)
+        {
+            var left = next.X < box.Position.X;
+            var right = next.X > box.Position.X + (box.Width ?? 0);
+            var above = next.Y < box.Position.Y;
+            var below = next.Y > box.Position.Y + (box.Height ?? 0);
+
+            if (Math.Abs(end.X - next.X) <= SamePosition)
+            {
+                var isNearTop = end.Y - box.Position.Y < (box.Height ?? 0) / 2;
+                return !left && !right && (isNearTop ? above : below);
+            }
+
+            var isNearLeft = end.X - box.Position.X < (box.Width ?? 0) / 2;
+            return !above && !below && (isNearLeft ? left : right);
+        }
+
+        /// <summary>
+        /// Whether a point lies in a box, its left and top border included.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <param name="point">the point</param>
+        /// <returns>true when it does</returns>
+        private static bool HasInside(Box box, Point point)
+        {
+            return point.X >= box.Position.X
+                && point.Y >= box.Position.Y
+                && point.X < box.Position.X + (box.Width ?? 0)
+                && point.Y < box.Position.Y + (box.Height ?? 0);
+        }
+
+        /// <summary>
+        /// Whether an edge that ends at a point leaves the box through its top or bottom, which is the
+        /// case when the point is nearer to one of those than to the left and the right side.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <param name="end">the point</param>
+        /// <returns>true for the top and the bottom</returns>
+        private static bool IsOnVerticalLine(Box box, Point end)
+        {
+            var toSide = Math.Min(Math.Abs(end.X - box.Position.X), Math.Abs(end.X - box.Position.X - (box.Width ?? 0)));
+            var toTopOrBottom = Math.Min(Math.Abs(end.Y - box.Position.Y), Math.Abs(end.Y - box.Position.Y - (box.Height ?? 0)));
+
+            return toTopOrBottom <= toSide;
+        }
+
+        /// <summary>
+        /// Moves the end of an edge straight away from the side of the box it is on.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <param name="end">the end</param>
+        /// <param name="distance">how far, in both directions</param>
+        /// <returns>the point</returns>
+        private static Point MoveOff(Box box, Point end, Point distance)
+        {
+            if (IsOnVerticalLine(box, end))
+            {
+                return new Point(end.X, end.Y - box.Position.Y <= (box.Height ?? 0) / 2 ? end.Y - distance.Y : end.Y + distance.Y);
+            }
+
+            return new Point(end.X - box.Position.X <= (box.Width ?? 0) / 2 ? end.X - distance.X : end.X + distance.X, end.Y);
+        }
+
+        /// <summary>
+        /// The distance between two points.
+        /// </summary>
+        /// <param name="first">the one point</param>
+        /// <param name="second">the other point</param>
+        /// <returns>the distance</returns>
+        private static double Distance(Point first, Point second)
+        {
+            return Math.Sqrt(Math.Pow(first.X - second.X, 2) + Math.Pow(first.Y - second.Y, 2));
+        }
+
+        /// <summary>
+        /// The distance from a point to the line through two others.
+        /// </summary>
+        /// <param name="point">the point</param>
+        /// <param name="from">a point of the line</param>
+        /// <param name="to">another point of the line</param>
+        /// <returns>the distance, which is that to the first point when the two are the same</returns>
+        private static double DistanceToLine(Point point, Point from, Point to)
+        {
+            var length = Distance(from, to);
+
+            return length <= SamePosition
+                ? Distance(point, from)
+                : Math.Abs(((to.X - from.X) * (point.Y - from.Y)) - ((to.Y - from.Y) * (point.X - from.X))) / length;
         }
 
         /// <summary>
@@ -799,7 +1045,7 @@ namespace Auriga.Reporting.Builders
         /// <returns>the simplified route</returns>
         private static IReadOnlyList<Point> SimplifyRoute(IReadOnlyList<Point> points)
         {
-            var result = new List<Point> { points[0] };
+            var result = points.Take(1).ToList();
             for (var i = 1; i < points.Count; i++)
             {
                 var point = points[i];
