@@ -37,6 +37,9 @@ that ship no package, so they are not recorded here.
 - [FIX] the name of a container without contents or ports, such as an operational activity or an entity, is rendered at the top of its box, as in Capella; it was in the middle
 - [FIX] a name that is hidden in Capella is not rendered: the names of edges, for each of their three labels, and those of diagram elements. The name of an exchange category is rendered once, on its edge, and no longer at both ends as well
 - [FIX] a port that is collapsed in Capella is not rendered; it was drawn as a normal port. Its edges still end at the border of its element
+- [FIX] the name of a function with ports is rendered in the middle of its box where Capella does so, as in an architecture diagram; it was at the top
+- [FIX] the arrows at both ends of an exchange category are turned to the side of the element they are on, as those of ports are; they always pointed up or down
+- [FIX] the name of a port is rendered beside the port where the diagram shows it; it was always left out
 - [ADD] ShapeKind.None, for a box that has a position and a size but is not drawn, such as a collapsed port
 - [FIX] the entry, do and exit activities of a state no longer repeat the name of the state above them
 - [FIX] text is rendered at the size it has in Capella; it was 25 percent too small, because font sizes in points were used as pixels. The icons in front of names have Capella's size too. Class boxes are as high as in Capella, and class boxes and tables become somewhat larger to hold the text

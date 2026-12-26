@@ -12,6 +12,7 @@ namespace Auriga.Reporting.Builders
     using System;
     using System.Collections.Generic;
     using System.Globalization;
+    using System.IO;
     using System.Linq;
 
     using Auriga.Reporting.Drawing;
@@ -126,9 +127,9 @@ namespace Auriga.Reporting.Builders
             // an edge clips to its box's synthesized bounds instead of a collapsed footprint.
             this.SynthesizeUnpersistedSizes(rootBoxes);
 
-            // Rotate each port glyph to the border side it sits on (the parent's bounds are final
-            // now the sizes are synthesized), so its arrow crosses that border in the flow direction.
-            OrientPortGlyphs(rootBoxes);
+            // Both depend on the bounds of the box, which are final now the sizes are synthesized.
+            OrientBorderArrows(rootBoxes);
+            this.PlacePortNames(rootBoxes);
 
             // A hidden edge (its GMF view persists visible="false") is excluded like a hidden node,
             // so a hidden component-exchange or communication-means relationship draws no stray line.
@@ -240,16 +241,16 @@ namespace Auriga.Reporting.Builders
                 SemanticElement = siriusElement.Target,
             };
 
-            // A glyph-only element carries no name label. A port — function, component or physical —
-            // is suppressed so that its FIP, FOP, CP and PP name never renders beside the border glyph.
-            // A state machine's pseudo-states and final state render as their glyph or diamond. A
-            // mode or state keeps its name, and so does a region, inside its own compartment.
-            var glyphOnly = box.SemanticElement is Auriga.Model.Information.IPort
-                or Auriga.Model.Capellacommon.IPseudostate
-                or Auriga.Model.Capellacommon.IFinalState;
+            // A glyph-only element carries no name label. A state machine's pseudo-states and final
+            // state render as their glyph or diamond. A mode or state keeps its name, and so does a
+            // region, inside its own compartment. The name of a port is beside it, in a view of its
+            // own; Capella does not show the name of a port without that view.
+            var glyphOnly = box.SemanticElement is Auriga.Model.Capellacommon.IPseudostate or Auriga.Model.Capellacommon.IFinalState
+                || (box.SemanticElement is Auriga.Model.Information.IPort && !node.PersistedChildren.Any(IsBorderLabel));
 
             // Capella hides the names that would only repeat another one: that of an exchange category
-            // at both ends of its edge, and that of a state on the list of its activities.
+            // at both ends of its edge, that of a state on the list of its activities, and those of
+            // nearly all ports.
             var elementName = siriusElement.Name;
             if (!glyphOnly && !HidesLabel(siriusElement) && !string.IsNullOrEmpty(elementName))
             {
@@ -387,15 +388,15 @@ namespace Auriga.Reporting.Builders
         /// <summary>
         /// Positions a box's title. An outside label (a caption below an icon, a border label)
         /// keeps its persisted geometry. A container pins its title to the top band, centered
-        /// horizontally, whether or not it has contents, and so does a node with children, such as
-        /// a function with ports: the title sits above them instead of overlapping them. A childless
-        /// node centers its title in the shape — Capella's inside label, whose persisted text bounds
-        /// are a render artifact.
+        /// horizontally, whether or not it has contents: the title sits above them. A node centers
+        /// its title in the shape — Capella's inside label, whose persisted text bounds are a render
+        /// artifact — also when it has children, such as a function with ports: they are on its
+        /// border and not below the title. The name of a port is placed once its size is known.
         /// </summary>
         /// <param name="box">the box whose title is placed</param>
         private static void PlaceTitle(Box box)
         {
-            if (box.Label is not { } label)
+            if (box.Label is not { } label || box.SemanticElement is Auriga.Model.Information.IPort)
             {
                 return;
             }
@@ -408,7 +409,7 @@ namespace Auriga.Reporting.Builders
             label.Position = null;
             label.Width = null;
             label.Height = null;
-            label.PinTop = box.SiriusElement is SiriusDiagramModel.IDNodeContainer || box.Children.Count > 0;
+            label.PinTop = box.SiriusElement is SiriusDiagramModel.IDNodeContainer;
         }
 
         /// <summary>
@@ -812,24 +813,103 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
-        /// Rotates every port glyph to the border side it sits on, depth-first: a port is a border
-        /// node of its parent, and its glyph — drawn pointing into (an input) or out of (an output)
-        /// the box from the top by default — is turned so the arrow crosses whichever border the
-        /// port actually sits on. The four glyph variants already encode the in/out direction, so
-        /// the rotation depends only on the side.
+        /// The images Capella turns to the side of the border they are on: the arrows of ports, and
+        /// those at both ends of an exchange category.
         /// </summary>
-        /// <param name="boxes">the boxes whose port children are oriented</param>
-        private static void OrientPortGlyphs(IEnumerable<Box> boxes)
+        private static readonly HashSet<string> TurningImages = new(StringComparer.Ordinal)
+        {
+            "CategoryInput.svg",
+            "CategoryOutput.svg",
+            "FunctionInputPort.svg",
+            "FunctionOutputPort.svg",
+            "InFlowPort.svg",
+            "OutFlowPort.svg",
+            "StandardPortSmall.svg",
+            "StandardPort_provided.svg",
+            "StandardPort_providedrequired.svg",
+            "StandardPort_required.svg",
+        };
+
+        /// <summary>
+        /// Rotates every arrow on a border to the side it sits on, depth-first: a port, or the pin of
+        /// an exchange category, is a border node of its parent, and its glyph — drawn pointing into
+        /// (an input) or out of (an output) the box from the top by default — is turned so the arrow
+        /// crosses whichever border it actually sits on. The glyph variants already encode the in/out
+        /// direction, so the rotation depends only on the side.
+        /// </summary>
+        /// <param name="boxes">the boxes whose border arrows are oriented</param>
+        private static void OrientBorderArrows(IEnumerable<Box> boxes)
         {
             foreach (var box in boxes)
             {
-                foreach (var port in box.Children.Where(child => child.SemanticElement is Auriga.Model.Information.IPort))
+                foreach (var child in box.Children.Where(child => child.Style.Resolved.ImagePath is { } path && TurningImages.Contains(Path.GetFileName(path))))
                 {
-                    port.Style.Resolved.ImageRotation = PortRotation(box, port);
+                    child.Style.Resolved.ImageRotation = ArrowRotation(box, child);
                 }
 
-                OrientPortGlyphs(box.Children);
+                OrientBorderArrows(box.Children);
             }
+        }
+
+        /// <summary>
+        /// Places the names of ports, depth-first, at the side of the port where Capella puts them.
+        /// </summary>
+        /// <param name="boxes">the boxes to look for ports in</param>
+        private void PlacePortNames(IEnumerable<Box> boxes)
+        {
+            foreach (var box in boxes)
+            {
+                if (box.SemanticElement is Auriga.Model.Information.IPort && box.Label is { } label)
+                {
+                    var size = new Point(this.TextWidth(label, box), this.textMetrics.LineHeight(box.Style.Resolved.FontSize));
+
+                    label.Position = BesideBorder(box, label.Position ?? box.Position, size);
+                    label.Width = null;
+                    label.Height = null;
+                }
+
+                this.PlacePortNames(box.Children);
+            }
+        }
+
+        /// <summary>
+        /// The distance between a port and its name.
+        /// </summary>
+        private const double PortNameGap = 1;
+
+        /// <summary>
+        /// The position of a name outside a small box. The persisted position only tells which side
+        /// it is on: the one its centre is nearest to. The name is against that side, and does not
+        /// stick out past its ends, unless it is wider than the box; then it is centred.
+        /// </summary>
+        /// <param name="box">the box</param>
+        /// <param name="persisted">the persisted top-left corner of the name</param>
+        /// <param name="size">the width and height of the name, as a point</param>
+        /// <returns>the top-left corner of the name</returns>
+        private static Point BesideBorder(Box box, Point persisted, Point size)
+        {
+            var width = box.Width ?? 0;
+            var height = box.Height ?? 0;
+            var offset = new Point(persisted.X - box.Position.X, persisted.Y - box.Position.Y);
+            var centreX = offset.X + (size.X / 2);
+            var centreY = offset.Y + (size.Y / 2);
+
+            var isLeft = centreX < width / 2;
+            var isAbove = centreY < height / 2;
+            var toSide = isLeft ? centreX : width - centreX;
+            var toEnd = isAbove ? centreY : height - centreY;
+
+            // A name that is past the top or bottom belongs there, however far it is to the side.
+            if (toEnd >= 0 && toSide <= toEnd)
+            {
+                return box.Position + new Point(
+                    isLeft ? -size.X - PortNameGap : width + PortNameGap,
+                    offset.Y < 0 ? 0 : Math.Min(offset.Y, height - size.Y));
+            }
+
+            var left = size.X > width ? (width - size.X) / 2 : Math.Max(0, Math.Min(offset.X, width - size.X));
+
+            return box.Position + new Point(left, isAbove ? -size.Y - PortNameGap : height + PortNameGap);
         }
 
         /// <summary>
@@ -840,7 +920,7 @@ namespace Auriga.Reporting.Builders
         /// <param name="parent">the box the port borders</param>
         /// <param name="port">the border-node port</param>
         /// <returns>the rotation in degrees</returns>
-        private static double PortRotation(Box parent, Box port)
+        private static double ArrowRotation(Box parent, Box port)
         {
             var centreX = port.Position.X + ((port.Width ?? 0) / 2);
             var centreY = port.Position.Y + ((port.Height ?? 0) / 2);
@@ -965,7 +1045,7 @@ namespace Auriga.Reporting.Builders
         {
             if (parentBox != null)
             {
-                if (node.PersistedChildren.Count == 0 && node.LayoutConstraint is NotationModel.ILocation && parentBox.Label is { Position: null } label)
+                if (node.PersistedChildren.Count == 0 && !IsStyleView(node) && node.LayoutConstraint is NotationModel.ILocation && parentBox.Label is { Position: null } label)
                 {
                     label.Position = position;
                     label.Width = width;
@@ -1167,6 +1247,27 @@ namespace Auriga.Reporting.Builders
         /// The GMF visual id of a border node on a Sirius container.
         /// </summary>
         private const string ContainerBorderNodeType = "3012";
+
+        /// <summary>
+        /// Whether a view holds the name of a node or border node that has it outside its shape.
+        /// </summary>
+        /// <param name="node">the notation node</param>
+        /// <returns>true for such a label</returns>
+        private static bool IsBorderLabel(NotationModel.INode node)
+        {
+            return node.Type is "5001" or "5003" or "5010";
+        }
+
+        /// <summary>
+        /// Whether a view is the shape of a node, such as its square or image. It has a layout
+        /// constraint, but that is not the position of a label.
+        /// </summary>
+        /// <param name="node">the notation node</param>
+        /// <returns>true for the view of a shape</returns>
+        private static bool IsStyleView(NotationModel.INode node)
+        {
+            return node.Type is "3003" or "3005" or "3016" or "3017";
+        }
 
         /// <summary>
         /// Whether a box is a border node: a port, or another pin on the border of its parent.

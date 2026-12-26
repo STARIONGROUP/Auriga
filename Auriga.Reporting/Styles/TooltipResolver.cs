@@ -167,8 +167,8 @@ namespace Auriga.Reporting.Styles
         }
 
         /// <summary>
-        /// How an edge end is named: the label the diagram shows on the box, or — for an end the
-        /// diagram leaves unlabelled, which a port always is — the element that owns it, so a
+        /// How an edge end is named: the label the diagram shows on the box, or — for a port, also
+        /// one with a label, and any other unlabelled end — the element that owns it, so a
         /// component exchange reads as the components it runs between rather than as two
         /// identically named ports. The heading of the end's own tooltip is the last resort.
         /// </summary>
@@ -181,7 +181,10 @@ namespace Auriga.Reporting.Styles
                 return null;
             }
 
-            return Trimmed(box.Label?.Text) ?? OwnerName(box.Parent) ?? Trimmed(box.Tooltip?.Split('\n')[0]);
+            var label = Trimmed(box.Label?.Text);
+            var isPort = box.SemanticElement is Auriga.Model.Information.IPort;
+
+            return (isPort ? null : label) ?? OwnerName(box.Parent) ?? label ?? Trimmed(box.Tooltip?.Split('\n')[0]);
         }
 
         /// <summary>
