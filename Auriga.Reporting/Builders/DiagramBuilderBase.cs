@@ -995,9 +995,32 @@ namespace Auriga.Reporting.Builders
         }
 
         /// <summary>
+        /// The width of a note without a persisted size, unless its text needs more.
+        /// </summary>
+        private const double NoteMinWidth = 100;
+
+        /// <summary>
+        /// The height of a note without a persisted size, unless its text needs more.
+        /// </summary>
+        private const double NoteMinHeight = 56;
+
+        /// <summary>
+        /// The distance between the text of a note and its left, top and bottom side: the border and
+        /// the space inside it.
+        /// </summary>
+        private const double NoteMargin = 6;
+
+        /// <summary>
+        /// The distance between the text of a note and its right side, which leaves room for the
+        /// folded corner.
+        /// </summary>
+        private const double NoteRightMargin = 15;
+
+        /// <summary>
         /// Builds the box of a GMF note: its shape styles (and, when the note is a <c>Shape</c>, its
         /// own fill/font attributes) supply the styling, and its text becomes a left-aligned label
-        /// wrapped to the note's width.
+        /// wrapped to the note's width. A side that is not persisted is as long as the text needs. A
+        /// GMF text, which is not on a note, is only its text: it has no border and no margins.
         /// </summary>
         /// <param name="node">the notation node</param>
         /// <param name="noteText">the resolved note text</param>
@@ -1011,19 +1034,29 @@ namespace Auriga.Reporting.Builders
                 ? node.Styles.Concat(new NotationModel.IStyle[] { noteShape })
                 : node.Styles;
 
-            var note = new Box(node.Id ?? string.Empty, position, node, BuildStyle(null, styleSources))
+            var isText = string.Equals(node.Type, "Text", StringComparison.Ordinal);
+            var margin = isText ? 0 : NoteMargin;
+            var margins = isText ? 0 : NoteMargin + NoteRightMargin;
+
+            var note = new Box(node.Id ?? string.Empty, position, node, BuildStyle(null, styleSources));
+            var style = this.styleResolver.Resolve(note);
+            style.Shape = isText ? ShapeKind.None : ShapeKind.Note;
+            note.Style.Resolved = style;
+
+            var textWidth = width == null
+                ? this.textMetrics.Wrap(noteText, double.PositiveInfinity, style.FontSize, style.Bold).Max(line => this.textMetrics.Width(line, style.FontSize, style.Bold))
+                : Math.Max(1, width.Value - margins);
+
+            var textHeight = this.textMetrics.Wrap(noteText, textWidth, style.FontSize, style.Bold).Count * this.textMetrics.LineHeight(style.FontSize);
+
+            note.Width = width ?? Math.Max(isText ? 0 : NoteMinWidth, textWidth + margins);
+            note.Height = height ?? Math.Max(isText ? 0 : NoteMinHeight, textHeight + (2 * margin));
+            note.Label = new Label(noteText)
             {
-                Width = width,
-                Height = height,
-                Label = new Label(noteText)
-                {
-                    Position = position + new Point(4, 2),
-                    Width = Math.Max(1, (width ?? 100) - 8),
-                },
+                Position = position + new Point(margin, margin),
+                Width = textWidth,
             };
 
-            note.Style.Resolved = this.styleResolver.Resolve(note);
-            note.Style.Resolved.Shape = ShapeKind.Note;
             return note;
         }
 
