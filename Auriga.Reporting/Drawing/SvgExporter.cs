@@ -203,7 +203,7 @@ namespace Auriga.Reporting.Drawing
 
             foreach (var box in diagram.QueryAllBoxes())
             {
-                var imagePath = box.Style.Resolved.Shape == ShapeKind.Line ? null : box.Style.Resolved.ImagePath;
+                var imagePath = box.Style.Resolved.Shape is ShapeKind.Line or ShapeKind.None ? null : box.Style.Resolved.ImagePath;
 
                 if (this.IsUnresolved(imagePath, reported))
                 {
@@ -411,16 +411,21 @@ namespace Auriga.Reporting.Drawing
         /// image sized to the box bounds when the artwork resolves — Capella draws no outline
         /// around an image node — while an unresolvable image degrades to the styled outline. A
         /// box the layout rules turned into a pure line (a lifeline) always renders as its line,
-        /// never as an image.
+        /// never as an image. A box without a shape has no visual.
         /// </summary>
         /// <param name="box">the box to render</param>
         /// <param name="style">the box's resolved style</param>
         /// <param name="width">the box's effective width</param>
         /// <param name="height">the box's effective height</param>
         /// <param name="defs">the document's <c>&lt;defs&gt;</c>, receiving gradients on demand</param>
-        /// <returns>the image or outline element</returns>
-        private XElement BuildVisual(Box box, ResolvedStyle style, double width, double height, XElement defs)
+        /// <returns>the image or outline element, or <c>null</c> when nothing is drawn</returns>
+        private XElement? BuildVisual(Box box, ResolvedStyle style, double width, double height, XElement defs)
         {
+            if (style.Shape == ShapeKind.None)
+            {
+                return null;
+            }
+
             if (style.ImagePath is { } imagePath
                 && style.Shape != ShapeKind.Line
                 && this.iconRegistry.Resolve(imagePath) is { } imageData)

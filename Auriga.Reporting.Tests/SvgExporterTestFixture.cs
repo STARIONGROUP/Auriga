@@ -358,6 +358,25 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_a_box_without_a_shape_draws_nothing_but_its_children()
+        {
+            var parent = MakeBox("collapsed", 100, 100, 1, 1);
+            parent.Style.Resolved.Shape = ShapeKind.None;
+            parent.Style.Resolved.ImagePath = "/org.polarsys.capella.core.sirius.analysis/description/images/Actor.svg";
+            parent.Add(MakeBox("child", 100, 100, 20, 20));
+
+            var document = XDocument.Parse(this.SvgExporter.Export(Diagram(new List<Box> { parent }, new List<Edge>())));
+            var group = document.Descendants(Svg + "g").Single(element => (string?)element.Attribute("id") == "collapsed");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(document.Descendants(Svg + "image"), Is.Empty, "neither its image");
+                Assert.That(group.Elements().Select(element => element.Name), Is.EqualTo(new[] { Svg + "g" }), "nor an outline");
+                Assert.That(group.Descendants(Svg + "rect").Count(), Is.EqualTo(1), "the child is drawn");
+            });
+        }
+
+        [Test]
         public void Verify_that_an_unrotated_image_carries_no_transform()
         {
             var box = MakeBox("actor", 20, 274, 70, 61);

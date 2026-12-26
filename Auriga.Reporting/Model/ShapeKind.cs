@@ -44,5 +44,11 @@ namespace Auriga.Reporting.Model
         /// A rectangle with a folded top-right corner — the dog-ear a GMF sticky note draws.
         /// </summary>
         Note,
+
+        /// <summary>
+        /// Nothing is drawn for the box itself, whatever its style. It still has a position and a
+        /// size, to which its edges attach — a port that is collapsed in Capella.
+        /// </summary>
+        None,
     }
 }

@@ -74,7 +74,7 @@ namespace Auriga.Reporting.Tests
         [Test]
         public void Verify_that_ports_far_out_of_line_keep_their_slanted_link()
         {
-            var links = this.Diagram("[PAB] Focus on Network Transport").Edges.Where(edge => edge.Label?.Text == "Ethernet Connector");
+            var links = this.Diagram("[PAB] Focus on Network Transport").Edges.Where(edge => edge.SiriusElement?.Name == "Ethernet Connector");
 
             Assert.That(links.Any(edge => !IsRectilinear(edge.Route)), Is.True, "Capella draws the link between the offset ports as a diagonal");
         }
