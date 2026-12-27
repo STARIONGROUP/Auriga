@@ -9,6 +9,8 @@
 
 namespace Auriga.Xmi.Core.Writers
 {
+    using Auriga.Core;
+
     /// <summary>
     /// The per-document state threaded through a write. It carries the name of the document currently
     /// being written so a reference to an element in another document is serialized as a relative
@@ -44,5 +46,13 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="preferredPrefix">the prefix to use when it does not stand for another namespace</param>
         /// <returns>the prefix</returns>
         string QueryPrefix(string namespaceUri, string preferredPrefix) => preferredPrefix;
+
+        /// <summary>
+        /// Gets the writer of an element of any metamodel, which knows the type to write for a reference to
+        /// that element.
+        /// </summary>
+        /// <param name="element">the element, which can be in another document</param>
+        /// <returns>the writer, or <c>null</c> when the context does not know one</returns>
+        IXmiElementWriter? QueryWriter(IAurigaElement element) => null;
     }
 }

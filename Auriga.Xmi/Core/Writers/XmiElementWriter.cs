@@ -705,7 +705,7 @@ namespace Auriga.Xmi.Core.Writers
             if (target != null)
             {
                 var isUnchanged = identifier != null && (resolved == null || ReferenceEquals(resolved, target)) && RefersTo(identifier, target, context);
-                return new Reference(isUnchanged ? identifier! : Identifier(target, context), target);
+                return new Reference(isUnchanged ? identifier! : QueryIdentifier(target, context), target);
             }
 
             return identifier != null && resolved == null ? new Reference(identifier, null) : (Reference?)null;
@@ -725,7 +725,7 @@ namespace Auriga.Xmi.Core.Writers
 
             return owner.MultiValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifiers)
                 ? MergeReferences(identifiers, current, owner, propertyName, context)
-                : current.ConvertAll(element => new Reference(Identifier(element, context), element));
+                : current.ConvertAll(element => new Reference(QueryIdentifier(element, context), element));
         }
 
         /// <summary>
@@ -775,7 +775,7 @@ namespace Auriga.Xmi.Core.Writers
             {
                 references.Add(identifierOf.TryGetValue(target, out var identifier) && RefersTo(identifier, target, context)
                     ? new Reference(identifier, target)
-                    : new Reference(Identifier(target, context), target));
+                    : new Reference(QueryIdentifier(target, context), target));
 
                 if (unresolvedAfter.Remove(target, out var following))
                 {
@@ -852,7 +852,7 @@ namespace Auriga.Xmi.Core.Writers
             }
             else
             {
-                this.WriteProxy(xmlWriter, roleName, new Reference(Identifier(child, context), child), owner, context);
+                this.WriteProxy(xmlWriter, roleName, new Reference(QueryIdentifier(child, context), child), owner, context);
             }
         }
 
@@ -932,15 +932,27 @@ namespace Auriga.Xmi.Core.Writers
         /// <returns>the type as <c>prefix:Name</c>, or <c>null</c> when it is not known</returns>
         private string? QueryType(Reference reference, IAurigaElement owner, IXmiWriteContext context)
         {
-            if (reference.Target != null && this.Facade.CanWrite(reference.Target))
+            var writer = reference.Target == null ? null : this.QueryWriter(reference.Target, context);
+            if (writer != null)
             {
-                var writer = this.Facade.ResolveWriter(reference.Target);
                 return context.QueryPrefix(writer.NamespaceUri, writer.NamespacePrefix) + ":" + writer.TypeName;
             }
 
             return owner.ReferenceTypes.TryGetValue(reference.Identifier, out var type)
                 ? context.QueryPrefix(KnownNamespaces.QueryWrittenUri(type.NamespaceUri), type.Prefix) + ":" + type.Name
                 : null;
+        }
+
+        /// <summary>
+        /// Finds the writer of an element. The facade of this writer only knows its own metamodel, and a
+        /// diagram refers to elements of the Capella model, so the context, which knows both, comes first.
+        /// </summary>
+        /// <param name="element">the element</param>
+        /// <param name="context">the write context</param>
+        /// <returns>the writer, or <c>null</c> when there is none for the type of the element</returns>
+        private IXmiElementWriter? QueryWriter(IAurigaElement element, IXmiWriteContext context)
+        {
+            return context.QueryWriter(element) ?? (this.Facade.CanWrite(element) ? this.Facade.ResolveWriter(element) : null);
         }
 
         private static bool IsSameDocument(IAurigaElement element, IXmiWriteContext context)
@@ -954,7 +966,7 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="target">the element</param>
         /// <param name="context">the write context</param>
         /// <returns><c>id</c>, or <c>path#id</c> for an element in another document</returns>
-        private static string Identifier(IAurigaElement target, IXmiWriteContext context)
+        private static string QueryIdentifier(IAurigaElement target, IXmiWriteContext context)
         {
             if (IsSameDocument(target, context))
             {

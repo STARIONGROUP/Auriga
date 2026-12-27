@@ -351,7 +351,7 @@ namespace Auriga.Xmi.Core.Writers
 
             var rootWriter = this.facade.ResolveWriter(documentRoot);
 
-            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders ?? QueryLibraryFolders(new[] { documentRoot }));
+            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders ?? QueryLibraryFolders(new[] { documentRoot }), this.facade);
             this.CollectNamespaces(new[] { documentRoot }, context);
 
             var rootPrefix = context.QueryPrefix(rootWriter.NamespaceUri, rootWriter.NamespacePrefix);
@@ -407,7 +407,7 @@ namespace Auriga.Xmi.Core.Writers
 
             using var xmlWriter = XmlWriter.Create(stream, xmlSettings);
 
-            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders);
+            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders, this.facade);
             this.CollectNamespaces(documentRoots, context);
 
             if (!string.IsNullOrEmpty(this.settings.VersionComment))

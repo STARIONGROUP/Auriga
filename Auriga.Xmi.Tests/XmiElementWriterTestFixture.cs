@@ -306,6 +306,19 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public void Verify_that_an_unresolved_reference_keeps_its_type_when_the_list_is_changed()
+        {
+            var owner = new FakeElement();
+            var resolved = new FakeElement { Id = "a" };
+            owner.MultiValueReferencePropertyIdentifiers["Refs"] = new List<string> { "a", "x.capella#x" };
+            owner.ResolvedReferences.Add(new ResolvedReference("Refs", "a", resolved));
+            owner.ReferenceTypes["x.capella#x"] = new ReferenceType("ctx", "urn:ctx", "Capability");
+            var targets = new List<IAurigaElement> { resolved, new FakeElement { Id = "d" } };
+
+            Assert.That(Fragment(w => this.writer.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain("l=\"#a ctx:Capability x.capella#x #d\""));
+        }
+
+        [Test]
         public void Verify_that_an_eclipse_hosted_element_refers_to_another_document_with_child_elements()
         {
             var eclipse = new ProbeWriter(new FakeFacade(), "http://www.eclipse.org/probe");

@@ -27,6 +27,11 @@ namespace Auriga.CodeGenerator.Helpers
     /// </summary>
     public static class XmiWriterHelper
     {
+        /// <summary>
+        /// The start of the namespaces of the Eclipse-hosted metamodels (Sirius, GMF and Ecore).
+        /// </summary>
+        private const string EclipseNamespacePrefix = "http://www.eclipse.org/";
+
         private static readonly HashSet<string> ReservedMembers = new(StringComparer.Ordinal) { "Id", "Container" };
 
         /// <summary>
@@ -154,7 +159,7 @@ namespace Auriga.CodeGenerator.Helpers
 
         private static bool IsEclipseHosted(EClass eClass)
         {
-            return eClass.EPackage.NsUri.StartsWith("http://www.eclipse.org/", StringComparison.Ordinal);
+            return eClass.EPackage?.NsUri?.StartsWith(EclipseNamespacePrefix, StringComparison.Ordinal) == true;
         }
 
         /// <summary>

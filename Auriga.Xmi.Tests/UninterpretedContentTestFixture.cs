@@ -154,6 +154,36 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public void Verify_that_the_namespaces_of_the_types_in_uninterpreted_content_are_declared()
+        {
+            // The prefixes only occur in values: ecore in a type, description in one that the written document
+            // uses for another namespace, and ctx in front of a reference.
+            const string Diagram =
+                "<diagram:DSemanticDiagram xmi:version=\"2.0\" xmlns:xmi=\"http://www.omg.org/XMI\" xmlns:diagram=\"http://www.eclipse.org/sirius/diagram/1.1.0\" " +
+                "xmlns:ecore=\"http://www.eclipse.org/emf/2002/Ecore\" xmlns:description=\"http://www.eclipse.org/sirius/diagram/description/1.1.0\" " +
+                "xmlns:description_1=\"http://www.eclipse.org/sirius/description/1.1.0\" xmlns:ctx=\"http://example.org/ctx?a=1&amp;b=2\" uid=\"_d\">" +
+                "<unknown><nested xmi:type=\"ecore:EAnnotation\" refs=\"#here ctx:Item other.capella#there\"/><nested xmi:type=\"description:Layer\"/></unknown>" +
+                "<eAnnotations xmi:type=\"description_1:DAnnotation\" uid=\"_n\" source=\"s\"/></diagram:DSemanticDiagram>";
+
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(Diagram));
+            var first = Write(XmiReaderBuilder.Create().Build().Read(stream, "uninterpreted").Root);
+            using var again = new MemoryStream(Encoding.UTF8.GetBytes(first));
+            var second = Write(XmiReaderBuilder.Create().Build().Read(again, "uninterpreted").Root);
+
+            var root = XDocument.Parse(first).Root!;
+            var nested = root.Element("unknown")!.Elements("nested").First();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(nested.GetNamespaceOfPrefix("ecore")?.NamespaceName, Is.EqualTo("http://www.eclipse.org/emf/2002/Ecore"));
+                Assert.That(nested.GetNamespaceOfPrefix("description")?.NamespaceName, Is.EqualTo("http://www.eclipse.org/sirius/diagram/description/1.1.0"));
+                Assert.That(nested.GetNamespaceOfPrefix("ctx")?.NamespaceName, Is.EqualTo("http://example.org/ctx?a=1&b=2"));
+                Assert.That(root.GetNamespaceOfPrefix("description")?.NamespaceName, Is.EqualTo("http://www.eclipse.org/sirius/description/1.1.0"));
+                Assert.That(second, Is.EqualTo(first));
+            });
+        }
+
+        [Test]
         public void Verify_that_repeated_read_write_cycles_are_stable()
         {
             // A capture that grew or drifted on each cycle would still pass a single round-trip, so the

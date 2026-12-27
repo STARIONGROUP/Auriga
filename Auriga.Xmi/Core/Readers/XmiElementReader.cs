@@ -12,6 +12,9 @@ namespace Auriga.Xmi.Core.Readers
     using Auriga.Core;
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
+    using System.Security;
     using System.Xml;
 
     using Auriga.Xmi.Core.Cache;
@@ -45,6 +48,11 @@ namespace Auriga.Xmi.Core.Readers
         /// <c>linkEnds</c>, or a multi-valued primitive attribute.
         /// </summary>
         protected static readonly char[] WhitespaceSeparator = { ' ', '\t', '\r', '\n' };
+
+        /// <summary>
+        /// The characters that can follow the name of an element in its start tag.
+        /// </summary>
+        private static readonly char[] EndOfElementName = { ' ', '\t', '\r', '\n', '/', '>' };
 
         /// <summary>
         /// The types of references that were read before, by namespace and qualified name: a model has many
@@ -139,17 +147,14 @@ namespace Auriga.Xmi.Core.Readers
 
             for (var index = 0; index < tokens.Length; index++)
             {
-                string? type = null;
-
-                if (index + 1 < tokens.Length && IsTypeName(tokens[index]) && tokens[index + 1].IndexOf('#') >= 0)
+                if (IsTypeOfNextToken(tokens, index))
                 {
-                    type = tokens[index];
-                    index++;
+                    continue;
                 }
 
                 var identifier = NormalizeIdentifier(tokens[index]);
                 identifiers.Add(identifier);
-                this.CollectReferenceType(element, identifier, type, xmlReader);
+                this.CollectReferenceType(element, identifier, index > 0 && IsTypeOfNextToken(tokens, index - 1) ? tokens[index - 1] : null, xmlReader);
             }
         }
 
@@ -210,10 +215,21 @@ namespace Auriga.Xmi.Core.Readers
         /// Whether a part of a reference attribute is the type of the reference that follows it.
         /// </summary>
         /// <param name="token">the part of the attribute value</param>
-        /// <returns>true when it has the form <c>prefix:Name</c></returns>
+        /// <returns>true when it has the form <c>prefix:Name</c>; a part of a path has a slash</returns>
         private static bool IsTypeName(string token)
         {
-            return token.IndexOf(':') > 0 && token.IndexOf('#') < 0;
+            return token.IndexOf(':') > 0 && token.IndexOf('#') < 0 && token.IndexOf('/') < 0;
+        }
+
+        /// <summary>
+        /// Whether a part of a list of references is the type of the reference that follows it.
+        /// </summary>
+        /// <param name="tokens">the parts of the attribute value</param>
+        /// <param name="index">the index of the part</param>
+        /// <returns>true when it is a type, and a reference follows it</returns>
+        private static bool IsTypeOfNextToken(string[] tokens, int index)
+        {
+            return index + 1 < tokens.Length && IsTypeName(tokens[index]) && tokens[index + 1].IndexOf('#') >= 0;
         }
 
         /// <summary>
@@ -234,16 +250,16 @@ namespace Auriga.Xmi.Core.Readers
             var separator = type.IndexOf(':');
             var namespaceUri = separator > 0 ? xmlReader.LookupNamespace(type.Substring(0, separator)) : null;
 
-            if (string.IsNullOrEmpty(namespaceUri))
+            if (namespaceUri == null || namespaceUri.Length == 0)
             {
                 this.Logger.LogDebug("The type {Type} of the reference {Identifier} has no known namespace and is ignored", type, identifier);
                 return;
             }
 
-            if (!this.referenceTypes.TryGetValue((namespaceUri!, type), out var referenceType))
+            if (!this.referenceTypes.TryGetValue((namespaceUri, type), out var referenceType))
             {
-                referenceType = new ReferenceType(type.Substring(0, separator), namespaceUri!, type.Substring(separator + 1));
-                this.referenceTypes[(namespaceUri!, type)] = referenceType;
+                referenceType = new ReferenceType(type.Substring(0, separator), namespaceUri, type.Substring(separator + 1));
+                this.referenceTypes[(namespaceUri, type)] = referenceType;
             }
 
             element.ReferenceTypes[identifier] = referenceType;
@@ -308,7 +324,8 @@ namespace Auriga.Xmi.Core.Readers
         ///
         /// <para><see cref="XmlReader.ReadOuterXml"/> materializes the namespace declarations the fragment
         /// needs but inherits from an ancestor, so the captured text stands alone and can be written back
-        /// with <c>WriteRaw</c> into a document whose prefixes differ.</para>
+        /// with <c>WriteRaw</c> into a document whose prefixes differ. It only does so for the names of
+        /// elements and attributes; <see cref="DeclareTypeNamespaces"/> adds those of the types.</para>
         /// </remarks>
         /// <param name="element">the element that owns the uninterpreted child</param>
         /// <param name="xmlReader">the reader positioned on the element to capture</param>
@@ -320,7 +337,62 @@ namespace Auriga.Xmi.Core.Readers
                 this.Logger.LogDebug("Capturing the uninterpreted '{Element}' element and its subtree at line {Line}:{Position} so a write can re-emit it", xmlReader.LocalName, lineInfo?.LineNumber ?? -1, lineInfo?.LinePosition ?? -1);
             }
 
-            element.UninterpretedContent.Add(xmlReader.ReadOuterXml());
+            // Afterwards the reader is behind the element, where other namespaces can be in scope.
+            var namespaces = (xmlReader as IXmlNamespaceResolver)?.GetNamespacesInScope(XmlNamespaceScope.ExcludeXml);
+            var content = xmlReader.ReadOuterXml();
+
+            element.UninterpretedContent.Add(namespaces == null ? content : DeclareTypeNamespaces(content, namespaces));
+        }
+
+        /// <summary>
+        /// Adds the namespaces to an element that only the types in it use, such as <c>ecore</c> in
+        /// <c>xmi:type="ecore:EAnnotation"</c>, so that they do not depend on the document it is written into.
+        /// </summary>
+        /// <param name="content">the XML of the element</param>
+        /// <param name="namespaces">the namespaces that were in scope where the element was read, by prefix</param>
+        /// <returns>the XML of the element, with every namespace its types use</returns>
+        private static string DeclareTypeNamespaces(string content, IDictionary<string, string> namespaces)
+        {
+            var missing = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            using var contentReader = XmlReader.Create(new StringReader(content));
+
+            while (contentReader.Read())
+            {
+                while (contentReader.MoveToNextAttribute())
+                {
+                    foreach (var type in QueryTypeNames(contentReader))
+                    {
+                        var prefix = type.Substring(0, type.IndexOf(':'));
+
+                        if (contentReader.LookupNamespace(prefix) == null && namespaces.TryGetValue(prefix, out var namespaceUri))
+                        {
+                            missing[prefix] = namespaceUri;
+                        }
+                    }
+                }
+            }
+
+            if (missing.Count == 0)
+            {
+                return content;
+            }
+
+            var declarations = string.Concat(missing.Select(pair => $" xmlns:{pair.Key}=\"{SecurityElement.Escape(pair.Value)}\""));
+            return content.Insert(content.IndexOfAny(EndOfElementName), declarations);
+        }
+
+        /// <summary>
+        /// Gets the types in the attribute at the cursor: that of the element, or those in front of
+        /// references to other documents.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the attribute</param>
+        /// <returns>the types, as <c>prefix:Name</c></returns>
+        private static IEnumerable<string> QueryTypeNames(XmlReader xmlReader)
+        {
+            var tokens = xmlReader.Value.Split(WhitespaceSeparator, StringSplitOptions.RemoveEmptyEntries);
+            var isType = xmlReader.LocalName == "type" && (xmlReader.NamespaceURI == XmiNamespace || xmlReader.NamespaceURI == XsiNamespace);
+
+            return tokens.Where((token, index) => isType ? IsTypeName(token) : IsTypeOfNextToken(tokens, index));
         }
 
         /// <summary>
