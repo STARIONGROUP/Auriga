@@ -68,6 +68,33 @@ namespace Auriga.Reporting.Tests.Generators
         }
 
         [Test]
+        public void Verify_that_the_images_of_a_project_are_read_from_the_zip()
+        {
+            const string Model = "In-Flight Entertainment System";
+
+            var testData = Path.Combine(TestContext.CurrentContext.TestDirectory, "TestData");
+            var options = new DiagramReportOptions { Formats = DiagramFormats.Svg, NameFilter = "[OEBD] Operational Entities and Actors" };
+
+            var fromDisk = this.generator.Generate(new FileInfo(Path.Combine(testData, Model + ".aird")), this.work.CreateSubdirectory("disk"), options).Single();
+
+            // The project is in a folder of the workspace, which the loader finds by itself. The size of
+            // the actor in this diagram comes from the image as well.
+            using var archive = Zip(
+                ($"workspace/project/{Model}.aird", Path.Combine(testData, Model + ".aird")),
+                ($"workspace/project/{Model}.capella", Path.Combine(testData, Model + ".capella")),
+                ("workspace/project/images/Operator.svg", Path.Combine(testData, "images", "Operator.svg")));
+            var fromZip = this.generator.Generate(new ZipDocumentSource(archive), "/", this.work.CreateSubdirectory("zip"), options).Single();
+
+            var image = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(testData, "images", "Operator.svg")));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(File.ReadAllText(fromZip.FullName).Contains(image, StringComparison.Ordinal), Is.True, "the image of the project is in the diagram");
+                Assert.That(File.ReadAllText(fromZip.FullName) == File.ReadAllText(fromDisk.FullName), Is.True, "the diagram is the same as from disk");
+            });
+        }
+
+        [Test]
         public void Verify_that_a_project_of_a_zipped_workspace_lists_the_same_diagrams_as_from_disk()
         {
             var workspace = Path.Combine(TestContext.CurrentContext.TestDirectory, "TestData", "aida-split-models");

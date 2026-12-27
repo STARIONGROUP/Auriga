@@ -71,6 +71,8 @@ namespace Auriga.Xmi.Tests
             using var archive = ZipTestArchives.ZipDirectory(directory, "sysmodel");
             var fromZip = XmiReaderBuilder.Create().BuildAirdModelLoader().Load(new ZipDocumentSource(archive), "/sysmodel");
 
+            Assert.That(fromDisk.DocumentPath, Is.EqualTo(Path.GetFullPath(Path.Combine(directory, "sysmodel.aird"))), "the file that was found in the folder");
+            Assert.That(fromZip.DocumentPath, Is.EqualTo("/sysmodel/sysmodel.aird"));
             Assert.That(fromDisk.Elements.Values.Select(element => element.SourceDocument).Any(document => document!.EndsWith(".capella", StringComparison.Ordinal)), Is.True, "the semantic model should be co-loaded");
             AssertSameModel(fromZip, fromDisk);
         }

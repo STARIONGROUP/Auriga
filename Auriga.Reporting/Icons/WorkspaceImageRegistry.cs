@@ -14,6 +14,7 @@ namespace Auriga.Reporting.Icons
     using System.IO;
 
     using Auriga.Reporting;
+    using Auriga.Xmi.Sources;
 
     using Microsoft.Extensions.Logging;
 
@@ -27,11 +28,21 @@ namespace Auriga.Reporting.Icons
     /// file is inlined as a <c>data:</c> URI; a path with no matching file resolves to <c>null</c>.
     /// Compose it after <see cref="CapellaIconRegistry"/> (see <see cref="CompositeIconRegistry"/>)
     /// so plugin artwork still serves from the vendored set — the composition
-    /// <see cref="ReportingBuilder.UsingProjectImages"/> performs. Resolved URIs are cached per
-    /// instance.
+    /// <see cref="ReportingBuilder.UsingProjectImages(ReportingScope, string)"/> performs. Resolved
+    /// URIs are cached per instance.
     /// </summary>
+    /// <remarks>
+    /// The images are read when they are first asked for, from disk or from another
+    /// <see cref="IDocumentSource"/>, such as a <see cref="ZipDocumentSource"/>. That source must stay
+    /// open as long as the registry is used, and the registry is no safer for concurrent use than it.
+    /// </remarks>
     public sealed class WorkspaceImageRegistry : IProjectImageRegistry
     {
+        /// <summary>
+        /// The source the images are read from.
+        /// </summary>
+        private readonly IDocumentSource source;
+
         /// <summary>
         /// The root directory of the loaded project the workspace paths resolve against.
         /// </summary>
@@ -49,14 +60,33 @@ namespace Auriga.Reporting.Icons
 
         /// <summary>
         /// Initializes a new instance of the <see cref="WorkspaceImageRegistry"/> class rooted at
-        /// the loaded project's directory.
+        /// the loaded project's directory on disk.
         /// </summary>
         /// <param name="projectRoot">the root directory the workspace paths resolve against (typically the directory of the loaded <c>.aird</c>)</param>
         /// <param name="loggerFactory">the factory the registry creates its logger from</param>
         /// <exception cref="ArgumentException">the project root is null or empty</exception>
         /// <exception cref="ArgumentNullException">the logger factory is null</exception>
         public WorkspaceImageRegistry(string projectRoot, ILoggerFactory loggerFactory)
+            : this(FileSystemDocumentSource.Instance, projectRoot, loggerFactory)
         {
+        }
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="WorkspaceImageRegistry"/> class rooted at
+        /// the loaded project's directory in a document source.
+        /// </summary>
+        /// <param name="source">the source the model was loaded from</param>
+        /// <param name="projectRoot">the root directory, in the source, the workspace paths resolve against (typically the directory of the loaded <c>.aird</c>)</param>
+        /// <param name="loggerFactory">the factory the registry creates its logger from</param>
+        /// <exception cref="ArgumentException">the project root is null or empty</exception>
+        /// <exception cref="ArgumentNullException">the source or the logger factory is null</exception>
+        public WorkspaceImageRegistry(IDocumentSource source, string projectRoot, ILoggerFactory loggerFactory)
+        {
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
+            }
+
             if (string.IsNullOrEmpty(projectRoot))
             {
                 throw new ArgumentException("The project root must be provided.", nameof(projectRoot));
@@ -67,6 +97,7 @@ namespace Auriga.Reporting.Icons
                 throw new ArgumentNullException(nameof(loggerFactory));
             }
 
+            this.source = source;
             this.projectRoot = projectRoot;
             this.logger = loggerFactory.CreateLogger<WorkspaceImageRegistry>();
         }
@@ -107,10 +138,14 @@ namespace Auriga.Reporting.Icons
 
             foreach (var candidate in candidates)
             {
-                var file = Path.Combine(this.projectRoot, candidate.Replace('/', Path.DirectorySeparatorChar));
-                if (File.Exists(file))
+                var file = this.source.Combine(this.projectRoot, candidate);
+                if (this.source.FileExists(file))
                 {
-                    return $"data:{MimeType(file)};base64,{Convert.ToBase64String(File.ReadAllBytes(file))}";
+                    using var stream = this.source.OpenRead(file);
+                    using var content = new MemoryStream();
+                    stream.CopyTo(content);
+
+                    return $"data:{MimeType(file)};base64,{Convert.ToBase64String(content.GetBuffer(), 0, (int)content.Length)}";
                 }
             }
 

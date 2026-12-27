@@ -137,7 +137,7 @@ namespace Auriga.Reporting.Generators
                 throw new ArgumentNullException(nameof(aird));
             }
 
-            return this.GenerateCore(aird.Name, () => this.Load(FileSystemDocumentSource.Instance, aird.FullName), ProjectDirectoryOf(aird), output, options, progress);
+            return this.GenerateCore(aird.Name, FileSystemDocumentSource.Instance, aird.FullName, output, options, progress);
         }
 
         /// <summary>
@@ -147,8 +147,8 @@ namespace Auriga.Reporting.Generators
         /// does from disk. Nothing but the artifacts is written to disk.
         /// </summary>
         /// <remarks>
-        /// The artwork a project carries itself (a workspace image inside the project) is not read
-        /// from the source: those nodes are drawn without it. Capella's own icons are unaffected.
+        /// The artwork a project carries itself (a workspace image inside the project) is read from the
+        /// source as well, so the source must stay open until the call returns.
         /// </remarks>
         /// <param name="source">the source the model's documents are read from</param>
         /// <param name="path">the <c>.aird</c> file in the source, the project folder holding it, or a folder of projects whose main model has one beside it</param>
@@ -172,7 +172,7 @@ namespace Auriga.Reporting.Generators
                 throw new ArgumentNullException(nameof(path));
             }
 
-            return this.GenerateCore(NameOf(path), () => this.Load(source, path), null, output, options, progress);
+            return this.GenerateCore(NameOf(path), source, path, output, options, progress);
         }
 
         /// <summary>
@@ -190,7 +190,7 @@ namespace Auriga.Reporting.Generators
                 throw new ArgumentNullException(nameof(aird));
             }
 
-            return this.QueryCore(this.Load(FileSystemDocumentSource.Instance, aird.FullName), ProjectDirectoryOf(aird), options);
+            return this.QueryCore(FileSystemDocumentSource.Instance, aird.FullName, options);
         }
 
         /// <summary>
@@ -216,7 +216,7 @@ namespace Auriga.Reporting.Generators
                 throw new ArgumentNullException(nameof(path));
             }
 
-            return this.QueryCore(this.Load(source, path), null, options);
+            return this.QueryCore(source, path, options);
         }
 
         /// <summary>
@@ -247,13 +247,21 @@ namespace Auriga.Reporting.Generators
 
         /// <summary>
         /// The directory a model's own workspace images resolve against: the directory holding the
-        /// <c>.aird</c>, or the project directory when that is what was supplied.
+        /// <c>.aird</c> that was loaded. When a substituted reader does not tell which one that was, it
+        /// is taken from the path the caller supplied.
         /// </summary>
-        /// <param name="aird">the path the caller supplied</param>
-        /// <returns>the project directory</returns>
-        private static string ProjectDirectoryOf(FileInfo aird)
+        /// <param name="source">the source the model was loaded from</param>
+        /// <param name="path">the path the caller supplied: the <c>.aird</c>, or a directory</param>
+        /// <param name="session">the read session</param>
+        /// <returns>the project directory, or <c>null</c> when there is none</returns>
+        private static string? ProjectDirectoryOf(IDocumentSource source, string path, XmiReaderResult session)
         {
-            return Directory.Exists(aird.FullName) ? aird.FullName : aird.DirectoryName ?? ".";
+            if (session.DocumentPath == null && source.DirectoryExists(path))
+            {
+                return source.GetFullPath(path);
+            }
+
+            return source.GetDirectoryName(session.DocumentPath ?? source.GetFullPath(path));
         }
 
         /// <summary>
@@ -312,13 +320,13 @@ namespace Auriga.Reporting.Generators
         /// Builds the representations of a loaded model and writes the requested artifacts.
         /// </summary>
         /// <param name="modelName">the model's name, for progress and the log</param>
-        /// <param name="load">loads the model</param>
-        /// <param name="projectRoot">the directory the model's own artwork resolves against, or <c>null</c> to resolve none</param>
+        /// <param name="source">the source the model's documents and its own artwork are read from</param>
+        /// <param name="path">the path the caller supplied</param>
         /// <param name="output">the directory the artifacts are written to</param>
         /// <param name="options">what to write and how</param>
         /// <param name="progress">receives what the run is doing</param>
         /// <returns>the files written</returns>
-        private IReadOnlyList<FileInfo> GenerateCore(string modelName, Func<XmiReaderResult> load, string? projectRoot, DirectoryInfo output, DiagramReportOptions? options, IProgress<DiagramReportProgress>? progress)
+        private IReadOnlyList<FileInfo> GenerateCore(string modelName, IDocumentSource source, string path, DirectoryInfo output, DiagramReportOptions? options, IProgress<DiagramReportProgress>? progress)
         {
             if (output == null)
             {
@@ -334,9 +342,9 @@ namespace Auriga.Reporting.Generators
 
             progress?.Report(new DiagramReportProgress(DiagramReportStage.Loading, modelName, 0, 0));
 
-            var session = load();
+            var session = this.Load(source, path);
 
-            using var reporting = this.Compose(projectRoot);
+            using var reporting = this.Compose(source, ProjectDirectoryOf(source, path, session));
 
             progress?.Report(new DiagramReportProgress(DiagramReportStage.Building, modelName, 0, 0));
 
@@ -394,30 +402,33 @@ namespace Auriga.Reporting.Generators
         /// <summary>
         /// The representations of a loaded model that the options admit.
         /// </summary>
-        /// <param name="session">the read session</param>
-        /// <param name="projectRoot">the directory the model's own artwork resolves against, or <c>null</c> to resolve none</param>
+        /// <param name="source">the source the model's documents and its own artwork are read from</param>
+        /// <param name="path">the path the caller supplied</param>
         /// <param name="options">the options carrying the filter, or <c>null</c></param>
         /// <returns>the representations</returns>
-        private IReadOnlyList<Diagram> QueryCore(XmiReaderResult session, string? projectRoot, DiagramReportOptions? options)
+        private IReadOnlyList<Diagram> QueryCore(IDocumentSource source, string path, DiagramReportOptions? options)
         {
-            using var reporting = this.Compose(projectRoot);
+            var session = this.Load(source, path);
+
+            using var reporting = this.Compose(source, ProjectDirectoryOf(source, path, session));
 
             return Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values), options ?? new DiagramReportOptions());
         }
 
         /// <summary>
-        /// Composes the reporting pipeline, with the model's own artwork when it is on disk. The
-        /// caller's services are registered last, so they replace the others.
+        /// Composes the reporting pipeline, with the model's own artwork. The caller's services are
+        /// registered last, so they replace the others.
         /// </summary>
+        /// <param name="source">the source the model's own artwork is read from</param>
         /// <param name="projectRoot">the directory the model's own artwork resolves against, or <c>null</c> to resolve none</param>
         /// <returns>the composed pipeline</returns>
-        private ReportingScope Compose(string? projectRoot)
+        private ReportingScope Compose(IDocumentSource source, string? projectRoot)
         {
             var reporting = ReportingBuilder.Create().WithLogger(this.loggerFactory);
 
-            if (projectRoot != null)
+            if (!string.IsNullOrEmpty(projectRoot))
             {
-                reporting.UsingProjectImages(projectRoot);
+                reporting.UsingProjectImages(source, projectRoot!);
             }
 
             this.configureReporting?.Invoke(reporting);

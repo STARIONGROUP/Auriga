@@ -17,6 +17,8 @@ namespace Auriga.Reporting
     using Auriga.Reporting.Icons;
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
+    using Auriga.Xmi.Core.Readers;
+    using Auriga.Xmi.Sources;
 
     using Autofac;
 
@@ -90,9 +92,9 @@ namespace Auriga.Reporting
         /// <see cref="IIconRegistry"/> — the override a caller uses to serve artwork from somewhere
         /// else entirely. It replaces the whole default chain, the vendored
         /// <see cref="CapellaIconRegistry"/> and the <see cref="IProjectImageRegistry"/> slot
-        /// alike, so it supersedes <see cref="UsingProjectImages"/> however the two are ordered.
+        /// alike, so it supersedes <see cref="UsingProjectImages(ReportingScope, string)"/> however the two are ordered.
         /// To add the project-local artwork of a loaded model to the vendored set — the common
-        /// case — reach for <see cref="UsingProjectImages"/> instead.
+        /// case — reach for <see cref="UsingProjectImages(ReportingScope, string)"/> instead.
         /// </summary>
         /// <param name="scope">the scope to register the registry on</param>
         /// <param name="iconRegistry">the icon registry</param>
@@ -136,9 +138,31 @@ namespace Auriga.Reporting
         /// <exception cref="ArgumentException">the project root is null or empty</exception>
         public static ReportingScope UsingProjectImages(this ReportingScope scope, string projectRoot)
         {
+            return scope.UsingProjectImages(FileSystemDocumentSource.Instance, projectRoot);
+        }
+
+        /// <summary>
+        /// Configures the composed services to serve the artwork the loaded model carries itself from
+        /// the document source the model was loaded from, such as a <see cref="ZipDocumentSource"/>, as
+        /// <see cref="UsingProjectImages(ReportingScope, string)"/> does from disk. The source must stay
+        /// open while the diagrams are built and exported.
+        /// </summary>
+        /// <param name="scope">the scope to register the project images on</param>
+        /// <param name="source">the source the images are read from</param>
+        /// <param name="projectRoot">the root directory, in the source, the workspace paths resolve against (typically the directory of <see cref="XmiReaderResult.DocumentPath"/>)</param>
+        /// <returns>the same scope, for chaining</returns>
+        /// <exception cref="ArgumentNullException">the scope or the source is null</exception>
+        /// <exception cref="ArgumentException">the project root is null or empty</exception>
+        public static ReportingScope UsingProjectImages(this ReportingScope scope, IDocumentSource source, string projectRoot)
+        {
             if (scope == null)
             {
                 throw new ArgumentNullException(nameof(scope));
+            }
+
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
             }
 
             if (string.IsNullOrEmpty(projectRoot))
@@ -147,7 +171,7 @@ namespace Auriga.Reporting
             }
 
             scope.ContainerBuilder
-                .Register(context => new WorkspaceImageRegistry(projectRoot, context.Resolve<ILoggerFactory>()))
+                .Register(context => new WorkspaceImageRegistry(source, projectRoot, context.Resolve<ILoggerFactory>()))
                 .As<IProjectImageRegistry>()
                 .SingleInstance();
 

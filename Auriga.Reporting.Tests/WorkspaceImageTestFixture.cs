@@ -9,8 +9,11 @@
 
 namespace Auriga.Reporting.Tests
 {
+    using System;
     using System.IO;
+    using System.IO.Compression;
     using System.Linq;
+    using System.Text;
     using System.Xml.Linq;
 
     using Auriga.Reporting;
@@ -20,6 +23,7 @@ namespace Auriga.Reporting.Tests
     using Auriga.Reporting.Model;
 
     using Auriga.Xmi;
+    using Auriga.Xmi.Sources;
 
     using Microsoft.Extensions.Logging.Abstractions;
 
@@ -56,6 +60,34 @@ namespace Auriga.Reporting.Tests
                 Assert.That(registry.Resolve("images/Operator.svg"), Does.StartWith("data:image/svg+xml;base64,"), "the un-prefixed path resolves too");
                 Assert.That(registry.Resolve("In-Flight Entertainment System/images/NoSuchImage.png"), Is.Null, "an unknown file resolves to null");
                 Assert.That(registry.Resolve(string.Empty), Is.Null);
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_project_local_image_resolves_from_an_archive()
+        {
+            using var stream = new MemoryStream();
+
+            using (var writer = new ZipArchive(stream, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                AddEntry(writer, "project/images/Operator.svg", "<svg/>");
+                AddEntry(writer, "project/images/Photo.PNG", "png");
+                AddEntry(writer, "other/images/Secret.svg", "<svg/>");
+            }
+
+            using var archive = new ZipArchive(stream, ZipArchiveMode.Read);
+            var source = new ZipDocumentSource(archive);
+            var registry = new WorkspaceImageRegistry(source, "/project", NullLoggerFactory.Instance);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(() => new WorkspaceImageRegistry(null!, "/project", NullLoggerFactory.Instance), Throws.ArgumentNullException);
+                Assert.That(() => new WorkspaceImageRegistry(source, string.Empty, NullLoggerFactory.Instance), Throws.ArgumentException);
+                Assert.That(() => new WorkspaceImageRegistry(source, "/project", null!), Throws.ArgumentNullException);
+                Assert.That(registry.Resolve(OperatorPath), Is.EqualTo("data:image/svg+xml;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes("<svg/>"))));
+                Assert.That(registry.Resolve("images/Photo.PNG"), Is.EqualTo("data:image/png;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes("png"))));
+                Assert.That(registry.Resolve("images/Secret.svg"), Is.Null, "an image of another project");
+                Assert.That(registry.Resolve("../../../project/images/Operator.svg"), Is.Null, "a path outside the archive");
             });
         }
 
@@ -121,6 +153,12 @@ namespace Auriga.Reporting.Tests
                 Assert.That((string?)image.Attribute("width"), Is.EqualTo((operatorBox.Width ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture)), "the image is sized to its box");
                 Assert.That(plainGroup.Element(Svg + "image"), Is.Null, "without the workspace registry the project image is a placeholder outline");
             });
+        }
+
+        private static void AddEntry(ZipArchive archive, string name, string content)
+        {
+            using var writer = new StreamWriter(archive.CreateEntry(name).Open());
+            writer.Write(content);
         }
     }
 }

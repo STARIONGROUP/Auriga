@@ -22,11 +22,13 @@ that ship no package, so they are not recorded here.
 - [CHG] IXmiReader, ICapellaModelLoader and IAirdModelLoader gain an overload that takes an IDocumentSource; a class that implements one of them must add it. FileSystemDocumentSource.Instance gives the file-system behaviour of the path-only overloads
 - [FIX] a reference to a document above the folder of the main model, such as ../frag/literals.capellafragment, is read from there. It was read from the same path inside that folder, so another document could be loaded in its place without a warning. IAurigaElement.SourceDocument of the elements in such a document starts with ../
 - [FIX] XmiWriter writes a document above the folder of the main model with working references to the documents inside that folder. IXmiWriter.WriteDocument, which does not know the name of that folder, throws an InvalidOperationException when it has to calculate such a reference
+- [ADD] XmiReaderResult.DocumentPath, the absolute path of the document that was read: the file that was found when a folder was loaded, and null for a stream
 - [ADD] IXmiWriteContext.MainDirectory, the folder the main model is written to, and a constructor of XmiWriteContext that takes it. An existing implementation of the interface does not have to add it
 
 ### mbse.Auriga.Reporting
 
-- [ADD] IDiagramReportGenerator.Generate and Query take an IDocumentSource, such as a ZipDocumentSource, with the path of the .aird, or of the folder that holds the project, inside it, so diagrams are rendered and listed from a zip archive without extracting it. A project's own workspace images are not read from the source: a node that uses one is drawn without it; Capella's own icons are unaffected
+- [ADD] IDiagramReportGenerator.Generate and Query take an IDocumentSource, such as a ZipDocumentSource, with the path of the .aird, or of the folder that holds the project, inside it, so diagrams are rendered and listed from a zip archive without extracting it. A project's own workspace images are read from the source too
+- [ADD] ReportingBuilder.UsingProjectImages and WorkspaceImageRegistry take an IDocumentSource, to serve a project's own images from a zip archive. The source must stay open while the diagrams are built and exported
 - [CHG] IDiagramReportGenerator gains the Generate and Query overloads that take an IDocumentSource; a class that implements it must add them
 - [FIX] an exchange that is horizontal or vertical in Capella is rendered horizontal or vertical: an orthogonal edge follows its whole persisted route, its two ends included, instead of slanting towards the anchor or attaching at a corner of the box
 - [FIX] the elements inside a container are rendered at the same distance from its border as in Capella; they were 5 pixels too far left and 6 too high for every level of nesting

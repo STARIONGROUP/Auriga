@@ -54,8 +54,8 @@ namespace Auriga.Reporting.Generators
         /// but the artifacts is written to disk.
         /// </summary>
         /// <remarks>
-        /// The artwork a project carries itself (a workspace image inside the project) is not read
-        /// from the source: those nodes are drawn without it. Capella's own icons are unaffected.
+        /// The artwork a project carries itself (a workspace image inside the project) is read from the
+        /// source as well, so the source must stay open until the call returns.
         /// </remarks>
         /// <param name="source">the source the model's documents are read from</param>
         /// <param name="path">the <c>.aird</c> file in the source, the project folder holding it, or a folder of projects whose main model has one beside it</param>

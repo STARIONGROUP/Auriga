@@ -19,6 +19,7 @@ namespace Auriga.Reporting.Tests
     using Auriga.Reporting.Icons;
     using Auriga.Reporting.Model;
     using Auriga.Reporting.Styles;
+    using Auriga.Xmi.Sources;
 
     using Microsoft.Extensions.Logging.Abstractions;
 
@@ -214,6 +215,9 @@ namespace Auriga.Reporting.Tests
                 Assert.That(() => scope.UsingIconRegistry(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).UsingProjectImages("root"), Throws.ArgumentNullException);
                 Assert.That(() => scope.UsingProjectImages(string.Empty), Throws.ArgumentException);
+                Assert.That(() => ((ReportingScope)null!).UsingProjectImages(FileSystemDocumentSource.Instance, "root"), Throws.ArgumentNullException);
+                Assert.That(() => scope.UsingProjectImages(null!, "root"), Throws.ArgumentNullException);
+                Assert.That(() => scope.UsingProjectImages(FileSystemDocumentSource.Instance, string.Empty), Throws.ArgumentException);
                 Assert.That(() => ((ReportingScope)null!).UsingPalette(new GreenPalette()), Throws.ArgumentNullException);
                 Assert.That(() => scope.UsingPalette(null!), Throws.ArgumentNullException);
                 Assert.That(() => ((ReportingScope)null!).UsingStyleResolver(new RecordingStyleResolver()), Throws.ArgumentNullException);

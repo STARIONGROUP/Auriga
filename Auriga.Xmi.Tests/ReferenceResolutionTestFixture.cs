@@ -85,6 +85,8 @@ namespace Auriga.Xmi.Tests
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(Xml));
             var danglingResult = XmiReaderBuilder.Create().Build().Read(stream, "dangling");
 
+            Assert.That(danglingResult.DocumentPath, Is.Null, "a stream has no path");
+
             var unresolved = danglingResult.UnresolvedReferences.Single();
 
             Assert.Multiple(() =>
