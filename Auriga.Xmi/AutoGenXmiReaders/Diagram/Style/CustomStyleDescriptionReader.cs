@@ -116,7 +116,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "BorderColor", xmlReader.GetAttribute("borderColor"));
+                this.CollectSingleValueReference(poco, "BorderColor", xmlReader.GetAttribute("borderColor"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("borderLineStyle");
                     if (!string.IsNullOrEmpty(raw))
@@ -165,7 +165,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                     }
                 }
-                CollectSingleValueReference(poco, "LabelColor", xmlReader.GetAttribute("labelColor"));
+                this.CollectSingleValueReference(poco, "LabelColor", xmlReader.GetAttribute("labelColor"), xmlReader);
                 poco.LabelExpression = xmlReader.GetAttribute("labelExpression");
                 foreach (var token in (xmlReader.GetAttribute("labelFormat") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
                 {
@@ -243,7 +243,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "BorderColor", href);
+                                        this.CollectSingleValueProxy(poco, "BorderColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -272,7 +272,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "LabelColor", href);
+                                        this.CollectSingleValueProxy(poco, "LabelColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

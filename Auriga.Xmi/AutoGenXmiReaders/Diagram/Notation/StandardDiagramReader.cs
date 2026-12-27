@@ -111,7 +111,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
                 poco.Description = xmlReader.GetAttribute("description");
-                CollectSingleValueReference(poco, "Element", xmlReader.GetAttribute("element"));
+                this.CollectSingleValueReference(poco, "Element", xmlReader.GetAttribute("element"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("measurementUnit");
                     if (!string.IsNullOrEmpty(raw))
@@ -184,7 +184,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Element", href);
+                                        this.CollectSingleValueProxy(poco, "Element", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -199,7 +199,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "HorizontalGuides", href);
+                                        this.CollectMultiValueProxy(poco, "HorizontalGuides", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -214,7 +214,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "PersistedChildren", href);
+                                        this.CollectMultiValueProxy(poco, "PersistedChildren", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -229,7 +229,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "PersistedEdges", href);
+                                        this.CollectMultiValueProxy(poco, "PersistedEdges", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -244,7 +244,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Styles", href);
+                                        this.CollectMultiValueProxy(poco, "Styles", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -259,7 +259,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "VerticalGuides", href);
+                                        this.CollectMultiValueProxy(poco, "VerticalGuides", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

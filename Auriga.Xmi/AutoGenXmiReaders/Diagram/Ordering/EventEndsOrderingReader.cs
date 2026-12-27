@@ -101,7 +101,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Ordering
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectMultiValueReferences(poco, "EventEnds", xmlReader.GetAttribute("eventEnds"));
+                this.CollectMultiValueReferences(poco, "EventEnds", xmlReader.GetAttribute("eventEnds"), xmlReader);
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
                 // re-emit it, rather than being silently dropped.
@@ -123,7 +123,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Ordering
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "EventEnds", href);
+                                        this.CollectMultiValueProxy(poco, "EventEnds", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

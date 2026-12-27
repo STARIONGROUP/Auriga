@@ -68,7 +68,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             WriteBooleanAttribute(xmlWriter, "forceRefresh", poco.ForceRefresh, false);
             WriteBooleanAttribute(xmlWriter, "inverseSelectionOrder", poco.InverseSelectionOrder, false);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
-            WriteReferenceAttribute(xmlWriter, "mapping", poco.Mapping, poco, "Mapping", context);
+            this.WriteReferenceAttribute(xmlWriter, "mapping", poco.Mapping, poco, "Mapping", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
             WriteStringAttribute(xmlWriter, "precondition", poco.Precondition, "");
 
@@ -77,6 +77,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "filters", poco.Filters, poco, "Filters", context);
             this.WriteContainedElement(xmlWriter, "firstModelOperation", poco.FirstModelOperation, poco, "FirstModelOperation", context);
+            this.WriteReferenceElement(xmlWriter, "mapping", poco.Mapping, poco, "Mapping", context);
             this.WriteContainedElement(xmlWriter, "mask", poco.Mask, poco, "Mask", context);
             this.WriteContainedElements(xmlWriter, "variables", poco.Variables, poco, "Variables", context);
             WriteUninterpretedContent(xmlWriter, poco);

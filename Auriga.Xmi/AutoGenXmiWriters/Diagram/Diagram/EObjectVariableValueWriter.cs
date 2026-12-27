@@ -63,13 +63,15 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Diagram.IEObjectVariableValue poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "modelElement", poco.ModelElement as Auriga.Core.IAurigaElement, poco, "ModelElement", context);
+            this.WriteReferenceAttribute(xmlWriter, "modelElement", poco.ModelElement as Auriga.Core.IAurigaElement, poco, "ModelElement", context);
             WriteStringAttribute(xmlWriter, "uid", poco.Uid);
-            WriteReferenceAttribute(xmlWriter, "variableDefinition", poco.VariableDefinition, poco, "VariableDefinition", context);
+            this.WriteReferenceAttribute(xmlWriter, "variableDefinition", poco.VariableDefinition, poco, "VariableDefinition", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "modelElement", poco.ModelElement as Auriga.Core.IAurigaElement, poco, "ModelElement", context);
+            this.WriteReferenceElement(xmlWriter, "variableDefinition", poco.VariableDefinition, poco, "VariableDefinition", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

@@ -67,7 +67,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram
             WriteEnumAttribute<Auriga.Diagram.Diagram.LineStyle>(xmlWriter, "borderLineStyle", poco.BorderLineStyle, Auriga.Extensions.LineStyleProvider.ToLiteralString);
             WriteIntegerAttribute(xmlWriter, "borderSize", poco.BorderSize, 0);
             WriteStringAttribute(xmlWriter, "borderSizeComputationExpression", poco.BorderSizeComputationExpression, "0");
-            WriteReferenceAttribute(xmlWriter, "description", poco.Description, poco, "Description", context);
+            this.WriteReferenceAttribute(xmlWriter, "description", poco.Description, poco, "Description", context);
             WriteBooleanAttribute(xmlWriter, "hideLabelByDefault", poco.HideLabelByDefault, false);
             WriteStringAttribute(xmlWriter, "iconPath", poco.IconPath, "");
             WriteEnumAttribute<Auriga.Diagram.Viewpoint.LabelAlignment>(xmlWriter, "labelAlignment", poco.LabelAlignment, Auriga.Extensions.LabelAlignmentProvider.ToLiteralString);
@@ -82,6 +82,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             WriteStringListElements(xmlWriter, "customFeatures", poco.CustomFeatures);
+            this.WriteReferenceElement(xmlWriter, "description", poco.Description, poco, "Description", context);
             WriteEnumListElements<Auriga.Diagram.Viewpoint.FontFormat>(xmlWriter, "labelFormat", poco.LabelFormat, Auriga.Extensions.FontFormatProvider.ToLiteralString);
             WriteUninterpretedContent(xmlWriter, poco);
         }

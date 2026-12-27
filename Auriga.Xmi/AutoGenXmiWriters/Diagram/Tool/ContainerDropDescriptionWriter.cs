@@ -69,7 +69,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
             WriteBooleanAttribute(xmlWriter, "forceRefresh", poco.ForceRefresh, false);
             WriteBooleanAttribute(xmlWriter, "inverseSelectionOrder", poco.InverseSelectionOrder, false);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
-            WriteReferenceListAttribute(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
             WriteBooleanAttribute(xmlWriter, "moveEdges", poco.MoveEdges);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
             WriteStringAttribute(xmlWriter, "precondition", poco.Precondition, "");
@@ -80,6 +80,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
             this.WriteContainedElement(xmlWriter, "element", poco.Element, poco, "Element", context);
             this.WriteContainedElements(xmlWriter, "filters", poco.Filters, poco, "Filters", context);
             this.WriteContainedElement(xmlWriter, "initialOperation", poco.InitialOperation, poco, "InitialOperation", context);
+            this.WriteReferenceListElements(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
             this.WriteContainedElement(xmlWriter, "newContainer", poco.NewContainer, poco, "NewContainer", context);
             this.WriteContainedElement(xmlWriter, "newViewContainer", poco.NewViewContainer, poco, "NewViewContainer", context);
             this.WriteContainedElement(xmlWriter, "oldContainer", poco.OldContainer, poco, "OldContainer", context);

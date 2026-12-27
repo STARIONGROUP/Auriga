@@ -110,7 +110,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
                 poco.BackgroundColor = xmlReader.GetAttribute("backgroundColor");
-                CollectSingleValueReference(poco, "BackgroundStyleOrigin", xmlReader.GetAttribute("backgroundStyleOrigin"));
+                this.CollectSingleValueReference(poco, "BackgroundStyleOrigin", xmlReader.GetAttribute("backgroundStyleOrigin"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("defaultBackgroundStyle");
                     if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
@@ -126,7 +126,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table
                     }
                 }
                 poco.ForegroundColor = xmlReader.GetAttribute("foregroundColor");
-                CollectSingleValueReference(poco, "ForegroundStyleOrigin", xmlReader.GetAttribute("foregroundStyleOrigin"));
+                this.CollectSingleValueReference(poco, "ForegroundStyleOrigin", xmlReader.GetAttribute("foregroundStyleOrigin"), xmlReader);
                 foreach (var token in (xmlReader.GetAttribute("labelFormat") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
                 {
                     if (Auriga.Extensions.FontFormatProvider.TryParse(token.AsSpan(), out var parsed))
@@ -167,7 +167,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "BackgroundStyleOrigin", href);
+                                        this.CollectSingleValueProxy(poco, "BackgroundStyleOrigin", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -182,7 +182,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ForegroundStyleOrigin", href);
+                                        this.CollectSingleValueProxy(poco, "ForegroundStyleOrigin", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

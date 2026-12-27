@@ -63,12 +63,13 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Notation
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Notation.IHintedDiagramLinkStyle poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "diagramLink", poco.DiagramLink, poco, "DiagramLink", context);
+            this.WriteReferenceAttribute(xmlWriter, "diagramLink", poco.DiagramLink, poco, "DiagramLink", context);
             WriteStringAttribute(xmlWriter, "hint", poco.Hint);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "diagramLink", poco.DiagramLink, poco, "DiagramLink", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

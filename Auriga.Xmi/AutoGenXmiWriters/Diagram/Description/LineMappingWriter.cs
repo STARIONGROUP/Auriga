@@ -63,14 +63,14 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Table.Description.ILineMapping poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
             WriteStringAttribute(xmlWriter, "domainClass", poco.DomainClass);
             WriteStringAttribute(xmlWriter, "headerLabelExpression", poco.HeaderLabelExpression);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
-            WriteReferenceListAttribute(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
-            WriteReferenceListAttribute(xmlWriter, "reusedInMappings", poco.ReusedInMappings, poco, "ReusedInMappings", context);
-            WriteReferenceListAttribute(xmlWriter, "reusedSubLines", poco.ReusedSubLines, poco, "ReusedSubLines", context);
+            this.WriteReferenceListAttribute(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedInMappings", poco.ReusedInMappings, poco, "ReusedInMappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedSubLines", poco.ReusedSubLines, poco, "ReusedSubLines", context);
             WriteStringAttribute(xmlWriter, "semanticCandidatesExpression", poco.SemanticCandidatesExpression);
             WriteStringAttribute(xmlWriter, "semanticElements", poco.SemanticElements);
 
@@ -82,8 +82,12 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             this.WriteContainedElement(xmlWriter, "defaultBackground", poco.DefaultBackground, poco, "DefaultBackground", context);
             this.WriteContainedElement(xmlWriter, "defaultForeground", poco.DefaultForeground, poco, "DefaultForeground", context);
             this.WriteContainedElement(xmlWriter, "delete", poco.Delete, poco, "Delete", context);
+            this.WriteReferenceListElements(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
             this.WriteContainedElements(xmlWriter, "foregroundConditionalStyle", poco.ForegroundConditionalStyle, poco, "ForegroundConditionalStyle", context);
+            this.WriteReferenceListElements(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
             this.WriteContainedElements(xmlWriter, "ownedSubLines", poco.OwnedSubLines, poco, "OwnedSubLines", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedInMappings", poco.ReusedInMappings, poco, "ReusedInMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedSubLines", poco.ReusedSubLines, poco, "ReusedSubLines", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

@@ -103,8 +103,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Ordering
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "SemanticEnd", xmlReader.GetAttribute("semanticEnd"));
-                CollectSingleValueReference(poco, "SemanticEvent", xmlReader.GetAttribute("semanticEvent"));
+                this.CollectSingleValueReference(poco, "SemanticEnd", xmlReader.GetAttribute("semanticEnd"), xmlReader);
+                this.CollectSingleValueReference(poco, "SemanticEvent", xmlReader.GetAttribute("semanticEvent"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("start");
                     if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
@@ -133,7 +133,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Ordering
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "SemanticEnd", href);
+                                        this.CollectSingleValueProxy(poco, "SemanticEnd", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -148,7 +148,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Ordering
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "SemanticEvent", href);
+                                        this.CollectSingleValueProxy(poco, "SemanticEvent", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -112,7 +112,7 @@ namespace Auriga.Xmi.Tests
                 Assert.That(written.UnresolvedReferences, Is.Empty);
                 Assert.That(
                     File.ReadAllText(Path.Combine(this.directory, "client", "client.capella")),
-                    Does.Contain("\"platform:/resource/LibraryProject/library.capella#approved\""));
+                    Does.Contain("status=\"org.polarsys.capella.core.data.capellacore:EnumerationPropertyLiteral platform:/resource/LibraryProject/library.capella#approved\""));
             });
         }
 
@@ -138,7 +138,7 @@ namespace Auriga.Xmi.Tests
                 Assert.That(((IAurigaElement?)((IProject)written.Root).Status)?.Id, Is.EqualTo("two"));
                 Assert.That(
                     File.ReadAllText(Path.Combine(this.directory, "client", "client.capella")),
-                    Does.Contain("\"platform:/resource/Second%20Library/models/the%20second.capella#two\""));
+                    Does.Contain("status=\"org.polarsys.capella.core.data.capellacore:EnumerationPropertyLiteral platform:/resource/Second%20Library/models/the%20second.capella#two\""));
             });
         }
 

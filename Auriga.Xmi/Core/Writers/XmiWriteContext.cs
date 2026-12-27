@@ -13,6 +13,8 @@ namespace Auriga.Xmi.Core.Writers
     using System.Collections.Generic;
     using System.Linq;
 
+    using Auriga.Core;
+
     /// <summary>
     /// The default <see cref="IXmiWriteContext"/> implementation.
     /// </summary>
@@ -23,6 +25,21 @@ namespace Auriga.Xmi.Core.Writers
         /// the <c>platform:/resource/&lt;projectName&gt;/</c> path that refers to it.
         /// </summary>
         private readonly IReadOnlyDictionary<string, string>? libraryFolders;
+
+        /// <summary>
+        /// The facade that knows the writers of every metamodel, or <c>null</c>.
+        /// </summary>
+        private readonly IXmiElementWriterFacade? facade;
+
+        /// <summary>
+        /// The prefixes that are used in the document, by the URI of the namespace they stand for.
+        /// </summary>
+        private readonly Dictionary<string, string> prefixes = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The prefixes that already stand for a namespace. The first two are used by every document.
+        /// </summary>
+        private readonly HashSet<string> usedPrefixes = new HashSet<string>(StringComparer.Ordinal) { "xmi", "xsi" };
 
         /// <summary>
         /// Initializes a new instance of the <see cref="XmiWriteContext"/> class.
@@ -60,6 +77,19 @@ namespace Auriga.Xmi.Core.Writers
         }
 
         /// <summary>
+        /// Initializes a new instance of the <see cref="XmiWriteContext"/> class.
+        /// </summary>
+        /// <param name="documentName">the document currently being written, relative to the main file</param>
+        /// <param name="mainDirectory">the absolute path of the folder the main file is written to, or <c>null</c></param>
+        /// <param name="libraryFolders">the folders of the library projects, with the paths that refer to them, or <c>null</c></param>
+        /// <param name="facade">the facade that knows the writers of every metamodel</param>
+        internal XmiWriteContext(string documentName, string? mainDirectory, IReadOnlyDictionary<string, string>? libraryFolders, IXmiElementWriterFacade facade)
+            : this(documentName, mainDirectory, libraryFolders)
+        {
+            this.facade = facade;
+        }
+
+        /// <summary>
         /// Gets the name of the document currently being written, relative to the model's main file
         /// (e.g. <c>sysmodel.capella</c> or <c>fragments/SA.capellafragment</c>).
         /// </summary>
@@ -70,6 +100,49 @@ namespace Auriga.Xmi.Core.Writers
         /// is not known.
         /// </summary>
         public string? MainDirectory { get; }
+
+        /// <summary>
+        /// Gets the namespaces that are used in the document, each with its prefix.
+        /// </summary>
+        internal IReadOnlyDictionary<string, string> Prefixes => this.prefixes;
+
+        /// <summary>
+        /// Gets the prefix that stands for a namespace in the document being written. When the preferred prefix
+        /// already stands for another namespace, a number is added to it, as EMF does: <c>description_1</c>.
+        /// </summary>
+        /// <param name="namespaceUri">the URI of the namespace</param>
+        /// <param name="preferredPrefix">the prefix to use when it does not stand for another namespace</param>
+        /// <returns>the prefix</returns>
+        public string QueryPrefix(string namespaceUri, string preferredPrefix)
+        {
+            if (this.prefixes.TryGetValue(namespaceUri, out var prefix))
+            {
+                return prefix;
+            }
+
+            prefix = preferredPrefix;
+            var number = 0;
+
+            while (!this.usedPrefixes.Add(prefix))
+            {
+                number++;
+                prefix = $"{preferredPrefix}_{number}";
+            }
+
+            this.prefixes[namespaceUri] = prefix;
+            return prefix;
+        }
+
+        /// <summary>
+        /// Gets the writer of an element of any metamodel, which knows the type to write for a reference to
+        /// that element.
+        /// </summary>
+        /// <param name="element">the element, which can be in another document</param>
+        /// <returns>the writer, or <c>null</c> when the context does not know one</returns>
+        public IXmiElementWriter? QueryWriter(IAurigaElement element)
+        {
+            return this.facade != null && this.facade.CanWrite(element) ? this.facade.ResolveWriter(element) : null;
+        }
 
         /// <summary>
         /// Gets the path that refers to a document of a library project:

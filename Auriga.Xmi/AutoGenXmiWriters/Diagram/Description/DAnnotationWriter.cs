@@ -63,7 +63,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Viewpoint.Description
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Viewpoint.Description.IDAnnotation poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "references", poco.References, poco, "References", context);
+            this.WriteReferenceListAttribute(xmlWriter, "references", poco.References, poco, "References", context);
             WriteStringAttribute(xmlWriter, "source", poco.Source);
             WriteStringAttribute(xmlWriter, "uid", poco.Uid);
 
@@ -71,6 +71,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Viewpoint.Description
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "details", poco.Details, poco, "Details", context);
+            this.WriteReferenceListElements(xmlWriter, "references", poco.References, poco, "References", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

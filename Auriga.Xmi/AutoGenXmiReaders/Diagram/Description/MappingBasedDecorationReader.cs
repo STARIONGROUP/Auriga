@@ -122,7 +122,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                     }
                 }
                 poco.ImageExpression = xmlReader.GetAttribute("imageExpression");
-                CollectMultiValueReferences(poco, "Mappings", xmlReader.GetAttribute("mappings"));
+                this.CollectMultiValueReferences(poco, "Mappings", xmlReader.GetAttribute("mappings"), xmlReader);
                 poco.Name = xmlReader.GetAttribute("name");
                 {
                     var raw = xmlReader.GetAttribute("position");
@@ -161,7 +161,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Mappings", href);
+                                        this.CollectMultiValueProxy(poco, "Mappings", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

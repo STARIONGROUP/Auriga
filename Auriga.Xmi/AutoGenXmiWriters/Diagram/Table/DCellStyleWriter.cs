@@ -64,17 +64,19 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table
         {
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "backgroundColor", poco.BackgroundColor, "255,255,255");
-            WriteReferenceAttribute(xmlWriter, "backgroundStyleOrigin", poco.BackgroundStyleOrigin, poco, "BackgroundStyleOrigin", context);
+            this.WriteReferenceAttribute(xmlWriter, "backgroundStyleOrigin", poco.BackgroundStyleOrigin, poco, "BackgroundStyleOrigin", context);
             WriteBooleanAttribute(xmlWriter, "defaultBackgroundStyle", poco.DefaultBackgroundStyle, false);
             WriteBooleanAttribute(xmlWriter, "defaultForegroundStyle", poco.DefaultForegroundStyle, false);
             WriteStringAttribute(xmlWriter, "foregroundColor", poco.ForegroundColor, "0,0,0");
-            WriteReferenceAttribute(xmlWriter, "foregroundStyleOrigin", poco.ForegroundStyleOrigin, poco, "ForegroundStyleOrigin", context);
+            this.WriteReferenceAttribute(xmlWriter, "foregroundStyleOrigin", poco.ForegroundStyleOrigin, poco, "ForegroundStyleOrigin", context);
             WriteIntegerAttribute(xmlWriter, "labelSize", poco.LabelSize, 8);
             WriteStringAttribute(xmlWriter, "uid", poco.Uid);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "backgroundStyleOrigin", poco.BackgroundStyleOrigin, poco, "BackgroundStyleOrigin", context);
+            this.WriteReferenceElement(xmlWriter, "foregroundStyleOrigin", poco.ForegroundStyleOrigin, poco, "ForegroundStyleOrigin", context);
             WriteEnumListElements<Auriga.Diagram.Viewpoint.FontFormat>(xmlWriter, "labelFormat", poco.LabelFormat, Auriga.Extensions.FontFormatProvider.ToLiteralString);
             WriteUninterpretedContent(xmlWriter, poco);
         }

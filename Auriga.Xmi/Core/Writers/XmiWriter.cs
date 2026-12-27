@@ -351,24 +351,21 @@ namespace Auriga.Xmi.Core.Writers
 
             var rootWriter = this.facade.ResolveWriter(documentRoot);
 
-            var namespaces = new SortedDictionary<string, string>(StringComparer.Ordinal);
-            this.CollectNamespaces(documentRoot, documentName, namespaces);
+            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders ?? QueryLibraryFolders(new[] { documentRoot }), this.facade);
+            this.CollectNamespaces(new[] { documentRoot }, context);
 
-            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders ?? QueryLibraryFolders(new[] { documentRoot }));
+            var rootPrefix = context.QueryPrefix(rootWriter.NamespaceUri, rootWriter.NamespacePrefix);
 
             if (!string.IsNullOrEmpty(this.settings.VersionComment))
             {
                 xmlWriter.WriteComment(this.settings.VersionComment);
             }
 
-            xmlWriter.WriteStartElement(rootWriter.NamespacePrefix, rootWriter.TypeName, rootWriter.NamespaceUri);
+            xmlWriter.WriteStartElement(rootPrefix, rootWriter.TypeName, rootWriter.NamespaceUri);
             xmlWriter.WriteAttributeString("xmi", "version", XmiNamespace, "2.0");
             xmlWriter.WriteAttributeString("xmlns", "xsi", XmlnsNamespace, XsiNamespace);
 
-            foreach (var pair in namespaces.Where(pair => !string.Equals(pair.Key, rootWriter.NamespacePrefix, StringComparison.Ordinal)))
-            {
-                xmlWriter.WriteAttributeString("xmlns", pair.Key, XmlnsNamespace, pair.Value);
-            }
+            WriteNamespaces(xmlWriter, context, rootPrefix);
 
             rootWriter.WriteBody(xmlWriter, documentRoot, context);
 
@@ -410,13 +407,8 @@ namespace Auriga.Xmi.Core.Writers
 
             using var xmlWriter = XmlWriter.Create(stream, xmlSettings);
 
-            var namespaces = new SortedDictionary<string, string>(StringComparer.Ordinal);
-            foreach (var root in documentRoots)
-            {
-                this.CollectNamespaces(root, documentName, namespaces);
-            }
-
-            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders);
+            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders, this.facade);
+            this.CollectNamespaces(documentRoots, context);
 
             if (!string.IsNullOrEmpty(this.settings.VersionComment))
             {
@@ -427,15 +419,12 @@ namespace Auriga.Xmi.Core.Writers
             xmlWriter.WriteAttributeString("xmi", "version", XmiNamespace, "2.0");
             xmlWriter.WriteAttributeString("xmlns", "xsi", XmlnsNamespace, XsiNamespace);
 
-            foreach (var pair in namespaces)
-            {
-                xmlWriter.WriteAttributeString("xmlns", pair.Key, XmlnsNamespace, pair.Value);
-            }
+            WriteNamespaces(xmlWriter, context, null);
 
             foreach (var root in documentRoots)
             {
                 var rootWriter = this.facade.ResolveWriter(root);
-                xmlWriter.WriteStartElement(rootWriter.NamespacePrefix, rootWriter.TypeName, rootWriter.NamespaceUri);
+                xmlWriter.WriteStartElement(context.QueryPrefix(rootWriter.NamespaceUri, rootWriter.NamespacePrefix), rootWriter.TypeName, rootWriter.NamespaceUri);
                 rootWriter.WriteBody(xmlWriter, root, context);
                 xmlWriter.WriteEndElement();
             }
@@ -511,19 +500,39 @@ namespace Auriga.Xmi.Core.Writers
                 || documentName.EndsWith(".airdfragment", StringComparison.OrdinalIgnoreCase);
         }
 
-        private void CollectNamespaces(IAurigaElement element, string documentName, IDictionary<string, string> namespaces)
+        /// <summary>
+        /// Finds the namespaces a document uses, which are declared on its root, before the document is
+        /// written: that of every element, and that of every type a reference to another document names. The
+        /// document is converted once without keeping the result, so the context knows exactly these.
+        /// </summary>
+        /// <param name="documentRoots">the roots of the document</param>
+        /// <param name="context">the context that hands out the prefixes, and is used to write the document</param>
+        private void CollectNamespaces(IReadOnlyList<IAurigaElement> documentRoots, XmiWriteContext context)
         {
-            RuntimeHelpers.EnsureSufficientExecutionStack();
+            using var xmlWriter = XmlWriter.Create(TextWriter.Null, new XmlWriterSettings { ConformanceLevel = ConformanceLevel.Fragment });
 
-            var writer = this.facade.ResolveWriter(element);
-            namespaces[writer.NamespacePrefix] = writer.NamespaceUri;
-
-            var sameDocument = element.QueryContainedElements()
-                .Where(child => string.IsNullOrEmpty(child.SourceDocument) || string.Equals(child.SourceDocument, documentName, StringComparison.Ordinal));
-
-            foreach (var child in sameDocument)
+            foreach (var root in documentRoots)
             {
-                this.CollectNamespaces(child, documentName, namespaces);
+                var rootWriter = this.facade.ResolveWriter(root);
+                context.QueryPrefix(rootWriter.NamespaceUri, rootWriter.NamespacePrefix);
+
+                xmlWriter.WriteStartElement(rootWriter.TypeName);
+                rootWriter.WriteBody(xmlWriter, root, context);
+                xmlWriter.WriteEndElement();
+            }
+        }
+
+        /// <summary>
+        /// Declares the namespaces a document uses, in the order of their prefixes.
+        /// </summary>
+        /// <param name="xmlWriter">the writer, on the root element</param>
+        /// <param name="context">the write context of the document</param>
+        /// <param name="declaredPrefix">the prefix the root element already declares, or <c>null</c></param>
+        private static void WriteNamespaces(XmlWriter xmlWriter, XmiWriteContext context, string? declaredPrefix)
+        {
+            foreach (var pair in context.Prefixes.Where(pair => pair.Value != declaredPrefix).OrderBy(pair => pair.Value, StringComparer.Ordinal))
+            {
+                xmlWriter.WriteAttributeString("xmlns", pair.Value, XmlnsNamespace, pair.Key);
             }
         }
     }

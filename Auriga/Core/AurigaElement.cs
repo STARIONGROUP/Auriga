@@ -34,6 +34,12 @@ namespace Auriga.Core
         private List<ResolvedReference>? resolvedReferences;
 
         /// <summary>
+        /// The backing field of <see cref="ReferenceTypes"/>, created on first use because most elements have
+        /// no references to another document.
+        /// </summary>
+        private Dictionary<string, ReferenceType>? referenceTypes;
+
+        /// <summary>
         /// Gets or sets the <c>xmi:id</c> of the element.
         /// </summary>
         public string? Id { get; set; }
@@ -106,6 +112,14 @@ namespace Auriga.Core
         /// that was changed or removed from one that never resolved. Empty for an element created in memory.
         /// </summary>
         public IList<ResolvedReference> ResolvedReferences => this.resolvedReferences ??= new List<ResolvedReference>();
+
+        /// <summary>
+        /// Gets the types the file gives for the targets of references to other documents, by the identifier of
+        /// the reference in <see cref="SingleValueReferencePropertyIdentifiers"/> or
+        /// <see cref="MultiValueReferencePropertyIdentifiers"/>. The writer needs them for a target that is
+        /// not loaded. Empty for an element created in memory.
+        /// </summary>
+        public IDictionary<string, ReferenceType> ReferenceTypes => this.referenceTypes ??= new Dictionary<string, ReferenceType>();
 
         /// <summary>
         /// Gets the child elements the reader could not interpret, as the verbatim XML it read, in

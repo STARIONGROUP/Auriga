@@ -69,13 +69,13 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             WriteIntegerAttribute(xmlWriter, "initialHeaderColumnWidth", poco.InitialHeaderColumnWidth);
             WriteBooleanAttribute(xmlWriter, "initialisation", poco.Initialisation);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
-            WriteReferenceListAttribute(xmlWriter, "metamodel", poco.Metamodel, poco, "Metamodel", context);
+            this.WriteReferenceListAttribute(xmlWriter, "metamodel", poco.Metamodel, poco, "Metamodel", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
             WriteStringAttribute(xmlWriter, "preconditionExpression", poco.PreconditionExpression, "");
-            WriteReferenceListAttribute(xmlWriter, "reusedCreateLine", poco.ReusedCreateLine, poco, "ReusedCreateLine", context);
-            WriteReferenceListAttribute(xmlWriter, "reusedLineMappings", poco.ReusedLineMappings, poco, "ReusedLineMappings", context);
-            WriteReferenceListAttribute(xmlWriter, "reusedRepresentationCreationDescriptions", poco.ReusedRepresentationCreationDescriptions, poco, "ReusedRepresentationCreationDescriptions", context);
-            WriteReferenceListAttribute(xmlWriter, "reusedRepresentationNavigationDescriptions", poco.ReusedRepresentationNavigationDescriptions, poco, "ReusedRepresentationNavigationDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedCreateLine", poco.ReusedCreateLine, poco, "ReusedCreateLine", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedLineMappings", poco.ReusedLineMappings, poco, "ReusedLineMappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedRepresentationCreationDescriptions", poco.ReusedRepresentationCreationDescriptions, poco, "ReusedRepresentationCreationDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedRepresentationNavigationDescriptions", poco.ReusedRepresentationNavigationDescriptions, poco, "ReusedRepresentationNavigationDescriptions", context);
             WriteBooleanAttribute(xmlWriter, "showOnStartup", poco.ShowOnStartup);
             WriteStringAttribute(xmlWriter, "titleExpression", poco.TitleExpression, "");
 
@@ -85,11 +85,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             this.WriteContainedElements(xmlWriter, "createColumn", poco.CreateColumn, poco, "CreateColumn", context);
             this.WriteContainedElements(xmlWriter, "importedElements", poco.ImportedElements, poco, "ImportedElements", context);
             this.WriteContainedElements(xmlWriter, "intersection", poco.Intersection, poco, "Intersection", context);
+            this.WriteReferenceListElements(xmlWriter, "metamodel", poco.Metamodel, poco, "Metamodel", context);
             this.WriteContainedElements(xmlWriter, "ownedColumnMappings", poco.OwnedColumnMappings, poco, "OwnedColumnMappings", context);
             this.WriteContainedElements(xmlWriter, "ownedCreateLine", poco.OwnedCreateLine, poco, "OwnedCreateLine", context);
             this.WriteContainedElements(xmlWriter, "ownedLineMappings", poco.OwnedLineMappings, poco, "OwnedLineMappings", context);
             this.WriteContainedElements(xmlWriter, "ownedRepresentationCreationDescriptions", poco.OwnedRepresentationCreationDescriptions, poco, "OwnedRepresentationCreationDescriptions", context);
             this.WriteContainedElements(xmlWriter, "ownedRepresentationNavigationDescriptions", poco.OwnedRepresentationNavigationDescriptions, poco, "OwnedRepresentationNavigationDescriptions", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedCreateLine", poco.ReusedCreateLine, poco, "ReusedCreateLine", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedLineMappings", poco.ReusedLineMappings, poco, "ReusedLineMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedRepresentationCreationDescriptions", poco.ReusedRepresentationCreationDescriptions, poco, "ReusedRepresentationCreationDescriptions", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedRepresentationNavigationDescriptions", poco.ReusedRepresentationNavigationDescriptions, poco, "ReusedRepresentationNavigationDescriptions", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

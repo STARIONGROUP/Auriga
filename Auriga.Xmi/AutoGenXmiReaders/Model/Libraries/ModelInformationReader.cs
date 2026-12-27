@@ -101,7 +101,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Libraries
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "Version", xmlReader.GetAttribute("version"));
+                this.CollectSingleValueReference(poco, "Version", xmlReader.GetAttribute("version"), xmlReader);
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
                 // re-emit it, rather than being silently dropped.
@@ -123,7 +123,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Libraries
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedExtensions", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedExtensions", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -138,7 +138,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Libraries
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedReferences", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedReferences", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -153,7 +153,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Libraries
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Version", href);
+                                        this.CollectSingleValueProxy(poco, "Version", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

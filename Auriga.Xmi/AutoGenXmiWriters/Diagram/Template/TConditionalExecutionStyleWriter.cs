@@ -63,12 +63,13 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Template
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Sequence.Template.ITConditionalExecutionStyle poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
+            this.WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
             WriteStringAttribute(xmlWriter, "predicateExpression", poco.PredicateExpression);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceListElements(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
             this.WriteContainedElement(xmlWriter, "style", poco.Style, poco, "Style", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

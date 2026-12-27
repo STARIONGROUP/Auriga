@@ -104,10 +104,10 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "BackgroundColor", xmlReader.GetAttribute("backgroundColor"));
-                CollectSingleValueReference(poco, "BorderColor", xmlReader.GetAttribute("borderColor"));
+                this.CollectSingleValueReference(poco, "BackgroundColor", xmlReader.GetAttribute("backgroundColor"), xmlReader);
+                this.CollectSingleValueReference(poco, "BorderColor", xmlReader.GetAttribute("borderColor"), xmlReader);
                 poco.BorderSizeComputationExpression = xmlReader.GetAttribute("borderSizeComputationExpression");
-                CollectMultiValueReferences(poco, "Outputs", xmlReader.GetAttribute("outputs"));
+                this.CollectMultiValueReferences(poco, "Outputs", xmlReader.GetAttribute("outputs"), xmlReader);
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
                 // re-emit it, rather than being silently dropped.
@@ -129,7 +129,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "BackgroundColor", href);
+                                        this.CollectSingleValueProxy(poco, "BackgroundColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -144,7 +144,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "BorderColor", href);
+                                        this.CollectSingleValueProxy(poco, "BorderColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -159,7 +159,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Outputs", href);
+                                        this.CollectMultiValueProxy(poco, "Outputs", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

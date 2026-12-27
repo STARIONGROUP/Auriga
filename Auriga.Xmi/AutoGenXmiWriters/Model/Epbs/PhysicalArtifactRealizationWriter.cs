@@ -63,17 +63,17 @@ namespace Auriga.Xmi.Model.AutoGenXmiWriters.Epbs
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Model.Epbs.IPhysicalArtifactRealization poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "appliedPropertyValueGroups", poco.AppliedPropertyValueGroups, poco, "AppliedPropertyValueGroups", context);
-            WriteReferenceListAttribute(xmlWriter, "appliedPropertyValues", poco.AppliedPropertyValues, poco, "AppliedPropertyValues", context);
+            this.WriteReferenceListAttribute(xmlWriter, "appliedPropertyValueGroups", poco.AppliedPropertyValueGroups, poco, "AppliedPropertyValueGroups", context);
+            this.WriteReferenceListAttribute(xmlWriter, "appliedPropertyValues", poco.AppliedPropertyValues, poco, "AppliedPropertyValues", context);
             WriteStringAttribute(xmlWriter, "description", poco.Description);
-            WriteReferenceListAttribute(xmlWriter, "features", poco.Features, poco, "Features", context);
-            WriteReferenceAttribute(xmlWriter, "realizedFlow", poco.RealizedFlow, poco, "RealizedFlow", context);
+            this.WriteReferenceListAttribute(xmlWriter, "features", poco.Features, poco, "Features", context);
+            this.WriteReferenceAttribute(xmlWriter, "realizedFlow", poco.RealizedFlow, poco, "RealizedFlow", context);
             WriteStringAttribute(xmlWriter, "review", poco.Review);
             WriteStringAttribute(xmlWriter, "sid", poco.Sid);
-            WriteReferenceAttribute(xmlWriter, "sourceElement", poco.SourceElement, poco, "SourceElement", context);
-            WriteReferenceAttribute(xmlWriter, "status", poco.Status, poco, "Status", context);
+            this.WriteReferenceAttribute(xmlWriter, "sourceElement", poco.SourceElement, poco, "SourceElement", context);
+            this.WriteReferenceAttribute(xmlWriter, "status", poco.Status, poco, "Status", context);
             WriteStringAttribute(xmlWriter, "summary", poco.Summary);
-            WriteReferenceAttribute(xmlWriter, "targetElement", poco.TargetElement, poco, "TargetElement", context);
+            this.WriteReferenceAttribute(xmlWriter, "targetElement", poco.TargetElement, poco, "TargetElement", context);
             WriteBooleanAttribute(xmlWriter, "visibleInDoc", poco.VisibleInDoc, true);
             WriteBooleanAttribute(xmlWriter, "visibleInLM", poco.VisibleInLM, true);
 

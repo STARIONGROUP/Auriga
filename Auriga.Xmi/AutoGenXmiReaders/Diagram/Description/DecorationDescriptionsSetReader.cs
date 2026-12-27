@@ -121,7 +121,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "DecorationDescriptions", href);
+                                        this.CollectMultiValueProxy(poco, "DecorationDescriptions", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

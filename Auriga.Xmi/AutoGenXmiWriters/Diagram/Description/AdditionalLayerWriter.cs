@@ -70,8 +70,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description
             WriteStringAttribute(xmlWriter, "label", poco.Label);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
             WriteBooleanAttribute(xmlWriter, "optional", poco.Optional, true);
-            WriteReferenceListAttribute(xmlWriter, "reusedMappings", poco.ReusedMappings, poco, "ReusedMappings", context);
-            WriteReferenceListAttribute(xmlWriter, "reusedTools", poco.ReusedTools, poco, "ReusedTools", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedMappings", poco.ReusedMappings, poco, "ReusedMappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedTools", poco.ReusedTools, poco, "ReusedTools", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
@@ -82,6 +82,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description
             this.WriteContainedElements(xmlWriter, "edgeMappingImports", poco.EdgeMappingImports, poco, "EdgeMappingImports", context);
             this.WriteContainedElements(xmlWriter, "edgeMappings", poco.EdgeMappings, poco, "EdgeMappings", context);
             this.WriteContainedElements(xmlWriter, "nodeMappings", poco.NodeMappings, poco, "NodeMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedMappings", poco.ReusedMappings, poco, "ReusedMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedTools", poco.ReusedTools, poco, "ReusedTools", context);
             this.WriteContainedElements(xmlWriter, "toolSections", poco.ToolSections, poco, "ToolSections", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

@@ -123,7 +123,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedValues", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedValues", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

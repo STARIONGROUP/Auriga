@@ -63,23 +63,23 @@ namespace Auriga.Xmi.Model.AutoGenXmiWriters.Oa
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Model.Oa.ICommunicationMean poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "appliedPropertyValueGroups", poco.AppliedPropertyValueGroups, poco, "AppliedPropertyValueGroups", context);
-            WriteReferenceListAttribute(xmlWriter, "appliedPropertyValues", poco.AppliedPropertyValues, poco, "AppliedPropertyValues", context);
-            WriteReferenceListAttribute(xmlWriter, "convoyedInformations", poco.ConvoyedInformations, poco, "ConvoyedInformations", context);
+            this.WriteReferenceListAttribute(xmlWriter, "appliedPropertyValueGroups", poco.AppliedPropertyValueGroups, poco, "AppliedPropertyValueGroups", context);
+            this.WriteReferenceListAttribute(xmlWriter, "appliedPropertyValues", poco.AppliedPropertyValues, poco, "AppliedPropertyValues", context);
+            this.WriteReferenceListAttribute(xmlWriter, "convoyedInformations", poco.ConvoyedInformations, poco, "ConvoyedInformations", context);
             WriteStringAttribute(xmlWriter, "description", poco.Description);
-            WriteReferenceListAttribute(xmlWriter, "features", poco.Features, poco, "Features", context);
+            this.WriteReferenceListAttribute(xmlWriter, "features", poco.Features, poco, "Features", context);
             WriteEnumAttribute<Auriga.Model.Fa.ComponentExchangeKind>(xmlWriter, "kind", poco.Kind, Auriga.Extensions.ComponentExchangeKindProvider.ToLiteralString);
-            WriteReferenceAttribute(xmlWriter, "link", poco.Link, poco, "Link", context);
+            this.WriteReferenceAttribute(xmlWriter, "link", poco.Link, poco, "Link", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name);
             WriteBooleanAttribute(xmlWriter, "oriented", poco.Oriented, false);
-            WriteReferenceListAttribute(xmlWriter, "realizations", poco.Realizations, poco, "Realizations", context);
-            WriteReferenceAttribute(xmlWriter, "realizedFlow", poco.RealizedFlow, poco, "RealizedFlow", context);
+            this.WriteReferenceListAttribute(xmlWriter, "realizations", poco.Realizations, poco, "Realizations", context);
+            this.WriteReferenceAttribute(xmlWriter, "realizedFlow", poco.RealizedFlow, poco, "RealizedFlow", context);
             WriteStringAttribute(xmlWriter, "review", poco.Review);
             WriteStringAttribute(xmlWriter, "sid", poco.Sid);
-            WriteReferenceAttribute(xmlWriter, "source", poco.Source, poco, "Source", context);
-            WriteReferenceAttribute(xmlWriter, "status", poco.Status, poco, "Status", context);
+            this.WriteReferenceAttribute(xmlWriter, "source", poco.Source, poco, "Source", context);
+            this.WriteReferenceAttribute(xmlWriter, "status", poco.Status, poco, "Status", context);
             WriteStringAttribute(xmlWriter, "summary", poco.Summary);
-            WriteReferenceAttribute(xmlWriter, "target", poco.Target, poco, "Target", context);
+            this.WriteReferenceAttribute(xmlWriter, "target", poco.Target, poco, "Target", context);
             WriteBooleanAttribute(xmlWriter, "visibleInDoc", poco.VisibleInDoc, true);
             WriteBooleanAttribute(xmlWriter, "visibleInLM", poco.VisibleInLM, true);
 

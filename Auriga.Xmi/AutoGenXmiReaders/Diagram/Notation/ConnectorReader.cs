@@ -129,7 +129,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         poco.ClosestDistance = parsed;
                     }
                 }
-                CollectSingleValueReference(poco, "Element", xmlReader.GetAttribute("element"));
+                this.CollectSingleValueReference(poco, "Element", xmlReader.GetAttribute("element"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("jumpLinkStatus");
                     if (!string.IsNullOrEmpty(raw))
@@ -214,8 +214,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         }
                     }
                 }
-                CollectSingleValueReference(poco, "Source", xmlReader.GetAttribute("source"));
-                CollectSingleValueReference(poco, "Target", xmlReader.GetAttribute("target"));
+                this.CollectSingleValueReference(poco, "Source", xmlReader.GetAttribute("source"), xmlReader);
+                this.CollectSingleValueReference(poco, "Target", xmlReader.GetAttribute("target"), xmlReader);
                 poco.Type = xmlReader.GetAttribute("type");
                 {
                     var raw = xmlReader.GetAttribute("visible");
@@ -245,7 +245,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Bendpoints", href);
+                                        this.CollectSingleValueProxy(poco, "Bendpoints", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -260,7 +260,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Element", href);
+                                        this.CollectSingleValueProxy(poco, "Element", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -275,7 +275,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "PersistedChildren", href);
+                                        this.CollectMultiValueProxy(poco, "PersistedChildren", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -290,7 +290,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Source", href);
+                                        this.CollectSingleValueProxy(poco, "Source", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -305,7 +305,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "SourceAnchor", href);
+                                        this.CollectSingleValueProxy(poco, "SourceAnchor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -320,7 +320,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Styles", href);
+                                        this.CollectMultiValueProxy(poco, "Styles", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -335,7 +335,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Target", href);
+                                        this.CollectSingleValueProxy(poco, "Target", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -350,7 +350,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "TargetAnchor", href);
+                                        this.CollectSingleValueProxy(poco, "TargetAnchor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

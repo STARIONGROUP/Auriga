@@ -27,6 +27,11 @@ namespace Auriga.CodeGenerator.Helpers
     /// </summary>
     public static class XmiWriterHelper
     {
+        /// <summary>
+        /// The start of the namespaces of the Eclipse-hosted metamodels (Sirius, GMF and Ecore).
+        /// </summary>
+        private const string EclipseNamespacePrefix = "http://www.eclipse.org/";
+
         private static readonly HashSet<string> ReservedMembers = new(StringComparer.Ordinal) { "Id", "Container" };
 
         /// <summary>
@@ -142,13 +147,32 @@ namespace Auriga.CodeGenerator.Helpers
         /// <summary>
         /// The structural features written as child elements, ordered by member name: the containment
         /// references, plus the multi-valued simple attributes EMF serializes as one child element per
-        /// value rather than as a whitespace-delimited attribute.
+        /// value rather than as a whitespace-delimited attribute. The other references of an Eclipse-hosted
+        /// class (Sirius, GMF) are included too: they are child elements when they refer to another document.
         /// </summary>
         private static List<EStructuralFeature> ElementFeatures(EClass eClass)
         {
             return WriterFeatures(eClass)
-                .Where(f => f is EReference { IsContainment: true } || IsMultiValuedSimpleAttribute(f))
+                .Where(f => f is EReference { IsContainment: true } || IsMultiValuedSimpleAttribute(f) || (f is EReference && IsEclipseHosted(eClass)))
                 .ToList();
+        }
+
+        private static bool IsEclipseHosted(EClass eClass)
+        {
+            return eClass.EPackage?.NsUri?.StartsWith(EclipseNamespacePrefix, StringComparison.Ordinal) == true;
+        }
+
+        /// <summary>
+        /// The expression that gives the target of a single-valued reference: a reference to any object is
+        /// written when that object is an element.
+        /// </summary>
+        private static string ReferenceTarget(EStructuralFeature feature)
+        {
+            var propertyName = MemberName(feature);
+
+            return CSharpType.BaseType(feature.EType) == "object"
+                ? $"poco.{propertyName} as Auriga.Core.IAurigaElement"
+                : $"poco.{propertyName}";
         }
 
         /// <summary>
@@ -201,13 +225,10 @@ namespace Auriga.CodeGenerator.Helpers
             {
                 if (CSharpType.IsCollection(feature))
                 {
-                    return $"WriteReferenceListAttribute(xmlWriter, \"{xmlName}\", poco.{propertyName}, poco, \"{propertyName}\", context);";
+                    return $"this.WriteReferenceListAttribute(xmlWriter, \"{xmlName}\", poco.{propertyName}, poco, \"{propertyName}\", context);";
                 }
 
-                var target = CSharpType.BaseType(feature.EType) == "object"
-                    ? $"poco.{propertyName} as Auriga.Core.IAurigaElement"
-                    : $"poco.{propertyName}";
-                return $"WriteReferenceAttribute(xmlWriter, \"{xmlName}\", {target}, poco, \"{propertyName}\", context);";
+                return $"this.WriteReferenceAttribute(xmlWriter, \"{xmlName}\", {ReferenceTarget(feature)}, poco, \"{propertyName}\", context);";
             }
 
             if (feature.EType is EEnum eEnum)
@@ -290,6 +311,13 @@ namespace Auriga.CodeGenerator.Helpers
                 return CSharpType.BaseType(feature.EType) == "string"
                     ? $"WriteStringListElements(xmlWriter, \"{xmlName}\", poco.{propertyName});"
                     : $"WritePrimitiveListElements(xmlWriter, \"{xmlName}\", poco.{propertyName});";
+            }
+
+            if (feature is EReference { IsContainment: false })
+            {
+                return CSharpType.IsCollection(feature)
+                    ? $"this.WriteReferenceListElements(xmlWriter, \"{xmlName}\", poco.{propertyName}, poco, \"{propertyName}\", context);"
+                    : $"this.WriteReferenceElement(xmlWriter, \"{xmlName}\", {ReferenceTarget(feature)}, poco, \"{propertyName}\", context);";
             }
 
             return CSharpType.IsCollection(feature)

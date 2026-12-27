@@ -124,7 +124,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                 poco.ReqIFName = xmlReader.GetAttribute("ReqIFName");
                 poco.ReqIFPrefix = xmlReader.GetAttribute("ReqIFPrefix");
                 poco.ReqIFText = xmlReader.GetAttribute("ReqIFText");
-                CollectSingleValueReference(poco, "RequirementType", xmlReader.GetAttribute("requirementType"));
+                this.CollectSingleValueReference(poco, "RequirementType", xmlReader.GetAttribute("requirementType"), xmlReader);
                 poco.RequirementTypeProxy = xmlReader.GetAttribute("requirementTypeProxy");
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
@@ -147,7 +147,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedAttributes", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedAttributes", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -162,7 +162,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedExtensions", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedExtensions", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -177,7 +177,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedRelations", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedRelations", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -192,7 +192,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "RequirementType", href);
+                                        this.CollectSingleValueProxy(poco, "RequirementType", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -106,7 +106,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
                 poco.Documentation = xmlReader.GetAttribute("documentation");
-                CollectSingleValueReference(poco, "ImportedMapping", xmlReader.GetAttribute("importedMapping"));
+                this.CollectSingleValueReference(poco, "ImportedMapping", xmlReader.GetAttribute("importedMapping"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("inheritsAncestorFilters");
                     if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
@@ -137,7 +137,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "ConditionnalStyles", href);
+                                        this.CollectMultiValueProxy(poco, "ConditionnalStyles", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -152,7 +152,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ImportedMapping", href);
+                                        this.CollectSingleValueProxy(poco, "ImportedMapping", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
