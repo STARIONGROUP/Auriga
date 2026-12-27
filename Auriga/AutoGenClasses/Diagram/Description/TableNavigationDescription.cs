@@ -31,15 +31,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Viewpoint.Description.Tool.IElementSelectVariable ContainerVariable
         {
             get => this.backingContainerVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingContainerVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingContainerVariable, value);
         }
 
         /// <summary>
@@ -53,15 +45,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Viewpoint.Description.Tool.IContainerViewVariable ContainerViewVariable
         {
             get => this.backingContainerViewVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingContainerViewVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingContainerViewVariable, value);
         }
 
         /// <summary>
@@ -130,15 +114,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Viewpoint.Description.Tool.INameVariable RepresentationNameVariable
         {
             get => this.backingRepresentationNameVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingRepresentationNameVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingRepresentationNameVariable, value);
         }
 
         /// <summary>

@@ -53,15 +53,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Diagram.Description.IEnumLayoutValue Value
         {
             get => this.backingValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingValue, value);
         }
 
         /// <summary>

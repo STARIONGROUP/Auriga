@@ -12,6 +12,7 @@ namespace Auriga.Core
     using System;
     using System.Collections.Generic;
     using System.Collections.ObjectModel;
+    using System.Linq;
 
     /// <summary>
     /// Default <see cref="IContainerList{T}"/> implementation. Every element added is re-parented to the
@@ -57,6 +58,10 @@ namespace Auriga.Core
         /// <exception cref="ArgumentNullException">
         /// thrown when <paramref name="containerList"/> or <paramref name="owner"/> is <c>null</c>
         /// </exception>
+        /// <exception cref="InvalidOperationException">
+        /// thrown when <paramref name="updateContaineeContainer"/> is <c>true</c> and one of the elements is
+        /// <paramref name="owner"/> or contains it; no element has a new container then
+        /// </exception>
         public ContainerList(IContainerList<T> containerList, IAurigaElement owner, bool updateContaineeContainer = false)
             : base(new List<T>(containerList ?? throw new ArgumentNullException(nameof(containerList))))
         {
@@ -65,6 +70,14 @@ namespace Auriga.Core
             if (!updateContaineeContainer)
             {
                 return;
+            }
+
+            for (IAurigaElement? ancestor = this.Owner; ancestor != null; ancestor = ancestor.Container)
+            {
+                if (this.Any(element => ReferenceEquals(element, ancestor)))
+                {
+                    throw new InvalidOperationException($"The element '{ancestor.Id}' cannot be contained in itself, directly or through the elements it contains.");
+                }
             }
 
             foreach (var element in this)
@@ -158,8 +171,9 @@ namespace Auriga.Core
         /// <param name="item">the element to insert</param>
         /// <exception cref="ArgumentNullException">thrown when <paramref name="item"/> is <c>null</c></exception>
         /// <exception cref="InvalidOperationException">
-        /// thrown when <paramref name="item"/> is the <see cref="Owner"/> itself, is already in the list, or
-        /// already belongs to another container (see the ownership-transfer note on the class)
+        /// thrown when <paramref name="item"/> is the <see cref="Owner"/> itself, contains the
+        /// <see cref="Owner"/>, is already in the list, or already belongs to another container (see the
+        /// ownership-transfer note on the class)
         /// </exception>
         protected override void InsertItem(int index, T item)
         {
@@ -183,8 +197,10 @@ namespace Auriga.Core
                 throw new InvalidOperationException($"The item already belongs to another container: {item.Id}. Remove it from its current container before adding it here.");
             }
 
-            base.InsertItem(index, item);
+            // The container is set first: it refuses an element that contains the owner, and the list has to
+            // be unchanged then.
             item.Container = this.Owner;
+            base.InsertItem(index, item);
         }
 
         /// <summary>
@@ -195,8 +211,9 @@ namespace Auriga.Core
         /// <param name="item">the replacement element</param>
         /// <exception cref="ArgumentNullException">thrown when <paramref name="item"/> is <c>null</c></exception>
         /// <exception cref="InvalidOperationException">
-        /// thrown when <paramref name="item"/> is the <see cref="Owner"/> itself, is already at a different
-        /// index, or already belongs to another container (see the ownership-transfer note on the class)
+        /// thrown when <paramref name="item"/> is the <see cref="Owner"/> itself, contains the
+        /// <see cref="Owner"/>, is already at a different index, or already belongs to another container (see
+        /// the ownership-transfer note on the class)
         /// </exception>
         protected override void SetItem(int index, T item)
         {
@@ -222,14 +239,14 @@ namespace Auriga.Core
             }
 
             var replaced = this[index];
+
+            item.Container = this.Owner;
             base.SetItem(index, item);
 
             if (!ReferenceEquals(replaced, item))
             {
                 replaced.Container = null;
             }
-
-            item.Container = this.Owner;
         }
 
         /// <summary>

@@ -28,15 +28,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Diagram.Description.Concern.IConcernSet Concerns
         {
             get => this.backingConcerns;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingConcerns = value;
-            }
+            set => this.SetContainedElement(ref this.backingConcerns, value);
         }
 
         /// <summary>
@@ -75,15 +67,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Viewpoint.Description.Validation.IValidationSet ValidationSet
         {
             get => this.backingValidationSet;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingValidationSet = value;
-            }
+            set => this.SetContainedElement(ref this.backingValidationSet, value);
         }
 
         /// <summary>

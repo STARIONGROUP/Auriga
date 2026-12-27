@@ -90,13 +90,11 @@ namespace Auriga.Xmi.Core.Readers
 
                 if (!xmlReader.IsEmptyElement)
                 {
-                    while (xmlReader.Read())
-                    {
-                        if (xmlReader.NodeType != XmlNodeType.Element)
-                        {
-                            continue;
-                        }
+                    var depth = xmlReader.Depth;
+                    var isOnNextNode = false;
 
+                    while (MoveToNextChildElement(xmlReader, depth, ref isOnNextNode))
+                    {
                         if (this.XmiReaderSettings.UseStrictReading)
                         {
                             throw new NotSupportedException($"EStringToStringMapEntryReader: {xmlReader.LocalName} at line:position {xmlLineInfo?.LineNumber}:{xmlLineInfo?.LinePosition}");

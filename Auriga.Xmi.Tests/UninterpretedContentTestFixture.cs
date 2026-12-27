@@ -38,6 +38,12 @@ namespace Auriga.Xmi.Tests
             "</vp:AddOnConfiguration>" +
             "</org.polarsys.capella.core.data.capellamodeller:Project>";
 
+        private static readonly string[] ExpectedModelRoots = { "se-1", "se-2" };
+
+        private static readonly string[] ExpectedFunctions = { "a", "b", "c", "d" };
+
+        private static readonly int[] ExpectedUninterpretedCounts = { 1, 0, 2, 0 };
+
         private Auriga.Core.IAurigaElement root = null!;
 
         [OneTimeSetUp]
@@ -75,6 +81,56 @@ namespace Auriga.Xmi.Tests
                 // The modelled attributes are not swept up as uninterpreted.
                 Assert.That(this.root.UninterpretedAttributes.Select(a => a.Name), Does.Not.Contain("name"));
                 Assert.That(this.root.UninterpretedAttributes.Select(a => a.Name), Does.Not.Contain("id"));
+            });
+        }
+
+        [TestCase("")]
+        [TestCase("\n  ")]
+        public void Verify_that_the_elements_after_an_unvendored_element_are_read(string whitespace)
+        {
+            var modelRoot = "<ownedModelRoots xsi:type=\"org.polarsys.capella.core.data.capellamodeller:SystemEngineering\" id=\"{0}\"/>";
+            var xml =
+                "<org.polarsys.capella.core.data.capellamodeller:Project " +
+                "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" " +
+                "xmlns:org.polarsys.capella.core.data.capellamodeller=\"http://www.polarsys.org/capella/core/modeller/7.0.0\" " +
+                "xmlns:vp=\"http://example.org/unvendored/viewpoint/1.0\" id=\"project-1\">" +
+                string.Join(whitespace, "<vp:one/>", string.Format(modelRoot, "se-1"), "<vp:two><vp:nested/></vp:two>", "<vp:three/>", string.Format(modelRoot, "se-2"), "<vp:four/>") +
+                "</org.polarsys.capella.core.data.capellamodeller:Project>";
+
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+            var project = XmiReaderBuilder.Create().Build().Read(stream, "uninterpreted").Root;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(project.QueryContainedElements().Select(element => element.Id), Is.EqualTo(ExpectedModelRoots));
+                Assert.That(project.UninterpretedContent, Has.Count.EqualTo(4));
+            });
+        }
+
+        [Test]
+        public void Verify_that_the_elements_after_a_nested_element_that_ends_with_an_unvendored_element_are_read()
+        {
+            const string Function = "<ownedFunctions xsi:type=\"la:LogicalFunction\" id=";
+            const string NestedXml =
+                "<la:LogicalFunction xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" " +
+                "xmlns:la=\"http://www.polarsys.org/capella/core/la/7.0.0\" " +
+                "xmlns:vp=\"http://example.org/unvendored/viewpoint/1.0\" id=\"root\">" +
+                Function + "\"a\"><vp:one/></ownedFunctions>" +
+                Function + "\"b\"/>" +
+                Function + "\"c\"><vp:two/><vp:three/></ownedFunctions>" +
+                "<vp:four/>" +
+                Function + "\"d\"/>" +
+                "</la:LogicalFunction>";
+
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(NestedXml));
+            var function = XmiReaderBuilder.Create().Build().Read(stream, "nested").Root;
+            var children = function.QueryContainedElements().ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(children.Select(element => element.Id), Is.EqualTo(ExpectedFunctions));
+                Assert.That(children.Select(element => element.UninterpretedContent.Count), Is.EqualTo(ExpectedUninterpretedCounts));
+                Assert.That(function.UninterpretedContent, Has.Count.EqualTo(1));
             });
         }
 

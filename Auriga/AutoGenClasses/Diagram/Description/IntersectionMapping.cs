@@ -43,15 +43,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.ICellEditorTool CellEditor
         {
             get => this.backingCellEditor;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCellEditor = value;
-            }
+            set => this.SetContainedElement(ref this.backingCellEditor, value);
         }
 
         /// <summary>
@@ -75,15 +67,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.ICreateCellTool Create
         {
             get => this.backingCreate;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCreate = value;
-            }
+            set => this.SetContainedElement(ref this.backingCreate, value);
         }
 
         /// <summary>
@@ -97,15 +81,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.IBackgroundStyleDescription DefaultBackground
         {
             get => this.backingDefaultBackground;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDefaultBackground = value;
-            }
+            set => this.SetContainedElement(ref this.backingDefaultBackground, value);
         }
 
         /// <summary>
@@ -119,15 +95,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.IForegroundStyleDescription DefaultForeground
         {
             get => this.backingDefaultForeground;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDefaultForeground = value;
-            }
+            set => this.SetContainedElement(ref this.backingDefaultForeground, value);
         }
 
         /// <summary>
@@ -146,15 +114,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.ILabelEditTool DirectEdit
         {
             get => this.backingDirectEdit;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDirectEdit = value;
-            }
+            set => this.SetContainedElement(ref this.backingDirectEdit, value);
         }
 
         /// <summary>

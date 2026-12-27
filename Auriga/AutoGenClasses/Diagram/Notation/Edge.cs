@@ -29,15 +29,7 @@ namespace Auriga.Diagram.Notation
         public Auriga.Diagram.Notation.IBendpoints Bendpoints
         {
             get => this.backingBendpoints;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingBendpoints = value;
-            }
+            set => this.SetContainedElement(ref this.backingBendpoints, value);
         }
 
         /// <summary>
@@ -81,15 +73,7 @@ namespace Auriga.Diagram.Notation
         public Auriga.Diagram.Notation.IAnchor SourceAnchor
         {
             get => this.backingSourceAnchor;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingSourceAnchor = value;
-            }
+            set => this.SetContainedElement(ref this.backingSourceAnchor, value);
         }
 
         /// <summary>
@@ -123,15 +107,7 @@ namespace Auriga.Diagram.Notation
         public Auriga.Diagram.Notation.IAnchor TargetAnchor
         {
             get => this.backingTargetAnchor;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingTargetAnchor = value;
-            }
+            set => this.SetContainedElement(ref this.backingTargetAnchor, value);
         }
 
         /// <summary>

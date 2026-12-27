@@ -13,12 +13,15 @@ namespace Auriga.Xmi.Tests
     using System.Collections.Generic;
     using System.IO;
     using System.Text;
+    using System.Xml;
 
     using Auriga.Xmi.Core;
     using Auriga.Xmi.Core.Cache;
     using Auriga.Xmi.Core.Namespaces;
     using Auriga.Xmi.Core.Readers;
     using Auriga.Xmi.Core.ReferenceResolver;
+
+    using Moq;
 
     using NUnit.Framework;
 
@@ -153,6 +156,36 @@ namespace Auriga.Xmi.Tests
                 Assert.That(result.Elements.Keys, Is.EquivalentTo(MainOnlyElementKeys));
                 Assert.That(result.UnresolvedReferences, Has.One.Property("TargetIdentifier").EqualTo("bad.capellafragment#se-1"));
             });
+        }
+
+        [Test]
+        public void Verify_that_an_invalid_model_exception_from_the_reader_of_a_fragment_stops_the_read()
+        {
+            var main = Path.Combine(this.directory, "invalid-chain.capella");
+            File.WriteAllText(main, MainDocumentReferencing("invalid.capellafragment#se-1"));
+            File.WriteAllText(
+                Path.Combine(this.directory, "invalid.capellafragment"),
+                "<org.polarsys.capella.core.data.capellamodeller:SystemEngineering " +
+                "xmlns:org.polarsys.capella.core.data.capellamodeller=\"" + Modeller + "\" id=\"se-1\"/>");
+
+            var cache = new XmiElementCache();
+            var namespaceResolver = new NamespaceResolver(ModelReaders.AutoGenNamespaceRegistry.NamespaceToPackage);
+            var registry = new WorkspaceProjectRegistry();
+            var generatedFacade = new ModelReaders.XmiReaderFacade(cache, namespaceResolver);
+            var facade = new Mock<IXmiReaderFacade>();
+
+            facade
+                .Setup(mock => mock.QueryElement(It.IsAny<XmlReader>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>()))
+                .Returns((XmlReader xmlReader, string documentName, string namespaceUri, string? typeKey) =>
+                    documentName == "invalid.capellafragment"
+                        ? throw new InvalidModelException("a rule is broken", documentName, "se-1")
+                        : generatedFacade.QueryElement(xmlReader, documentName, namespaceUri, typeKey));
+
+            var reader = new XmiReader(cache, facade.Object, namespaceResolver, new ReferenceResolver(registry), registry);
+
+            Assert.That(
+                () => reader.Read(main),
+                Throws.TypeOf<InvalidModelException>().With.Property(nameof(InvalidModelException.DocumentName)).EqualTo("invalid.capellafragment"));
         }
 
         [Test]

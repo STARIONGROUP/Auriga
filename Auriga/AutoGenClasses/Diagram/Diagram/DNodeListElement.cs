@@ -89,15 +89,7 @@ namespace Auriga.Diagram.Diagram
         public Auriga.Diagram.Diagram.INodeStyle OwnedStyle
         {
             get => this.backingOwnedStyle;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedStyle = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedStyle, value);
         }
 
         /// <summary>

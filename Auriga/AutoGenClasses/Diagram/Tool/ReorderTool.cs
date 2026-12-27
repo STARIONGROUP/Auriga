@@ -48,15 +48,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Sequence.Description.IMessageEndVariable FinishingEndPredecessorAfter
         {
             get => this.backingFinishingEndPredecessorAfter;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingFinishingEndPredecessorAfter = value;
-            }
+            set => this.SetContainedElement(ref this.backingFinishingEndPredecessorAfter, value);
         }
 
         /// <summary>
@@ -70,15 +62,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Sequence.Description.IMessageEndVariable FinishingEndPredecessorBefore
         {
             get => this.backingFinishingEndPredecessorBefore;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingFinishingEndPredecessorBefore = value;
-            }
+            set => this.SetContainedElement(ref this.backingFinishingEndPredecessorBefore, value);
         }
 
         /// <summary>
@@ -117,15 +101,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitialOperation OnEventMovedOperation
         {
             get => this.backingOnEventMovedOperation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOnEventMovedOperation = value;
-            }
+            set => this.SetContainedElement(ref this.backingOnEventMovedOperation, value);
         }
 
         /// <summary>
@@ -144,15 +120,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Sequence.Description.IMessageEndVariable StartingEndPredecessorAfter
         {
             get => this.backingStartingEndPredecessorAfter;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingStartingEndPredecessorAfter = value;
-            }
+            set => this.SetContainedElement(ref this.backingStartingEndPredecessorAfter, value);
         }
 
         /// <summary>
@@ -166,15 +134,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Sequence.Description.IMessageEndVariable StartingEndPredecessorBefore
         {
             get => this.backingStartingEndPredecessorBefore;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingStartingEndPredecessorBefore = value;
-            }
+            set => this.SetContainedElement(ref this.backingStartingEndPredecessorBefore, value);
         }
 
         /// <summary>

@@ -18,6 +18,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Runtime.CompilerServices;
     using System.Xml;
 
     using Auriga.Core;
@@ -388,8 +389,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders
 
         /// <summary>
         /// Registers a document-level <c>xmlns</c> prefix-to-URI binding so an <c>xsi:type</c> prefix can
-        /// be resolved even deep in the tree, where <see cref="XmlReader.LookupNamespace"/> no longer sees
-        /// the root's declarations because of the nested <see cref="XmlReader.ReadSubtree"/> calls.
+        /// be resolved for every element of the document, whatever reader the element is read with.
         /// </summary>
         /// <param name="prefix">the namespace prefix</param>
         /// <param name="namespaceUri">the namespace URI it is bound to</param>
@@ -412,7 +412,8 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders
 
         /// <summary>
         /// Reads the element at the cursor of <paramref name="xmlReader"/> into a typed
-        /// <see cref="IAurigaElement"/>, recursing into contained elements.
+        /// <see cref="IAurigaElement"/>, recursing into contained elements. The reader is left on the end
+        /// tag of the element, or on the element itself when it is empty.
         /// </summary>
         /// <param name="xmlReader">the reader positioned on the element to read</param>
         /// <param name="documentName">the document being read, relative to the model's main file</param>
@@ -422,6 +423,9 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders
         /// <c>xsi:type</c>, or <c>null</c> to resolve the type from <c>xsi:type</c>
         /// </param>
         /// <returns>the instantiated, populated element</returns>
+        /// <exception cref="InsufficientExecutionStackException">
+        /// the document nests its elements too deep for the stack of the current thread
+        /// </exception>
         public IAurigaElement QueryElement(XmlReader xmlReader, string documentName, string namespaceUri, string explicitTypeKey = null)
         {
             var typeKey = explicitTypeKey ?? this.ResolveTypeKey(xmlReader);
@@ -431,9 +435,15 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders
                 throw new InvalidOperationException($"No XMI reader is registered for the type '{typeKey}'.");
             }
 
-            using var subReader = xmlReader.ReadSubtree();
-            subReader.MoveToContent();
-            return factory(subReader, documentName, namespaceUri);
+            // A contained element is read by a nested call, so the stack of the current thread limits how deep
+            // a document can nest its elements.
+            if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
+            {
+                var lineInfo = xmlReader as IXmlLineInfo;
+                throw new InsufficientExecutionStackException($"The document '{documentName}' nests its elements too deep to be read on the current thread: depth {xmlReader.Depth} at line {lineInfo?.LineNumber ?? -1}:{lineInfo?.LinePosition ?? -1}.");
+            }
+
+            return factory(xmlReader, documentName, namespaceUri);
         }
 
         /// <summary>

@@ -16,6 +16,7 @@ namespace Auriga.Xmi.Core.Writers
     using System.Globalization;
     using System.Linq;
     using System.Numerics;
+    using System.Runtime.CompilerServices;
     using System.Xml;
 
     using Microsoft.Extensions.Logging;
@@ -678,6 +679,10 @@ namespace Auriga.Xmi.Core.Writers
         {
             if (IsSameDocument(child, context))
             {
+                // A contained element is written by a nested call, so the stack of the current thread limits
+                // how deep a model can nest its elements.
+                RuntimeHelpers.EnsureSufficientExecutionStack();
+
                 this.Facade.WriteElement(xmlWriter, child, roleName, context);
             }
             else

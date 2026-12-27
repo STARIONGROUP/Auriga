@@ -31,15 +31,7 @@ namespace Auriga.Diagram.Notation
         public Auriga.Diagram.Notation.IBounds CropBound
         {
             get => this.backingCropBound;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCropBound = value;
-            }
+            set => this.SetContainedElement(ref this.backingCropBound, value);
         }
 
         /// <summary>

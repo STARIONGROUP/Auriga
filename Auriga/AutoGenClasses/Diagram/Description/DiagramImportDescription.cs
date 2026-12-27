@@ -43,15 +43,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Diagram.Description.Concern.IConcernSet Concerns
         {
             get => this.backingConcerns;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingConcerns = value;
-            }
+            set => this.SetContainedElement(ref this.backingConcerns, value);
         }
 
         /// <summary>
@@ -80,15 +72,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Diagram.Description.ILayer DefaultLayer
         {
             get => this.backingDefaultLayer;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDefaultLayer = value;
-            }
+            set => this.SetContainedElement(ref this.backingDefaultLayer, value);
         }
 
         /// <summary>
@@ -102,15 +86,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitialOperation DiagramInitialisation
         {
             get => this.backingDiagramInitialisation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDiagramInitialisation = value;
-            }
+            set => this.SetContainedElement(ref this.backingDiagramInitialisation, value);
         }
 
         /// <summary>
@@ -199,15 +175,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Diagram.Description.ILayout Layout
         {
             get => this.backingLayout;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingLayout = value;
-            }
+            set => this.SetContainedElement(ref this.backingLayout, value);
         }
 
         /// <summary>
@@ -276,15 +244,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Diagram.Description.Tool.IToolSection ToolSection
         {
             get => this.backingToolSection;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingToolSection = value;
-            }
+            set => this.SetContainedElement(ref this.backingToolSection, value);
         }
 
         /// <summary>
@@ -298,15 +258,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Viewpoint.Description.Validation.IValidationSet ValidationSet
         {
             get => this.backingValidationSet;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingValidationSet = value;
-            }
+            set => this.SetContainedElement(ref this.backingValidationSet, value);
         }
 
         /// <summary>

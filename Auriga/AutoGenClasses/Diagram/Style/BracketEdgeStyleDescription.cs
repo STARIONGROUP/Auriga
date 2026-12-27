@@ -28,15 +28,7 @@ namespace Auriga.Diagram.Diagram.Description.Style
         public Auriga.Diagram.Diagram.Description.Style.IBeginLabelStyleDescription BeginLabelStyleDescription
         {
             get => this.backingBeginLabelStyleDescription;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingBeginLabelStyleDescription = value;
-            }
+            set => this.SetContainedElement(ref this.backingBeginLabelStyleDescription, value);
         }
 
         /// <summary>
@@ -50,15 +42,7 @@ namespace Auriga.Diagram.Diagram.Description.Style
         public Auriga.Diagram.Diagram.Description.Style.ICenterLabelStyleDescription CenterLabelStyleDescription
         {
             get => this.backingCenterLabelStyleDescription;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCenterLabelStyleDescription = value;
-            }
+            set => this.SetContainedElement(ref this.backingCenterLabelStyleDescription, value);
         }
 
         /// <summary>
@@ -82,15 +66,7 @@ namespace Auriga.Diagram.Diagram.Description.Style
         public Auriga.Diagram.Diagram.Description.Style.IEndLabelStyleDescription EndLabelStyleDescription
         {
             get => this.backingEndLabelStyleDescription;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingEndLabelStyleDescription = value;
-            }
+            set => this.SetContainedElement(ref this.backingEndLabelStyleDescription, value);
         }
 
         /// <summary>

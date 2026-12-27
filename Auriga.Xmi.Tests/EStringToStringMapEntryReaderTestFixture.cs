@@ -131,6 +131,24 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public void Verify_that_the_entry_after_an_entry_with_an_unexpected_child_is_read()
+        {
+            var xml = Xml.Replace("value=\"true\"/>", "value=\"true\"><x/><y><z/></y></details>");
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+
+            var annotation = (Auriga.Diagram.Viewpoint.Description.IDAnnotation)XmiReaderBuilder.Create().Build().Read(stream, "map-entries").Root;
+            var entries = annotation.Details.OfType<IEStringToStringMapEntry>().ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(xml, Does.Contain("<y><z/></y>"));
+                Assert.That(entries, Has.Count.EqualTo(2));
+                Assert.That(entries[0].Value, Is.EqualTo("true"));
+                Assert.That(entries[1].Value, Is.EqualTo("245,245,245"));
+            });
+        }
+
+        [Test]
         public void Verify_that_an_unexpected_child_is_rejected_under_strict_reading()
         {
             var settings = new XmiReaderSettings { UseStrictReading = true };

@@ -26,15 +26,7 @@ namespace Auriga.Model.Requirements
         public Auriga.Model.Requirements.IAttribute DefaultValue
         {
             get => this.backingDefaultValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDefaultValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingDefaultValue, value);
         }
 
         /// <summary>

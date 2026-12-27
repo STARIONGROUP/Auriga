@@ -133,15 +133,7 @@ namespace Auriga.Diagram.Viewpoint.Description
         public Auriga.Diagram.Viewpoint.Description.Validation.IValidationSet ValidationSet
         {
             get => this.backingValidationSet;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingValidationSet = value;
-            }
+            set => this.SetContainedElement(ref this.backingValidationSet, value);
         }
 
         /// <summary>

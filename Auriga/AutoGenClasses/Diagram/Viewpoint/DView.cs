@@ -34,15 +34,7 @@ namespace Auriga.Diagram.Viewpoint
         public Auriga.Diagram.Viewpoint.IMetaModelExtension OwnedExtensions
         {
             get => this.backingOwnedExtensions;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedExtensions = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedExtensions, value);
         }
 
         /// <summary>

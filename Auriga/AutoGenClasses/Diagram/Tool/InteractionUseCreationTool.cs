@@ -33,15 +33,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Sequence.Description.ICoveredLifelinesVariable CoveredLifelines
         {
             get => this.backingCoveredLifelines;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCoveredLifelines = value;
-            }
+            set => this.SetContainedElement(ref this.backingCoveredLifelines, value);
         }
 
         /// <summary>
@@ -80,15 +72,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Sequence.Description.IMessageEndVariable FinishingEndPredecessor
         {
             get => this.backingFinishingEndPredecessor;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingFinishingEndPredecessor = value;
-            }
+            set => this.SetContainedElement(ref this.backingFinishingEndPredecessor, value);
         }
 
         /// <summary>
@@ -112,15 +96,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitialNodeCreationOperation InitialOperation
         {
             get => this.backingInitialOperation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingInitialOperation = value;
-            }
+            set => this.SetContainedElement(ref this.backingInitialOperation, value);
         }
 
         /// <summary>
@@ -154,15 +130,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Sequence.Description.IMessageEndVariable StartingEndPredecessor
         {
             get => this.backingStartingEndPredecessor;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingStartingEndPredecessor = value;
-            }
+            set => this.SetContainedElement(ref this.backingStartingEndPredecessor, value);
         }
 
         /// <summary>
@@ -176,15 +144,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Diagram.Description.Tool.INodeCreationVariable Variable
         {
             get => this.backingVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingVariable, value);
         }
 
         /// <summary>
@@ -198,15 +158,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IContainerViewVariable ViewVariable
         {
             get => this.backingViewVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingViewVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingViewVariable, value);
         }
 
         /// <summary>

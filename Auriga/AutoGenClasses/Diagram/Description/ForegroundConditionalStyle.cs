@@ -31,15 +31,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.IForegroundStyleDescription Style
         {
             get => this.backingStyle;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingStyle = value;
-            }
+            set => this.SetContainedElement(ref this.backingStyle, value);
         }
 
         /// <summary>

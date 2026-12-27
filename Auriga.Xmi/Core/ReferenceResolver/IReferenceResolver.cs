@@ -27,6 +27,9 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         /// </summary>
         /// <param name="cache">the cache holding all instantiated elements</param>
         /// <returns>the dangling references; empty when every reference resolved</returns>
+        /// <exception cref="InvalidModelException">
+        /// an element refers, as its content, to an element it cannot contain, such as one that contains it
+        /// </exception>
         IReadOnlyList<UnresolvedReference> Resolve(IXmiElementCache cache);
     }
 }

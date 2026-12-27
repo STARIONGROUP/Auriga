@@ -91,6 +91,38 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public void Verify_that_the_details_after_an_unexpected_child_are_read()
+        {
+            var xml = Xml.Replace("xmi:id=\"annotation-1\">", "xmi:id=\"annotation-1\"><x/><y><z/></y>");
+            using var stream = new MemoryStream(Encoding.UTF8.GetBytes(xml));
+
+            var customData = (Auriga.Diagram.Viewpoint.IDAnalysisCustomData)XmiReaderBuilder.Create().Build().Read(stream, "annotations").Root;
+            var entries = ((IEAnnotation)customData.Data!).Details.OfType<IEStringToStringMapEntry>().ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(xml, Does.Contain("<y><z/></y>"));
+                Assert.That(entries, Has.Count.EqualTo(2));
+            });
+        }
+
+        [Test]
+        public void Verify_that_the_reader_stops_at_the_end_tag_of_the_annotation()
+        {
+            using var xmlReader = XmlReader.Create(new StringReader(
+                "<parent><eAnnotations source=\"s\"><x/><y><z/></y></eAnnotations><next/></parent>"));
+            xmlReader.ReadToFollowing("eAnnotations");
+
+            CreateReader().Read(xmlReader, "document", "http://example.org/ns");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(xmlReader.NodeType, Is.EqualTo(XmlNodeType.EndElement));
+                Assert.That(xmlReader.LocalName, Is.EqualTo("eAnnotations"));
+            });
+        }
+
+        [Test]
         public void Verify_that_the_source_attribute_is_read()
         {
             using var xmlReader = XmlReader.Create(new StringReader(

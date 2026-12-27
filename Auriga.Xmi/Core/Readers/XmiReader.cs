@@ -403,7 +403,7 @@ namespace Auriga.Xmi.Core.Readers
                 using var stream = source.OpenRead(fullPath);
                 return this.ReadDocument(stream, documentName);
             }
-            catch (Exception exception) when (!isMain)
+            catch (Exception exception) when (!isMain && exception is not InvalidModelException and not InsufficientExecutionStackException)
             {
                 this.logger.LogWarning(exception, "Failed to load fragment document {Document}", documentName);
                 return null;
@@ -549,15 +549,12 @@ namespace Auriga.Xmi.Core.Readers
 
         /// <summary>
         /// Registers every <c>xmlns</c> prefix-to-URI binding declared on the document with the facade, so
-        /// an <c>xsi:type</c> prefix still resolves deep in the tree where nested
-        /// <see cref="XmlReader.ReadSubtree"/> readers no longer expose the root's declarations.
+        /// an <c>xsi:type</c> prefix resolves for every element of the document.
         /// </summary>
         /// <param name="xmlReader">the reader positioned on the document root</param>
         private void RegisterDocumentNamespaces(XmlReader xmlReader)
         {
-            // Capella declares every package namespace on the root element. Capture them once here, while
-            // the reader still has the full namespace scope, so xsi:type prefixes resolve deep in the tree
-            // where nested ReadSubtree readers no longer expose the root declarations.
+            // Capella declares every package namespace on the root element, so they are captured once here.
             if (xmlReader is IXmlNamespaceResolver resolver)
             {
                 foreach (var binding in resolver.GetNamespacesInScope(XmlNamespaceScope.All))

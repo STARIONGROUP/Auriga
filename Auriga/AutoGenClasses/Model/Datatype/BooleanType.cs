@@ -144,15 +144,7 @@ namespace Auriga.Model.Information.Datatype
         public Auriga.Model.Information.Datavalue.IAbstractBooleanValue OwnedDefaultValue
         {
             get => this.backingOwnedDefaultValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedDefaultValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedDefaultValue, value);
         }
 
         /// <summary>

@@ -93,13 +93,11 @@ namespace Auriga.Xmi.Core.Readers
 
                 if (!xmlReader.IsEmptyElement)
                 {
-                    while (xmlReader.Read())
-                    {
-                        if (xmlReader.NodeType != XmlNodeType.Element)
-                        {
-                            continue;
-                        }
+                    var depth = xmlReader.Depth;
+                    var isOnNextNode = false;
 
+                    while (MoveToNextChildElement(xmlReader, depth, ref isOnNextNode))
+                    {
                         switch (xmlReader.LocalName)
                         {
                             case "details":

@@ -43,15 +43,7 @@ namespace Auriga.Diagram.Table
         public Auriga.Diagram.Table.IDCellStyle CurrentStyle
         {
             get => this.backingCurrentStyle;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCurrentStyle = value;
-            }
+            set => this.SetContainedElement(ref this.backingCurrentStyle, value);
         }
 
         /// <summary>

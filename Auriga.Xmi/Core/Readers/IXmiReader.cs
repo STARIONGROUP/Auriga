@@ -18,6 +18,12 @@ namespace Auriga.Xmi.Core.Readers
     /// Reads an XMI document — a Capella <c>.melodymodeller</c> / <c>.capella</c> semantic model or a
     /// Sirius <c>.aird</c> diagram model — into a fully-typed and reference-resolved Auriga object graph.
     /// </summary>
+    /// <remarks>
+    /// A read stops with an <see cref="InvalidModelException"/> when the model breaks a rule, such as an
+    /// element that contains itself, and with an <see cref="System.InsufficientExecutionStackException"/> when
+    /// a document nests its elements too deep for the stack of the current thread. Both also apply to the
+    /// fragments and libraries; a fragment that cannot be read for another reason is logged and left out.
+    /// </remarks>
     public interface IXmiReader
     {
         /// <summary>

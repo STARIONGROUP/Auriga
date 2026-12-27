@@ -164,15 +164,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.Datavalue.IDataValue OwnedDefaultValue
         {
             get => this.backingOwnedDefaultValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedDefaultValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedDefaultValue, value);
         }
 
         /// <summary>
@@ -206,15 +198,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.Datavalue.INumericValue OwnedMaxCard
         {
             get => this.backingOwnedMaxCard;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedMaxCard = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedMaxCard, value);
         }
 
         /// <summary>
@@ -228,15 +212,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.Datavalue.INumericValue OwnedMaxLength
         {
             get => this.backingOwnedMaxLength;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedMaxLength = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedMaxLength, value);
         }
 
         /// <summary>
@@ -250,15 +226,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.Datavalue.IDataValue OwnedMaxValue
         {
             get => this.backingOwnedMaxValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedMaxValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedMaxValue, value);
         }
 
         /// <summary>
@@ -282,15 +250,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.Datavalue.INumericValue OwnedMinCard
         {
             get => this.backingOwnedMinCard;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedMinCard = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedMinCard, value);
         }
 
         /// <summary>
@@ -304,15 +264,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.Datavalue.INumericValue OwnedMinLength
         {
             get => this.backingOwnedMinLength;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedMinLength = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedMinLength, value);
         }
 
         /// <summary>
@@ -326,15 +278,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.Datavalue.IDataValue OwnedMinValue
         {
             get => this.backingOwnedMinValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedMinValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedMinValue, value);
         }
 
         /// <summary>
@@ -348,15 +292,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.Datavalue.IDataValue OwnedNullValue
         {
             get => this.backingOwnedNullValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedNullValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedNullValue, value);
         }
 
         /// <summary>

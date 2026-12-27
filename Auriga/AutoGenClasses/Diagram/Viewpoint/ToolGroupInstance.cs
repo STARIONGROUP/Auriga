@@ -36,15 +36,7 @@ namespace Auriga.Diagram.Viewpoint
         public Auriga.Core.IAurigaElement Group
         {
             get => this.backingGroup;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingGroup = value;
-            }
+            set => this.SetContainedElement(ref this.backingGroup, value);
         }
 
         /// <summary>

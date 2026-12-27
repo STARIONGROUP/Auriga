@@ -124,15 +124,7 @@ namespace Auriga.Model.Information.Datavalue
         public Auriga.Model.Information.Datavalue.IDataValue OwnedValue
         {
             get => this.backingOwnedValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedValue, value);
         }
 
         /// <summary>

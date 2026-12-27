@@ -216,15 +216,7 @@ namespace Auriga.CodeGenerator.Helpers
                 return $"public {type} {name}\n" +
                        $"        {{\n" +
                        $"            get => this.{field};\n" +
-                       $"            set\n" +
-                       $"            {{\n" +
-                       $"                if (value != null)\n" +
-                       $"                {{\n" +
-                       $"                    value.Container = this;\n" +
-                       $"                }}\n" +
-                       $"\n" +
-                       $"                this.{field} = value;\n" +
-                       $"            }}\n" +
+                       $"            set => this.SetContainedElement(ref this.{field}, value);\n" +
                        $"        }}\n\n" +
                        $"        /// <summary>\n" +
                        $"        /// Backing field for <see cref=\"{name}\"/>.\n" +

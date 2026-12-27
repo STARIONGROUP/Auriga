@@ -154,15 +154,7 @@ namespace Auriga.Model.Information.Datavalue
         public Auriga.Model.Information.Datavalue.IDataValue OwnedOperand
         {
             get => this.backingOwnedOperand;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedOperand = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedOperand, value);
         }
 
         /// <summary>

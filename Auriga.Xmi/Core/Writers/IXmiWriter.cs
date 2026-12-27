@@ -22,7 +22,8 @@ namespace Auriga.Xmi.Core.Writers
         /// preserving the fragment layout: elements are partitioned by their
         /// <see cref="IAurigaElement.SourceDocument"/>, the main document is written to
         /// <paramref name="mainFilePath"/> and every fragment to a sibling path relative to it, with
-        /// cross-document references serialized as relative <c>href</c>s.
+        /// cross-document references serialized as relative <c>href</c>s. No file is created or replaced when
+        /// the model cannot be written.
         /// </summary>
         /// <param name="root">the root of the object graph (e.g. the <c>capellamodeller:Project</c>)</param>
         /// <param name="mainFilePath">the path of the main semantic file to write</param>

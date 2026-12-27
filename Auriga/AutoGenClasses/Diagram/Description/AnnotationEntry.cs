@@ -26,15 +26,7 @@ namespace Auriga.Diagram.Viewpoint.Description
         public Auriga.Core.IAurigaElement Data
         {
             get => this.backingData;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingData = value;
-            }
+            set => this.SetContainedElement(ref this.backingData, value);
         }
 
         /// <summary>

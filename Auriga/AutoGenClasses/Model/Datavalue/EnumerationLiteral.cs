@@ -59,15 +59,7 @@ namespace Auriga.Model.Information.Datavalue
         public Auriga.Model.Information.Datavalue.IDataValue DomainValue
         {
             get => this.backingDomainValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDomainValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingDomainValue, value);
         }
 
         /// <summary>

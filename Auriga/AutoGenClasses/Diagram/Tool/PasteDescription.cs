@@ -26,15 +26,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IContainerViewVariable ContainerView
         {
             get => this.backingContainerView;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingContainerView = value;
-            }
+            set => this.SetContainedElement(ref this.backingContainerView, value);
         }
 
         /// <summary>
@@ -48,15 +40,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IElementVariable CopiedElement
         {
             get => this.backingCopiedElement;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCopiedElement = value;
-            }
+            set => this.SetContainedElement(ref this.backingCopiedElement, value);
         }
 
         /// <summary>
@@ -70,15 +54,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IElementViewVariable CopiedView
         {
             get => this.backingCopiedView;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCopiedView = value;
-            }
+            set => this.SetContainedElement(ref this.backingCopiedView, value);
         }
 
         /// <summary>
@@ -117,15 +93,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitialOperation InitialOperation
         {
             get => this.backingInitialOperation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingInitialOperation = value;
-            }
+            set => this.SetContainedElement(ref this.backingInitialOperation, value);
         }
 
         /// <summary>

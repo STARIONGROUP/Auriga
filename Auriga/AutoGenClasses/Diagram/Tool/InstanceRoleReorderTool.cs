@@ -53,15 +53,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitialOperation InstanceRoleMoved
         {
             get => this.backingInstanceRoleMoved;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingInstanceRoleMoved = value;
-            }
+            set => this.SetContainedElement(ref this.backingInstanceRoleMoved, value);
         }
 
         /// <summary>
@@ -100,15 +92,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IElementVariable PredecessorAfter
         {
             get => this.backingPredecessorAfter;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingPredecessorAfter = value;
-            }
+            set => this.SetContainedElement(ref this.backingPredecessorAfter, value);
         }
 
         /// <summary>
@@ -122,15 +106,7 @@ namespace Auriga.Diagram.Sequence.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IElementVariable PredecessorBefore
         {
             get => this.backingPredecessorBefore;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingPredecessorBefore = value;
-            }
+            set => this.SetContainedElement(ref this.backingPredecessorBefore, value);
         }
 
         /// <summary>

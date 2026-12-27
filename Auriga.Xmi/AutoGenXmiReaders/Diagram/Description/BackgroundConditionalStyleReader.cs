@@ -111,13 +111,11 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
 
                 if (!xmlReader.IsEmptyElement)
                 {
-                    while (xmlReader.Read())
-                    {
-                        if (xmlReader.NodeType != XmlNodeType.Element)
-                        {
-                            continue;
-                        }
+                    var depth = xmlReader.Depth;
+                    var isOnNextNode = false;
 
+                    while (MoveToNextChildElement(xmlReader, depth, ref isOnNextNode))
+                    {
                         switch (xmlReader.LocalName)
                         {
                             case "style":
@@ -145,6 +143,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                 // vendor, say — so it is retained verbatim rather than discarded, and the
                                 // writer re-emits it unchanged.
                                 this.CaptureUninterpretedElement(poco, xmlReader);
+                                isOnNextNode = true;
                                 break;
                         }
                     }

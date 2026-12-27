@@ -9,7 +9,9 @@
 
 namespace Auriga.Core
 {
+    using System;
     using System.Collections.Generic;
+    using System.Linq;
 
     /// <summary>
     /// The hand-written base class of every generated concrete element, in any Auriga object model
@@ -21,6 +23,11 @@ namespace Auriga.Core
     public abstract class AurigaElement : IAurigaElement
     {
         /// <summary>
+        /// The backing field of <see cref="Container"/>.
+        /// </summary>
+        private IAurigaElement? container;
+
+        /// <summary>
         /// Gets or sets the <c>xmi:id</c> of the element.
         /// </summary>
         public string? Id { get; set; }
@@ -28,7 +35,25 @@ namespace Auriga.Core
         /// <summary>
         /// Gets or sets the element that contains this element, or <c>null</c> when this element is a root.
         /// </summary>
-        public IAurigaElement? Container { get; set; }
+        /// <exception cref="InvalidOperationException">
+        /// the element is set as its own container, directly or through the elements it contains
+        /// </exception>
+        public IAurigaElement? Container
+        {
+            get => this.container;
+            set
+            {
+                for (var ancestor = value; ancestor != null; ancestor = ancestor.Container)
+                {
+                    if (ReferenceEquals(ancestor, this))
+                    {
+                        throw new InvalidOperationException($"The element '{this.Id}' cannot be contained in itself, directly or through the elements it contains.");
+                    }
+                }
+
+                this.container = value;
+            }
+        }
 
         /// <summary>
         /// Gets or sets the document the element was read from, relative to the model's main file — the
@@ -100,16 +125,77 @@ namespace Auriga.Core
         /// Gets every element in this element's containment subtree — all descendants, depth-first.
         /// </summary>
         /// <returns>the transitive containment closure of this element</returns>
+        /// <exception cref="InvalidOperationException">an element turns out to be contained in itself</exception>
         public IEnumerable<IAurigaElement> QueryAllContainedElements()
         {
-            foreach (var child in this.QueryContainedElements())
-            {
-                yield return child;
+            // The path from this element to the current one is kept here instead of on the call stack, so the
+            // depth of the model does not matter.
+            var path = new Stack<(IAurigaElement Element, IEnumerator<IAurigaElement> Children)>();
+            path.Push((this, this.QueryContainedElements().GetEnumerator()));
 
-                foreach (var descendant in child.QueryAllContainedElements())
+            try
+            {
+                while (path.Count > 0)
                 {
-                    yield return descendant;
+                    var (parent, children) = path.Peek();
+
+                    if (!children.MoveNext())
+                    {
+                        path.Pop();
+                        children.Dispose();
+                        continue;
+                    }
+
+                    var child = children.Current;
+
+                    // The containers of an element never form a loop, so a loop has a child in it whose
+                    // container is another element: one that was given a new container without being removed
+                    // from the old one.
+                    if (!ReferenceEquals(child.Container, parent) && path.Any(ancestor => ReferenceEquals(ancestor.Element, child)))
+                    {
+                        throw new InvalidOperationException($"The element '{child.Id}' is contained in itself, through the elements it contains.");
+                    }
+
+                    yield return child;
+
+                    path.Push((child, child.QueryContainedElements().GetEnumerator()));
                 }
+            }
+            finally
+            {
+                foreach (var (_, children) in path)
+                {
+                    children.Dispose();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Sets a single-valued containment property: the new value gets this element as its container, and
+        /// the value it replaces no longer has it.
+        /// </summary>
+        /// <typeparam name="T">the type of the property</typeparam>
+        /// <param name="field">the backing field of the property</param>
+        /// <param name="value">the new value, or <c>null</c></param>
+        /// <exception cref="InvalidOperationException">
+        /// <paramref name="value"/> contains this element; the property is then unchanged
+        /// </exception>
+        private protected void SetContainedElement<T>(ref T? field, T? value)
+            where T : class, IAurigaElement
+        {
+            if (value != null)
+            {
+                value.Container = this;
+            }
+
+            var replaced = field;
+            field = value;
+
+            if (replaced != null
+                && ReferenceEquals(replaced.Container, this)
+                && !this.QueryContainedElements().Any(element => ReferenceEquals(element, replaced)))
+            {
+                replaced.Container = null;
             }
         }
     }

@@ -99,15 +99,7 @@ namespace Auriga.Diagram.Sequence
         public Auriga.Diagram.Diagram.IFilterVariableHistory FilterVariableHistory
         {
             get => this.backingFilterVariableHistory;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingFilterVariableHistory = value;
-            }
+            set => this.SetContainedElement(ref this.backingFilterVariableHistory, value);
         }
 
         /// <summary>

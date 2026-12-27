@@ -63,15 +63,7 @@ namespace Auriga.Diagram.Diagram.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitialNodeCreationOperation InitialOperation
         {
             get => this.backingInitialOperation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingInitialOperation = value;
-            }
+            set => this.SetContainedElement(ref this.backingInitialOperation, value);
         }
 
         /// <summary>
@@ -110,15 +102,7 @@ namespace Auriga.Diagram.Diagram.Description.Tool
         public Auriga.Diagram.Diagram.Description.Tool.INodeCreationVariable Variable
         {
             get => this.backingVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingVariable, value);
         }
 
         /// <summary>
@@ -132,15 +116,7 @@ namespace Auriga.Diagram.Diagram.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IContainerViewVariable ViewVariable
         {
             get => this.backingViewVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingViewVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingViewVariable, value);
         }
 
         /// <summary>
