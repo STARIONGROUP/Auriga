@@ -12,6 +12,8 @@ namespace Auriga.Xmi.Core
     using Auriga.Core;
     using System;
     using System.Collections.Generic;
+    using System.IO;
+    using System.Linq;
 
     /// <summary>
     /// Parses and resolves the reference tokens collected while reading, shared by the reference resolver
@@ -96,7 +98,10 @@ namespace Auriga.Xmi.Core
         /// Resolves an <c>href</c> document path, relative to the referring document, to the canonical
         /// document name used as the source of the referenced elements: URL-decoded, forward-slashed,
         /// <c>..</c>-collapsed and relative to the model's main file — the same form as
-        /// <see cref="IAurigaElement.SourceDocument"/>.
+        /// <see cref="IAurigaElement.SourceDocument"/>. A <c>..</c> that climbs above the main file's folder
+        /// is kept, as in <c>../frag/x.capellafragment</c>. A path that climbs above that folder and comes
+        /// back into it keeps the folder's name, which is not known here; see
+        /// <see cref="WorkspaceProjectRegistry.NameDocument"/>.
         /// </summary>
         /// <param name="referringDocument">the document the reference is written in</param>
         /// <param name="documentPath">the (URL-encoded) document part of the href</param>
@@ -119,11 +124,11 @@ namespace Auriga.Xmi.Core
                     continue;
                 }
 
-                if (segment == ".." && segments.Count > 0)
+                if (segment == ".." && segments.Count > 0 && segments[segments.Count - 1] != "..")
                 {
                     segments.RemoveAt(segments.Count - 1);
                 }
-                else if (segment != "..")
+                else
                 {
                     segments.Add(segment);
                 }
@@ -140,18 +145,41 @@ namespace Auriga.Xmi.Core
         /// </summary>
         /// <param name="fromDocument">the canonical name of the referring document</param>
         /// <param name="toDocument">the canonical name of the target document</param>
+        /// <param name="mainDirectory">
+        /// the absolute path of the main file's folder, or <c>null</c> when it is not known. It is only needed
+        /// to refer from a document above that folder to one in it, or closer to it: the path back down
+        /// names the folder
+        /// </param>
         /// <returns>the URL-encoded relative document path, without the <c>#id</c></returns>
-        public static string Relativize(string? fromDocument, string toDocument)
+        /// <exception cref="InvalidOperationException">thrown when the path needs the name of a folder that <paramref name="mainDirectory"/> does not give</exception>
+        public static string Relativize(string? fromDocument, string toDocument, string? mainDirectory = null)
         {
             var fromDirectory = DirectorySegments(fromDocument);
 
             var toSegments = toDocument.Split('/');
-            var toDirectory = new string[toSegments.Length - 1];
-            Array.Copy(toSegments, toDirectory, toDirectory.Length);
+            var toDirectory = DirectorySegments(toDocument);
             var fileName = toSegments[toSegments.Length - 1];
 
+            var fromClimb = fromDirectory.Count(segment => segment == "..");
+            var toClimb = toDirectory.Count(segment => segment == "..");
+
+            if (fromClimb > toClimb)
+            {
+                // Name both documents from the folder the referring one climbs to.
+                var folders = FolderNames(mainDirectory);
+
+                if (folders.Length < fromClimb)
+                {
+                    throw new InvalidOperationException($"The path from '{fromDocument}' to '{toDocument}' cannot be determined, because the folder of the main file is not known.");
+                }
+
+                fromDirectory.RemoveRange(0, fromClimb);
+                toDirectory.RemoveRange(0, toClimb);
+                toDirectory.InsertRange(0, folders.Skip(folders.Length - fromClimb).Take(fromClimb - toClimb));
+            }
+
             var common = 0;
-            while (common < fromDirectory.Count && common < toDirectory.Length &&
+            while (common < fromDirectory.Count && common < toDirectory.Count &&
                    string.Equals(fromDirectory[common], toDirectory[common], StringComparison.Ordinal))
             {
                 common++;
@@ -163,7 +191,7 @@ namespace Auriga.Xmi.Core
                 parts.Add("..");
             }
 
-            for (var i = common; i < toDirectory.Length; i++)
+            for (var i = common; i < toDirectory.Count; i++)
             {
                 parts.Add(Uri.EscapeDataString(toDirectory[i]));
             }
@@ -171,6 +199,23 @@ namespace Auriga.Xmi.Core
             parts.Add(Uri.EscapeDataString(fileName));
 
             return string.Join("/", parts);
+        }
+
+        /// <summary>
+        /// Gets the names of the folders that lead to a directory, from the root down.
+        /// </summary>
+        /// <param name="directory">the absolute path of the directory, or <c>null</c></param>
+        /// <returns>the names; none when the directory is not known</returns>
+        private static string[] FolderNames(string? directory)
+        {
+            if (string.IsNullOrEmpty(directory))
+            {
+                return Array.Empty<string>();
+            }
+
+            var root = Path.GetPathRoot(directory) ?? string.Empty;
+
+            return directory!.Substring(root.Length).Split(new[] { Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar }, StringSplitOptions.RemoveEmptyEntries);
         }
 
         private static List<string> DirectorySegments(string? document)

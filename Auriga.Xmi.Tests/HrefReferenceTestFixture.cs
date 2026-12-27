@@ -9,6 +9,8 @@
 
 namespace Auriga.Xmi.Tests
 {
+    using System.IO;
+
     using Auriga.Xmi.Core;
     using NUnit.Framework;
 
@@ -92,11 +94,17 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
-        public void Verify_that_canonicalize_ignores_a_parent_traversal_past_the_root()
+        public void Verify_that_canonicalize_keeps_a_parent_traversal_past_the_main_folder()
         {
-            var canonical = HrefReference.Canonicalize(null, "../x.capella");
-
-            Assert.That(canonical, Is.EqualTo("x.capella"));
+            Assert.Multiple(() =>
+            {
+                Assert.That(HrefReference.Canonicalize(null, "../x.capella"), Is.EqualTo("../x.capella"));
+                Assert.That(HrefReference.Canonicalize("m.capella", "../../frag/x.capellafragment"), Is.EqualTo("../../frag/x.capellafragment"));
+                Assert.That(HrefReference.Canonicalize("fragments/a.capellafragment", "../../frag/x.capellafragment"), Is.EqualTo("../frag/x.capellafragment"));
+                Assert.That(HrefReference.Canonicalize("../frag/x.capellafragment", "y.capellafragment"), Is.EqualTo("../frag/y.capellafragment"));
+                Assert.That(HrefReference.Canonicalize("../frag/x.capellafragment", "../y.capellafragment"), Is.EqualTo("../y.capellafragment"));
+                Assert.That(HrefReference.Canonicalize("../frag/x.capellafragment", "../../y.capellafragment"), Is.EqualTo("../../y.capellafragment"));
+            });
         }
 
         [Test]
@@ -219,6 +227,39 @@ namespace Auriga.Xmi.Tests
             var canonical = HrefReference.Canonicalize(from, relative);
 
             Assert.That(canonical, Is.EqualTo(to));
+        }
+
+        [TestCase("m.capella", "../frag/x.capellafragment", "../frag/x.capellafragment")]
+        [TestCase("fragments/a.capellafragment", "../frag/x.capellafragment", "../../frag/x.capellafragment")]
+        [TestCase("../frag/x.capellafragment", "../frag/y.capellafragment", "y.capellafragment")]
+        [TestCase("../frag/x.capellafragment", "../other/y.capellafragment", "../other/y.capellafragment")]
+        [TestCase("../frag/x.capellafragment", "../../y.capellafragment", "../../y.capellafragment")]
+        public void Verify_that_a_path_above_the_main_folder_round_trips(string from, string to, string expected)
+        {
+            var relative = HrefReference.Relativize(from, to);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(relative, Is.EqualTo(expected));
+                Assert.That(HrefReference.Canonicalize(from, relative), Is.EqualTo(to));
+            });
+        }
+
+        [TestCase("../frag/x.capellafragment", "m.capella", "../my%20model/m.capella")]
+        [TestCase("../frag/x.capellafragment", "fragments/a.capellafragment", "../my%20model/fragments/a.capellafragment")]
+        [TestCase("../../x.capellafragment", "m.capella", "ws/my%20model/m.capella")]
+        [TestCase("../../x.capellafragment", "../lib/y.capella", "ws/lib/y.capella")]
+        public void Verify_that_a_path_back_into_the_main_folder_names_that_folder(string from, string to, string expected)
+        {
+            var mainDirectory = Path.Combine(Path.GetTempPath(), "ws", "my model");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(HrefReference.Relativize(from, to, mainDirectory), Is.EqualTo(expected));
+                Assert.That(HrefReference.Relativize(from, to, mainDirectory + Path.DirectorySeparatorChar), Is.EqualTo(expected));
+                Assert.That(() => HrefReference.Relativize(from, to), Throws.InvalidOperationException, "the folder is not known");
+                Assert.That(() => HrefReference.Relativize(from, to, Path.GetPathRoot(mainDirectory)), Throws.InvalidOperationException, "there is no folder above the root");
+            });
         }
     }
 }

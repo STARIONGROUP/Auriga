@@ -21,5 +21,11 @@ namespace Auriga.Xmi.Core.Writers
         /// (e.g. <c>sysmodel.capella</c> or <c>fragments/SA.capellafragment</c>).
         /// </summary>
         string DocumentName { get; }
+
+        /// <summary>
+        /// Gets the absolute path of the folder the model's main file is written to, or <c>null</c> when it
+        /// is not known. A document above that folder needs it to refer to one inside it.
+        /// </summary>
+        string? MainDirectory => null;
     }
 }

@@ -195,6 +195,24 @@ namespace Auriga.Xmi.Core
         }
 
         /// <summary>
+        /// Resolves an <c>href</c> document path, relative to the referring document, to the name of the
+        /// document it points to: relative to the anchor, as the reader tags the elements it loads. A path
+        /// that climbs above the anchor and comes back into it, such as the reference to the main file from
+        /// a fragment beside its folder, gives the same name as a path that never left it.
+        /// </summary>
+        /// <param name="referringDocument">the name of the document the reference is written in</param>
+        /// <param name="documentPath">the (URL-encoded) document part of the href</param>
+        /// <returns>the canonical document name</returns>
+        internal string NameDocument(string? referringDocument, string documentPath)
+        {
+            var name = HrefReference.Canonicalize(referringDocument, documentPath);
+
+            return string.IsNullOrEmpty(this.anchorDirectory) || !name.StartsWith("../", StringComparison.Ordinal)
+                ? name
+                : this.source.GetRelativePath(this.anchorDirectory!, this.source.GetFullPath(this.source.Combine(this.anchorDirectory!, name)));
+        }
+
+        /// <summary>
         /// Looks up a project folder by declared name, preferring an explicit registration and falling back
         /// to the (lazily performed) sibling scan.
         /// </summary>

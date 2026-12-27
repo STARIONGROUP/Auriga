@@ -199,7 +199,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         /// Builds the document-scoped cache key (<c>documentName#id</c>) for a collected reference token,
         /// following uml4net's rule: a token that names another document is resolved against that document;
         /// a bare intra-document reference is qualified with the owner's own document. The document part of
-        /// an <c>href</c> is resolved relative to the owner's document (via <see cref="HrefReference"/>), so
+        /// an <c>href</c> is resolved relative to the owner's document (via <see cref="WorkspaceProjectRegistry.NameDocument"/>), so
         /// the same target yields the same key no matter which document — at whatever directory depth —
         /// referenced it (the fragment→fragment / back-to-main case).
         /// </summary>
@@ -223,7 +223,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
             }
             else
             {
-                document = HrefReference.Canonicalize(owner.SourceDocument, documentPath);
+                document = this.workspaceRegistry.NameDocument(owner.SourceDocument, documentPath);
             }
 
             return XmiElementCache.Key(document, id);

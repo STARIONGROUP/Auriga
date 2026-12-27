@@ -185,11 +185,11 @@ namespace Auriga.Xmi.Core.Writers
 
             if (documentRoots.Count > 1 || IsAirdFamilyDocument(documentName))
             {
-                this.WriteWrapperDocument(documentRoots, stream, documentName);
+                this.WriteWrapperDocument(documentRoots, stream, documentName, mainDirectory);
             }
             else
             {
-                this.WriteDocument(documentRoots[0], stream, documentName);
+                this.WriteDocument(documentRoots[0], stream, documentName, mainDirectory);
             }
         }
 
@@ -203,7 +203,23 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="documentName">the document's canonical name, relative to the main file</param>
         /// <exception cref="ArgumentNullException"><paramref name="documentRoot"/> or <paramref name="stream"/> is <c>null</c></exception>
         /// <exception cref="ArgumentException"><paramref name="documentName"/> is <c>null</c> or empty</exception>
+        /// <exception cref="InvalidOperationException">
+        /// the document lies above the main file's folder and refers to a document inside it: the name of
+        /// that folder is not known here. <see cref="Write(IAurigaElement, string)"/> does know it
+        /// </exception>
         public void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName)
+        {
+            this.WriteDocument(documentRoot, stream, documentName, null);
+        }
+
+        /// <summary>
+        /// Writes a single document to a stream, with the folder of the main file when it is known.
+        /// </summary>
+        /// <param name="documentRoot">the root element of the document</param>
+        /// <param name="stream">the stream to write to</param>
+        /// <param name="documentName">the document's canonical name, relative to the main file</param>
+        /// <param name="mainDirectory">the absolute path of the folder the main file is written to, or <c>null</c></param>
+        private void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName, string? mainDirectory)
         {
             if (documentRoot == null)
             {
@@ -242,7 +258,7 @@ namespace Auriga.Xmi.Core.Writers
             var namespaces = new SortedDictionary<string, string>(StringComparer.Ordinal);
             this.CollectNamespaces(documentRoot, documentName, namespaces);
 
-            var context = new XmiWriteContext(documentName);
+            var context = new XmiWriteContext(documentName, mainDirectory);
 
             if (!string.IsNullOrEmpty(this.settings.VersionComment))
             {
@@ -277,7 +293,8 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="documentRoots">the top-level roots of the document, in write order</param>
         /// <param name="stream">the stream to write to</param>
         /// <param name="documentName">the document's canonical name, relative to the main file</param>
-        private void WriteWrapperDocument(IReadOnlyList<IAurigaElement> documentRoots, Stream stream, string documentName)
+        /// <param name="mainDirectory">the absolute path of the folder the main file is written to</param>
+        private void WriteWrapperDocument(IReadOnlyList<IAurigaElement> documentRoots, Stream stream, string documentName, string mainDirectory)
         {
             var xmlSettings = new XmlWriterSettings
             {
@@ -302,7 +319,7 @@ namespace Auriga.Xmi.Core.Writers
                 this.CollectNamespaces(root, documentName, namespaces);
             }
 
-            var context = new XmiWriteContext(documentName);
+            var context = new XmiWriteContext(documentName, mainDirectory);
 
             if (!string.IsNullOrEmpty(this.settings.VersionComment))
             {

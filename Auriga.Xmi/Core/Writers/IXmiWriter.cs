@@ -48,6 +48,10 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="documentRoot">the root element of the document</param>
         /// <param name="stream">the stream to write to</param>
         /// <param name="documentName">the document's canonical name, relative to the main file</param>
+        /// <exception cref="System.InvalidOperationException">
+        /// thrown when the document lies above the main file's folder and refers to a document inside it: the
+        /// name of that folder is not known here. <see cref="Write(IAurigaElement, string)"/> does know it
+        /// </exception>
         void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName);
     }
 }
