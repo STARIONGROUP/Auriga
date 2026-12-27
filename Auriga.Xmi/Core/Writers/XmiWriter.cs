@@ -99,9 +99,11 @@ namespace Auriga.Xmi.Core.Writers
             // be written leaves the files that are already there as they are.
             var documents = new List<KeyValuePair<string, MemoryStream>>();
 
+            var libraryFolders = QueryLibraryFolders(rootList);
+
             foreach (var group in GroupByDocument(rootList, mainDocument))
             {
-                documents.Add(this.WriteDocumentGroup(group, mainDocument, fullMainPath, mainDirectory));
+                documents.Add(this.WriteDocumentGroup(group, mainDocument, fullMainPath, mainDirectory, libraryFolders));
             }
 
             foreach (var document in documents)
@@ -177,6 +179,84 @@ namespace Auriga.Xmi.Core.Writers
         }
 
         /// <summary>
+        /// Finds the library projects the model refers to, directly or through another library, from the
+        /// <c>platform:/resource</c> references that resolved when it was read.
+        /// </summary>
+        /// <param name="roots">the roots of the object graph</param>
+        /// <returns>
+        /// the folder of each library project, relative to the main file and ending with a slash, with the
+        /// <c>platform:/resource/&lt;projectName&gt;/</c> path that refers to it
+        /// </returns>
+        private static Dictionary<string, string> QueryLibraryFolders(IEnumerable<IAurigaElement> roots)
+        {
+            var folders = new Dictionary<string, string>(StringComparer.Ordinal);
+            var visited = new HashSet<IAurigaElement>(roots);
+            var pending = new Queue<IAurigaElement>(visited);
+
+            while (pending.Count > 0)
+            {
+                // An element without identifiers has no resolved references; asking for them creates the list.
+                var references = Flatten(pending.Dequeue())
+                    .Where(element => element.SingleValueReferencePropertyIdentifiers.Count + element.MultiValueReferencePropertyIdentifiers.Count > 0)
+                    .SelectMany(element => element.ResolvedReferences);
+
+                foreach (var reference in references)
+                {
+                    if (!TryQueryLibraryFolder(reference, out var folder, out var projectPath))
+                    {
+                        continue;
+                    }
+
+                    folders[folder] = projectPath;
+
+                    var libraryRoot = reference.Target;
+                    while (libraryRoot.Container != null)
+                    {
+                        libraryRoot = libraryRoot.Container;
+                    }
+
+                    if (visited.Add(libraryRoot))
+                    {
+                        pending.Enqueue(libraryRoot);
+                    }
+                }
+            }
+
+            return folders;
+        }
+
+        /// <summary>
+        /// Determines the folder of the library project a reference points into.
+        /// </summary>
+        /// <param name="reference">the reference, as it was read</param>
+        /// <param name="folder">the folder of the project, relative to the main file and ending with a slash</param>
+        /// <param name="projectPath">the <c>platform:/resource/&lt;projectName&gt;/</c> path of the project</param>
+        /// <returns>true when the reference points into a library project</returns>
+        private static bool TryQueryLibraryFolder(ResolvedReference reference, out string folder, out string projectPath)
+        {
+            folder = string.Empty;
+            projectPath = string.Empty;
+
+            var documentPath = HrefReference.Parse(reference.Identifier).DocumentPath;
+            var documentName = reference.Target.SourceDocument;
+
+            if (documentName == null || !HrefReference.TryParsePlatformResource(documentPath, out _, out var pathInProject))
+            {
+                return false;
+            }
+
+            var decodedPath = Uri.UnescapeDataString(pathInProject);
+            if (!documentName.EndsWith("/" + decodedPath, StringComparison.Ordinal))
+            {
+                return false;
+            }
+
+            folder = documentName.Substring(0, documentName.Length - decodedPath.Length);
+            projectPath = documentPath.Substring(0, documentPath.Length - pathInProject.Length);
+            return true;
+        }
+
+        /// <summary>
         /// Writes one document's elements to memory, wrapped in an <c>xmi:XMI</c> element when it holds
         /// more than one root or is a Sirius <c>.aird</c> / <c>.airdfragment</c>.
         /// </summary>
@@ -184,8 +264,9 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="mainDocument">the main document's name</param>
         /// <param name="fullMainPath">the absolute path of the main file</param>
         /// <param name="mainDirectory">the directory the main file lives in, which fragments are placed under</param>
+        /// <param name="libraryFolders">the folders of the library projects, with the paths that refer to them</param>
         /// <returns>the path of the document's file, with its content</returns>
-        private KeyValuePair<string, MemoryStream> WriteDocumentGroup(KeyValuePair<string, List<IAurigaElement>> group, string mainDocument, string fullMainPath, string mainDirectory)
+        private KeyValuePair<string, MemoryStream> WriteDocumentGroup(KeyValuePair<string, List<IAurigaElement>> group, string mainDocument, string fullMainPath, string mainDirectory, IReadOnlyDictionary<string, string> libraryFolders)
         {
             var documentName = group.Key;
             var documentRoots = FindDocumentRoots(group.Value, documentName, mainDocument);
@@ -197,11 +278,11 @@ namespace Auriga.Xmi.Core.Writers
 
             if (documentRoots.Count > 1 || IsAirdFamilyDocument(documentName))
             {
-                this.WriteWrapperDocument(documentRoots, stream, documentName, mainDirectory);
+                this.WriteWrapperDocument(documentRoots, stream, documentName, mainDirectory, libraryFolders);
             }
             else
             {
-                this.WriteDocument(documentRoots[0], stream, documentName, mainDirectory);
+                this.WriteDocument(documentRoots[0], stream, documentName, mainDirectory, libraryFolders);
             }
 
             return new KeyValuePair<string, MemoryStream>(path, stream);
@@ -223,7 +304,7 @@ namespace Auriga.Xmi.Core.Writers
         /// </exception>
         public void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName)
         {
-            this.WriteDocument(documentRoot, stream, documentName, null);
+            this.WriteDocument(documentRoot, stream, documentName, null, null);
         }
 
         /// <summary>
@@ -233,7 +314,8 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="stream">the stream to write to</param>
         /// <param name="documentName">the document's canonical name, relative to the main file</param>
         /// <param name="mainDirectory">the absolute path of the folder the main file is written to, or <c>null</c></param>
-        private void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName, string? mainDirectory)
+        /// <param name="libraryFolders">the folders of the library projects, or <c>null</c> to find them from the document</param>
+        private void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName, string? mainDirectory, IReadOnlyDictionary<string, string>? libraryFolders)
         {
             if (documentRoot == null)
             {
@@ -272,7 +354,7 @@ namespace Auriga.Xmi.Core.Writers
             var namespaces = new SortedDictionary<string, string>(StringComparer.Ordinal);
             this.CollectNamespaces(documentRoot, documentName, namespaces);
 
-            var context = new XmiWriteContext(documentName, mainDirectory);
+            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders ?? QueryLibraryFolders(new[] { documentRoot }));
 
             if (!string.IsNullOrEmpty(this.settings.VersionComment))
             {
@@ -308,7 +390,8 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="stream">the stream to write to</param>
         /// <param name="documentName">the document's canonical name, relative to the main file</param>
         /// <param name="mainDirectory">the absolute path of the folder the main file is written to</param>
-        private void WriteWrapperDocument(IReadOnlyList<IAurigaElement> documentRoots, Stream stream, string documentName, string mainDirectory)
+        /// <param name="libraryFolders">the folders of the library projects, with the paths that refer to them</param>
+        private void WriteWrapperDocument(IReadOnlyList<IAurigaElement> documentRoots, Stream stream, string documentName, string mainDirectory, IReadOnlyDictionary<string, string> libraryFolders)
         {
             var xmlSettings = new XmlWriterSettings
             {
@@ -333,7 +416,7 @@ namespace Auriga.Xmi.Core.Writers
                 this.CollectNamespaces(root, documentName, namespaces);
             }
 
-            var context = new XmiWriteContext(documentName, mainDirectory);
+            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders);
 
             if (!string.IsNullOrEmpty(this.settings.VersionComment))
             {

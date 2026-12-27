@@ -20,6 +20,7 @@ that ship no package, so they are not recorded here.
 - [FIX] an element cannot be contained in itself, directly or through the elements it contains: setting IAurigaElement.Container, adding to a containment list or setting a containment property throws an InvalidOperationException, and the model stays as it was
 - [FIX] an element that is replaced in, or removed from, a single-valued containment property no longer has the former owner as its IAurigaElement.Container
 - [FIX] IAurigaElement.QueryAllContainedElements lists the elements of a model of any depth, and throws an InvalidOperationException when an element is contained in itself
+- [CHG] IAurigaElement gains ResolvedReferences, the references that resolved when the element was read, each with the element it resolved to; a class that implements the interface itself must add it
 
 ### mbse.Auriga.Xmi
 
@@ -37,6 +38,11 @@ that ship no package, so they are not recorded here.
 - [CHG] reading or writing a model that nests its elements too deep for the stack of the current thread throws an InsufficientExecutionStackException
 - [CHG] IXmiReaderFacade.QueryElement and the element readers read from the XmlReader they are given instead of from a reader for the element alone. A custom element reader must stop at the end tag of its element
 - [FIX] the element that follows an element of an unknown type is read. It was left out, so it was also missing when the model was written
+- [FIX] a reference that is changed, cleared, added or removed on an element that was read from a file is written by XmiWriter; the original reference was written instead. An unchanged reference, and one that never resolved, is still written as it was read
+- [FIX] XmiWriter no longer refers to a fragment whose content was removed from the model, and still refers to a fragment that could not be read when other fragments beside it could
+- [FIX] a reference that is changed to an element of a library project is written by XmiWriter as platform:/resource/<project>/<path>, the form that is followed when the model is read again, when the model that was read refers to that library directly or through another library
+- [ADD] IXmiWriteContext.QueryLibraryPath, the platform:/resource path that refers to a document of a library project
+- [CHG] an IReferenceResolver of your own must add every reference it resolves to IAurigaElement.ResolvedReferences; otherwise XmiWriter still writes references that were cleared or removed
 - [FIX] XmiWriter.Write creates or replaces the files after the whole model is converted to XML. A model that cannot be written leaves the existing files as they are; they were cut off
 
 ### mbse.Auriga.Reporting
@@ -98,7 +104,7 @@ that ship no package, so they are not recorded here.
 ### mbse.Auriga.Tools
 
 - [ADD] export and list take a .zip archive of a Capella project, with its fragments, library projects and .aird, and read it without extracting it. The main model is looked for from the archive's root; --entry names the .aird, or the project folder that holds it, inside the archive instead. An archive that is not a zip, or holds an entry outside the archive, is reported as a problem
-- [FIX] export and list report a model that breaks a rule, or that nests its elements too deep, as a problem with the model instead of as a crash of the tool
+- [FIX] export and list report a model that breaks a rule, or that nests its elements too deep, as a problem with the model
 
 ## [2.1.0] - 2026-12-17
 

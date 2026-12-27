@@ -23,7 +23,9 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         /// <summary>
         /// Resolves every deferred single- and multi-valued reference of every element in the cache,
         /// returning the references that could not be resolved (dangling references) so the caller can
-        /// report them without the load being aborted by the first one.
+        /// report them without the load being aborted by the first one. Every reference that does resolve is
+        /// added to the <see cref="Auriga.Core.IAurigaElement.ResolvedReferences"/> of its element, which the
+        /// writer needs to see that it was changed later.
         /// </summary>
         /// <param name="cache">the cache holding all instantiated elements</param>
         /// <returns>the dangling references; empty when every reference resolved</returns>

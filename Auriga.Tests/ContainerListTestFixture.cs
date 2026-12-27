@@ -468,6 +468,9 @@ namespace Auriga.Tests
             public System.Collections.Generic.IDictionary<string, System.Collections.Generic.List<string>> MultiValueReferencePropertyIdentifiers { get; }
                 = new System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<string>>();
 
+            public System.Collections.Generic.IList<ResolvedReference> ResolvedReferences { get; }
+                = new System.Collections.Generic.List<ResolvedReference>();
+
             public System.Collections.Generic.IList<string> UninterpretedContent { get; }
                 = new System.Collections.Generic.List<string>();
 
