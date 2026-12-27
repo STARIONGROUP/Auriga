@@ -182,6 +182,22 @@ namespace Auriga.Diagram.Viewpoint.Description
                 yield return this.ValidationSet;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>Viewpoint</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingOwnedFeatureExtensions, element)
+                || ReleaseFromList(this.backingOwnedJavaExtensions, element)
+                || ReleaseFromList(this.backingOwnedMMExtensions, element)
+                || ReleaseFromList(this.backingOwnedRepresentationExtensions, element)
+                || ReleaseFromList(this.backingOwnedRepresentations, element)
+                || ReleaseFromList(this.backingOwnedTemplates, element)
+                || ReleaseFromProperty(ref this.backingValidationSet, element);
+        }
     }
 }
 

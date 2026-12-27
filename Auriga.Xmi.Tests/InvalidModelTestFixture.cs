@@ -15,6 +15,7 @@ namespace Auriga.Xmi.Tests
     using System.Text;
     using System.Threading;
 
+    using Auriga.Model.Cs;
     using Auriga.Model.La;
     using Auriga.Xmi.Core.Readers;
 
@@ -37,6 +38,7 @@ namespace Auriga.Xmi.Tests
         private const string Namespaces =
             "xmi:version=\"2.0\" xmlns:xmi=\"http://www.omg.org/XMI\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\" " +
             "xmlns:la=\"http://www.polarsys.org/capella/core/la/7.0.0\" " +
+            "xmlns:cs=\"http://www.polarsys.org/capella/core/cs/7.0.0\" " +
             "xmlns:datavalue=\"http://www.polarsys.org/capella/core/information/datavalue/7.0.0\"";
 
         private string directory = null!;
@@ -104,6 +106,29 @@ namespace Auriga.Xmi.Tests
                 Assert.That(exception.ElementId, Is.EqualTo("b"));
                 Assert.That(exception.Message, Does.Contain("'x'").And.Contain("already belongs to another container"));
                 Assert.That(exception.InnerException, Is.InstanceOf<InvalidOperationException>());
+            });
+        }
+
+        [TestCase("<ownedMigratedElements href=\"#a\"/>", TestName = "Verify_that_an_element_in_two_containment_lists_of_one_element_stops_the_read")]
+        [TestCase("<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"b\"><ownedMigratedElements href=\"#a\"/></ownedFunctions>", TestName = "Verify_that_an_element_in_containment_lists_with_different_names_stops_the_read")]
+        public void Verify_that_an_element_in_two_different_containment_lists_stops_the_read(string content)
+        {
+            Assert.That(
+                () => Read(Function("root", "<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"a\"/>" + content)),
+                Throws.TypeOf<InvalidModelException>().With.Message.Contains("'a'").And.Message.Contains("already belongs to another container"));
+        }
+
+        [TestCase("abstractType=\"#c\"", "<ownedAbstractType xsi:type=\"la:LogicalComponent\" id=\"c\"/>", TestName = "Verify_that_an_element_can_refer_to_an_element_it_contains")]
+        [TestCase("abstractType=\"#c\"", "<ownedAbstractType xsi:type=\"la:LogicalComponent\" id=\"c\"/><ownedAbstractType href=\"#c\"/>", TestName = "Verify_that_an_element_that_is_mentioned_twice_in_one_property_is_read")]
+        public void Verify_that_an_element_in_one_containment_property_is_read(string attribute, string content)
+        {
+            var part = (IPart)Read($"<cs:Part {Namespaces} id=\"p\" {attribute}>{content}</cs:Part>").Root;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(part.OwnedAbstractType?.Id, Is.EqualTo("c"));
+                Assert.That(part.OwnedAbstractType?.Container, Is.SameAs(part));
+                Assert.That(part.AbstractType, Is.SameAs(part.OwnedAbstractType));
             });
         }
 

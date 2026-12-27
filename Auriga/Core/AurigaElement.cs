@@ -229,29 +229,111 @@ namespace Auriga.Core
         }
 
         /// <summary>
-        /// Sets a single-valued containment property: the new value gets this element as its container, and
-        /// the value it replaces no longer has it.
+        /// Removes an element from the container that holds it, because it gets a new one.
+        /// </summary>
+        /// <param name="element">the element, which has a container</param>
+        /// <param name="newContainer">the element that is going to contain it</param>
+        /// <returns>
+        /// true when it was removed; false when the container has no property or list with the element, so it is
+        /// not known where to remove it from
+        /// </returns>
+        /// <exception cref="InvalidOperationException">
+        /// <paramref name="element"/> is or contains <paramref name="newContainer"/>; it is not removed then
+        /// </exception>
+        internal static bool TryRelease(IAurigaElement element, IAurigaElement newContainer)
+        {
+            // This is checked before anything changes, so that the model is the same after the exception.
+            for (IAurigaElement? ancestor = newContainer; ancestor != null; ancestor = ancestor.Container)
+            {
+                if (ReferenceEquals(ancestor, element))
+                {
+                    throw new InvalidOperationException($"The element '{element.Id}' cannot be contained in itself, directly or through the elements it contains.");
+                }
+            }
+
+            return element.Container is AurigaElement container && container.ReleaseContainedElement(element);
+        }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this element that holds it. The base has
+        /// none; a generated class with containment features overrides this.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal virtual bool ReleaseContainedElement(IAurigaElement element)
+        {
+            return false;
+        }
+
+        /// <summary>
+        /// Removes an element from a single-valued containment property, when that holds it.
+        /// </summary>
+        /// <typeparam name="T">the type of the property</typeparam>
+        /// <param name="field">the backing field of the property</param>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when the property held it</returns>
+        private protected static bool ReleaseFromProperty<T>(ref T? field, IAurigaElement element)
+            where T : class, IAurigaElement
+        {
+            if (!ReferenceEquals(field, element))
+            {
+                return false;
+            }
+
+            field = null;
+            element.Container = null;
+
+            return true;
+        }
+
+        /// <summary>
+        /// Removes an element from a containment list, when that holds it.
+        /// </summary>
+        /// <typeparam name="T">the type of the elements in the list</typeparam>
+        /// <param name="list">the list, or <c>null</c> when it was never used</param>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when the list held it</returns>
+        private protected static bool ReleaseFromList<T>(IContainerList<T>? list, IAurigaElement element)
+            where T : class, IAurigaElement
+        {
+            return list != null && element is T item && list.Remove(item);
+        }
+
+        /// <summary>
+        /// Sets a single-valued containment property: the new value is removed from the container it has and
+        /// gets this element as its container, and the value it replaces no longer has one.
         /// </summary>
         /// <typeparam name="T">the type of the property</typeparam>
         /// <param name="field">the backing field of the property</param>
         /// <param name="value">the new value, or <c>null</c></param>
         /// <exception cref="InvalidOperationException">
-        /// <paramref name="value"/> contains this element; the property is then unchanged
+        /// <paramref name="value"/> is or contains this element, or it has a container it cannot be removed
+        /// from; the model is then unchanged
         /// </exception>
         private protected void SetContainedElement<T>(ref T? field, T? value)
             where T : class, IAurigaElement
         {
             if (value != null)
             {
+                if (ReferenceEquals(field, value))
+                {
+                    // It stays where it is. Its container was set separately when it is not this element.
+                    value.Container = this;
+                    return;
+                }
+
+                if (value.Container != null && !TryRelease(value, this) && !ReferenceEquals(value.Container, this))
+                {
+                    throw new InvalidOperationException($"The item already belongs to another container: {value.Id}. Remove it from its current container before setting it here.");
+                }
+
                 value.Container = this;
             }
 
             var replaced = field;
             field = value;
 
-            if (replaced != null
-                && ReferenceEquals(replaced.Container, this)
-                && !this.QueryContainedElements().Any(element => ReferenceEquals(element, replaced)))
+            if (replaced != null && ReferenceEquals(replaced.Container, this))
             {
                 replaced.Container = null;
             }

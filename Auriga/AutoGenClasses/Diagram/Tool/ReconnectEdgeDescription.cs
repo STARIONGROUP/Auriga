@@ -216,6 +216,23 @@ namespace Auriga.Diagram.Diagram.Description.Tool
                 yield return this.TargetView;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>ReconnectEdgeDescription</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromProperty(ref this.backingEdgeView, element)
+                || ReleaseFromProperty(ref this.backingElement, element)
+                || ReleaseFromList(this.backingFilters, element)
+                || ReleaseFromProperty(ref this.backingInitialOperation, element)
+                || ReleaseFromProperty(ref this.backingSource, element)
+                || ReleaseFromProperty(ref this.backingSourceView, element)
+                || ReleaseFromProperty(ref this.backingTarget, element)
+                || ReleaseFromProperty(ref this.backingTargetView, element);
+        }
     }
 }
 

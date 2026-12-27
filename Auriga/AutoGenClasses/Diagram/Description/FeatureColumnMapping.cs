@@ -189,6 +189,21 @@ namespace Auriga.Diagram.Table.Description
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>FeatureColumnMapping</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingBackgroundConditionalStyle, element)
+                || ReleaseFromProperty(ref this.backingCellEditor, element)
+                || ReleaseFromProperty(ref this.backingDefaultBackground, element)
+                || ReleaseFromProperty(ref this.backingDefaultForeground, element)
+                || ReleaseFromProperty(ref this.backingDirectEdit, element)
+                || ReleaseFromList(this.backingForegroundConditionalStyle, element);
+        }
     }
 }
 

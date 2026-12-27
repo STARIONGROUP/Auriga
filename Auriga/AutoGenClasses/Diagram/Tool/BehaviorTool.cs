@@ -100,6 +100,17 @@ namespace Auriga.Diagram.Diagram.Description.Tool
                 yield return this.InitialOperation;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>BehaviorTool</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingFilters, element)
+                || ReleaseFromProperty(ref this.backingInitialOperation, element);
+        }
     }
 }
 

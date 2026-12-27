@@ -178,6 +178,21 @@ namespace Auriga.Diagram.Sequence.Description.Tool
                 yield return this.StartingEndPredecessorBefore;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>ReorderTool</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingFilters, element)
+                || ReleaseFromProperty(ref this.backingFinishingEndPredecessorAfter, element)
+                || ReleaseFromProperty(ref this.backingFinishingEndPredecessorBefore, element)
+                || ReleaseFromProperty(ref this.backingOnEventMovedOperation, element)
+                || ReleaseFromProperty(ref this.backingStartingEndPredecessorAfter, element)
+                || ReleaseFromProperty(ref this.backingStartingEndPredecessorBefore, element);
+        }
     }
 }
 

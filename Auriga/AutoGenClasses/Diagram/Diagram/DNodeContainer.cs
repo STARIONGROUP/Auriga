@@ -218,6 +218,20 @@ namespace Auriga.Diagram.Diagram
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>DNodeContainer</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingDecorations, element)
+                || ReleaseFromList(this.backingGraphicalFilters, element)
+                || ReleaseFromList(this.backingOwnedBorderedNodes, element)
+                || ReleaseFromList(this.backingOwnedDiagramElements, element)
+                || ReleaseFromProperty(ref this.backingOwnedStyle, element);
+        }
     }
 }
 

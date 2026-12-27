@@ -17,9 +17,8 @@ namespace Auriga.Core
     /// it clears that container again (the analogue of an EMF containment <c>EList</c>). Non-containment
     /// (cross-reference) collections use a plain <see cref="List{T}"/> instead.
     ///
-    /// <para>Containment is <b>exclusive</b>: an element already held by another container is rejected
-    /// (not silently stolen), so it belongs to exactly one owner. Move it by removing it from its current
-    /// container first. See <see href="https://github.com/STARIONGROUP/Auriga/wiki/Containment-List">Containment List</see>.</para>
+    /// <para>Containment is <b>exclusive</b>: an element belongs to exactly one owner. Adding an element that
+    /// another property or list of the model holds moves it: it is removed from there first. See <see href="https://github.com/STARIONGROUP/Auriga/wiki/Containment-List">Containment List</see>.</para>
     /// </summary>
     /// <typeparam name="T">the element type, an <see cref="IAurigaElement"/></typeparam>
     public interface IContainerList<T> : IList<T> where T : class, IAurigaElement

@@ -139,6 +139,19 @@ namespace Auriga.Diagram.Table
                 yield return this.UiState;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>DTable</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingColumns, element)
+                || ReleaseFromList(this.backingEAnnotations, element)
+                || ReleaseFromList(this.backingLines, element)
+                || ReleaseFromList(this.backingOwnedAnnotationEntries, element);
+        }
     }
 }
 

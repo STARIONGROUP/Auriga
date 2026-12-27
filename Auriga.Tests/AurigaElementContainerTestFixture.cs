@@ -117,36 +117,33 @@ namespace Auriga.Tests
         }
 
         [Test]
-        public void Verify_that_a_value_set_again_or_still_held_by_another_property_keeps_its_container()
+        public void Verify_that_a_value_set_again_keeps_its_container()
         {
             var operand = new BinaryExpression { Id = "operand" };
             var expression = new BinaryExpression { Id = "expression", OwnedLeftOperand = operand };
 
             expression.OwnedLeftOperand = operand;
-            Assert.That(operand.Container, Is.SameAs(expression));
 
-            expression.OwnedRightOperand = operand;
-            expression.OwnedLeftOperand = null;
-            Assert.That(operand.Container, Is.SameAs(expression));
+            Assert.Multiple(() =>
+            {
+                Assert.That(expression.OwnedLeftOperand, Is.SameAs(operand));
+                Assert.That(operand.Container, Is.SameAs(expression));
+            });
         }
 
         [Test]
         public void Verify_that_a_loop_through_an_element_with_a_new_container_ends_in_an_exception()
         {
-            // The operand is given to another expression without being removed from the first one.
+            // Setting the container itself does not remove the operand from the expression.
             var operand = new BinaryExpression { Id = "operand" };
             var expression = new BinaryExpression { Id = "expression", OwnedLeftOperand = operand };
-            var other = new BinaryExpression { Id = "other", OwnedLeftOperand = operand };
+            operand.Container = null;
 
-            Assert.That(expression.QueryAllContainedElements(), Is.EqualTo(new[] { operand }), "it is still in both");
+            Assert.That(expression.QueryAllContainedElements(), Is.EqualTo(new[] { operand }), "it is still there");
 
             operand.OwnedLeftOperand = expression;
 
-            Assert.Multiple(() =>
-            {
-                Assert.That(() => expression.QueryAllContainedElements().Count(), Throws.InvalidOperationException);
-                Assert.That(() => other.QueryAllContainedElements().Count(), Throws.InvalidOperationException);
-            });
+            Assert.That(() => expression.QueryAllContainedElements().Count(), Throws.InvalidOperationException);
         }
 
         [Test]

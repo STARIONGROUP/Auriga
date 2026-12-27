@@ -233,11 +233,12 @@ namespace Auriga.CodeGenerator.Helpers
 
         /// <summary>
         /// Emits the <c>QueryContainedElements</c> override (the analogue of EMF's <c>eContents()</c>) for a
-        /// concrete class, yielding the value(s) of each of its containment features, or an empty string
-        /// when the class has no containment features (the base returns none).
+        /// concrete class, yielding the value(s) of each of its containment features, and the
+        /// <c>ReleaseContainedElement</c> override that removes an element from the feature that holds it. It is
+        /// an empty string when the class has no containment features (the base has none).
         /// </summary>
         /// <param name="eClass">the class</param>
-        /// <returns>the override method, or an empty string</returns>
+        /// <returns>the override methods, or an empty string</returns>
         private static string ContainmentTraversal(EClass eClass)
         {
             var containments = ClassFeatures(eClass)
@@ -282,6 +283,29 @@ namespace Auriga.CodeGenerator.Helpers
                 }
             }
 
+            builder.Append("        }");
+
+            // A computed feature holds no elements, and has no backing field.
+            var releases = containments
+                .Where(feature => !CSharpType.IsComputed(feature))
+                .Select(feature => CSharpType.IsCollection(feature)
+                    ? $"ReleaseFromList(this.backing{MemberName(feature)}, element)"
+                    : $"ReleaseFromProperty(ref this.backing{MemberName(feature)}, element)")
+                .ToList();
+
+            if (releases.Count == 0)
+            {
+                return builder.ToString();
+            }
+
+            builder.Append("\n\n        /// <summary>\n");
+            builder.Append($"        /// Removes an element from the containment property or list of this <c>{CSharpNaming.Capitalize(eClass.Name)}</c> that holds it.\n");
+            builder.Append("        /// </summary>\n");
+            builder.Append("        /// <param name=\"element\">the element to remove</param>\n");
+            builder.Append("        /// <returns>true when it was found and removed</returns>\n");
+            builder.Append("        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)\n");
+            builder.Append("        {\n");
+            builder.Append($"            return {string.Join("\n                || ", releases)};\n");
             builder.Append("        }");
             return builder.ToString();
         }

@@ -267,7 +267,7 @@ namespace Auriga.Tests
             });
         }
 
-        // ---- ownership-transfer semantics: containment is exclusive (reject, not steal) -------------
+        // ---- a list that was created on its own is not known to its owner, so nothing can be moved from it
 
         [Test]
         public void Verify_that_Add_rejects_an_element_already_owned_by_another_container()

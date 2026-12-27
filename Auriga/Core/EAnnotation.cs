@@ -44,5 +44,15 @@ namespace Auriga.Core
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the <see cref="Details"/>, when they hold it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingDetails, element);
+        }
     }
 }
