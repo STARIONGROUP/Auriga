@@ -127,7 +127,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "EAnnotations", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "EAnnotations", href, xmlReader, poco.EAnnotations);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -142,7 +142,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "Extensions", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "Extensions", href, xmlReader, poco.Extensions);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -157,7 +157,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedViewpoints", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedViewpoints", href, xmlReader, poco.OwnedViewpoints);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -172,7 +172,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "UserColorsPalettes", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "UserColorsPalettes", href, xmlReader, poco.UserColorsPalettes);
                                         SkipElement(xmlReader);
                                     }
                                     else

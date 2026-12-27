@@ -160,7 +160,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedFeatureExtensions", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedFeatureExtensions", href, xmlReader, poco.OwnedFeatureExtensions);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -175,7 +175,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedJavaExtensions", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedJavaExtensions", href, xmlReader, poco.OwnedJavaExtensions);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -190,7 +190,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedMMExtensions", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedMMExtensions", href, xmlReader, poco.OwnedMMExtensions);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -205,7 +205,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedRepresentationExtensions", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedRepresentationExtensions", href, xmlReader, poco.OwnedRepresentationExtensions);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -220,7 +220,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedRepresentations", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedRepresentations", href, xmlReader, poco.OwnedRepresentations);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -235,7 +235,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedTemplates", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedTemplates", href, xmlReader, poco.OwnedTemplates);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -190,7 +190,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "BorderedNodeMappings", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "BorderedNodeMappings", href, xmlReader, poco.BorderedNodeMappings);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -205,7 +205,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "ConditionnalStyles", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "ConditionnalStyles", href, xmlReader, poco.ConditionnalStyles);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -385,7 +385,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "SubContainerMappings", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "SubContainerMappings", href, xmlReader, poco.SubContainerMappings);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -400,7 +400,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "SubNodeMappings", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "SubNodeMappings", href, xmlReader, poco.SubNodeMappings);
                                         SkipElement(xmlReader);
                                     }
                                     else

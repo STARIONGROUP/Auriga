@@ -189,6 +189,30 @@ namespace Auriga.Xmi.Core.Readers
         }
 
         /// <summary>
+        /// Adds the reference of a child element that has an <c>href</c> to a containment list, with the type of
+        /// that child element and its place among the elements of the list that are in this document.
+        /// </summary>
+        /// <typeparam name="TElement">the type of the elements in the list</typeparam>
+        /// <param name="element">the element that owns the list</param>
+        /// <param name="propertyName">the (PascalCase) name of the containment property</param>
+        /// <param name="href">the <c>href</c> of the child element</param>
+        /// <param name="xmlReader">the reader positioned on the child element</param>
+        /// <param name="children">the list, with the elements that were read so far</param>
+        protected void CollectContainedProxy<TElement>(IAurigaElement element, string propertyName, string href, XmlReader xmlReader, IList<TElement> children)
+            where TElement : class, IAurigaElement
+        {
+            this.CollectMultiValueProxy(element, propertyName, href, xmlReader);
+
+            if (!element.ReferencePredecessors.TryGetValue(propertyName, out var predecessors))
+            {
+                predecessors = new List<IAurigaElement?>();
+                element.ReferencePredecessors[propertyName] = predecessors;
+            }
+
+            predecessors.Add(children.Count > 0 ? children[children.Count - 1] : null);
+        }
+
+        /// <summary>
         /// Records that a single-valued reference is explicitly empty, when the child element says so with
         /// <c>xsi:nil="true"</c>.
         /// </summary>

@@ -171,7 +171,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "ImportedElements", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "ImportedElements", href, xmlReader, poco.ImportedElements);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -201,7 +201,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedColumnMappings", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedColumnMappings", href, xmlReader, poco.OwnedColumnMappings);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -216,7 +216,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedCreateLine", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedCreateLine", href, xmlReader, poco.OwnedCreateLine);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -231,7 +231,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedLineMappings", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedLineMappings", href, xmlReader, poco.OwnedLineMappings);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -246,7 +246,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedRepresentationCreationDescriptions", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedRepresentationCreationDescriptions", href, xmlReader, poco.OwnedRepresentationCreationDescriptions);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -261,7 +261,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedRepresentationNavigationDescriptions", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedRepresentationNavigationDescriptions", href, xmlReader, poco.OwnedRepresentationNavigationDescriptions);
                                         SkipElement(xmlReader);
                                     }
                                     else

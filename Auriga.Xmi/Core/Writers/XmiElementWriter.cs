@@ -682,7 +682,8 @@ namespace Auriga.Xmi.Core.Writers
         /// <summary>
         /// Writes a multi-valued containment feature, each child inline when it belongs to the current
         /// document, otherwise as an <c>href</c> proxy. A child that could not be read, because its document
-        /// is missing for example, keeps its proxy, after the others.
+        /// is missing for example, keeps its proxy, behind the element it followed in the file. When that
+        /// element is no longer in the list, it is written behind an earlier one that is known, or at the end.
         /// </summary>
         /// <param name="xmlWriter">the XML writer</param>
         /// <param name="roleName">the containment feature's XML name</param>
@@ -694,23 +695,105 @@ namespace Auriga.Xmi.Core.Writers
         {
             var current = children?.OfType<IAurigaElement>().ToList() ?? new List<IAurigaElement>();
 
+            if (!owner.MultiValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifiers))
+            {
+                foreach (var child in current)
+                {
+                    this.WriteChild(xmlWriter, roleName, child, owner, context);
+                }
+
+                return;
+            }
+
+            var unresolved = QueryUnresolvedContent(identifiers, current, owner, propertyName, context);
+
+            this.WriteUnresolvedContent(xmlWriter, roleName, unresolved.First, owner, context);
+
             foreach (var child in current)
             {
                 this.WriteChild(xmlWriter, roleName, child, owner, context);
-            }
 
-            if (owner.MultiValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifiers))
-            {
-                var targets = QueryTargets(identifiers, current, owner, propertyName, context);
-
-                for (var index = 0; index < identifiers.Count; index++)
+                if (unresolved.Following.TryGetValue(child, out var following))
                 {
-                    if (targets[index] == null)
-                    {
-                        this.WriteProxy(xmlWriter, roleName, new Reference(identifiers[index], null), owner, context);
-                    }
+                    this.WriteUnresolvedContent(xmlWriter, roleName, following, owner, context);
                 }
             }
+
+            this.WriteUnresolvedContent(xmlWriter, roleName, unresolved.Last, owner, context);
+        }
+
+        /// <summary>
+        /// Writes a proxy for each reference of a containment list that never resolved.
+        /// </summary>
+        /// <param name="xmlWriter">the XML writer</param>
+        /// <param name="roleName">the containment feature's XML name</param>
+        /// <param name="identifiers">the identifiers of the references</param>
+        /// <param name="owner">the element that owns the feature</param>
+        /// <param name="context">the write context</param>
+        private void WriteUnresolvedContent(XmlWriter xmlWriter, string roleName, List<string> identifiers, IAurigaElement owner, IXmiWriteContext context)
+        {
+            foreach (var identifier in identifiers)
+            {
+                this.WriteProxy(xmlWriter, roleName, new Reference(identifier, null), owner, context);
+            }
+        }
+
+        /// <summary>
+        /// Determines where the references of a containment list that never resolved are written.
+        /// </summary>
+        /// <param name="identifiers">the identifiers that were read</param>
+        /// <param name="current">the current children</param>
+        /// <param name="owner">the element that owns the feature</param>
+        /// <param name="propertyName">the PascalCase feature property name</param>
+        /// <param name="context">the write context</param>
+        /// <returns>the identifiers to write before all children, behind each child, and after all children</returns>
+        private static (List<string> First, Dictionary<IAurigaElement, List<string>> Following, List<string> Last) QueryUnresolvedContent(
+            List<string> identifiers, List<IAurigaElement> current, IAurigaElement owner, string propertyName, IXmiWriteContext context)
+        {
+            var first = new List<string>();
+            var following = new Dictionary<IAurigaElement, List<string>>();
+            var last = new List<string>();
+
+            var targets = QueryTargets(identifiers, current, owner, propertyName, context);
+
+            if (!targets.Contains(null))
+            {
+                return (first, following, last);
+            }
+
+            foreach (var child in current)
+            {
+                following[child] = new List<string>();
+            }
+
+            var predecessors = owner.ReferencePredecessors.TryGetValue(propertyName, out var recorded) && recorded.Count == identifiers.Count
+                ? recorded
+                : null;
+            var place = predecessors != null && predecessors.Count > 0 && predecessors[0] == null ? first : last;
+
+            for (var index = 0; index < identifiers.Count; index++)
+            {
+                // References with the same predecessor follow each other.
+                if (predecessors?[index] is { } predecessor
+                    && (index == 0 || !ReferenceEquals(predecessor, predecessors[index - 1]))
+                    && following.TryGetValue(predecessor, out var behindPredecessor))
+                {
+                    place = behindPredecessor;
+                }
+
+                var target = targets[index];
+
+                if (target == null)
+                {
+                    place.Add(identifiers[index]);
+                }
+                else if (predecessors != null && following.TryGetValue(target, out var behindTarget))
+                {
+                    place = behindTarget;
+                }
+            }
+
+            return (first, following, last);
         }
 
         /// <summary>

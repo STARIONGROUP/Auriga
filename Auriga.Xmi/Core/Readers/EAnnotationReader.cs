@@ -105,7 +105,7 @@ namespace Auriga.Xmi.Core.Readers
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "Details", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "Details", href, xmlReader, poco.Details);
                                         this.SkipElement(xmlReader);
                                     }
                                     else

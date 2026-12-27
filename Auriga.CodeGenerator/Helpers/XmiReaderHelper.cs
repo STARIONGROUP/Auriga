@@ -344,7 +344,8 @@ namespace Auriga.CodeGenerator.Helpers
             // it is collected as an unresolved reference rather than instantiated as an empty object.
             // Otherwise an inline containment element is read recursively; a non-containment element
             // (no href) is an unexpected encoding and is skipped, unless the reference is unsettable: then
-            // it can say that the reference is explicitly empty.
+            // it can say that the reference is explicitly empty. A proxy in a containment list keeps its place
+            // among the inline elements, so the list itself is passed on.
             var lines = new List<string>
             {
                 $"case \"{xmlName}\":",
@@ -352,9 +353,12 @@ namespace Auriga.CodeGenerator.Helpers
                 "    var href = xmlReader.GetAttribute(\"href\");",
                 "    if (!string.IsNullOrEmpty(href))",
                 "    {",
-                collection
-                    ? $"        this.CollectMultiValueProxy(poco, \"{propertyName}\", href, xmlReader);"
-                    : $"        this.CollectSingleValueProxy(poco, \"{propertyName}\", href, xmlReader);",
+                (collection, containment) switch
+                {
+                    (true, true) => $"        this.CollectContainedProxy(poco, \"{propertyName}\", href, xmlReader, poco.{propertyName});",
+                    (true, false) => $"        this.CollectMultiValueProxy(poco, \"{propertyName}\", href, xmlReader);",
+                    _ => $"        this.CollectSingleValueProxy(poco, \"{propertyName}\", href, xmlReader);",
+                },
                 "        SkipElement(xmlReader);",
                 "    }",
                 "    else",

@@ -172,8 +172,9 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         }
 
         /// <summary>
-        /// Resolves every <c>#id</c> of one multi-valued reference against the cache and appends the targets
-        /// to the property's collection. A reference whose id is unknown, or whose target is not assignable
+        /// Resolves every <c>#id</c> of one multi-valued reference against the cache and adds the targets
+        /// to the property's collection: in a containment list at the place the reference has in the file,
+        /// otherwise at the end. A reference whose id is unknown, or whose target is not assignable
         /// to the collection's element type, is logged and skipped.
         /// </summary>
         /// <param name="cache">the cache holding all instantiated elements</param>
@@ -190,8 +191,19 @@ namespace Auriga.Xmi.Core.ReferenceResolver
             Type elementType,
             ICollection<UnresolvedReference> unresolved)
         {
-            foreach (var identifier in reference.Value)
+            var predecessors = QueryPredecessors(element, reference);
+            IAurigaElement? lastInserted = null;
+
+            for (var index = 0; index < reference.Value.Count; index++)
             {
+                var identifier = reference.Value[index];
+
+                // References with the same predecessor follow each other.
+                if (predecessors != null && index > 0 && !ReferenceEquals(predecessors[index], predecessors[index - 1]))
+                {
+                    lastInserted = null;
+                }
+
                 if (!cache.TryGetValue(this.ResolveKey(element, identifier), out var target) || target == null)
                 {
                     this.logger.LogWarning("Unresolved reference {Property}={Id} on {Type}", reference.Key, identifier, element.GetType().Name);
@@ -209,17 +221,59 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                 // duplicates; skip a target already present so a repeated href does not trip that guard.
                 if (!collection.Contains(target))
                 {
-                    try
-                    {
-                        collection.Add(target);
-                    }
-                    catch (InvalidOperationException exception)
-                    {
-                        throw CreateInvalidContainmentException(element, reference.Key, target, exception);
-                    }
+                    InsertTarget(element, reference.Key, collection, QueryPosition(collection, predecessors, index, lastInserted), target);
+                    lastInserted = target;
                 }
 
                 element.ResolvedReferences.Add(new ResolvedReference(reference.Key, identifier, target));
+            }
+        }
+
+        /// <summary>
+        /// Gets the element that comes before each reference of a containment list in the file.
+        /// </summary>
+        /// <param name="element">the element that owns the reference</param>
+        /// <param name="reference">the property name paired with its collected <c>#id</c> tokens</param>
+        /// <returns>an entry for each token, or <c>null</c> when the places of the references are not known</returns>
+        private static List<IAurigaElement?>? QueryPredecessors(IAurigaElement element, KeyValuePair<string, List<string>> reference)
+        {
+            return element.ReferencePredecessors.TryGetValue(reference.Key, out var predecessors) && predecessors.Count == reference.Value.Count
+                ? predecessors
+                : null;
+        }
+
+        /// <summary>
+        /// Determines the index at which the target of a reference is inserted.
+        /// </summary>
+        /// <param name="collection">the collection of the reference property</param>
+        /// <param name="predecessors">the element before each reference, or <c>null</c> when that is not known</param>
+        /// <param name="index">the index of the reference</param>
+        /// <param name="lastInserted">the last target that was inserted behind the same predecessor, if any</param>
+        /// <returns>the index behind the element before it, or at the end when that is not known</returns>
+        private static int QueryPosition(IList collection, List<IAurigaElement?>? predecessors, int index, IAurigaElement? lastInserted)
+        {
+            // Without an element before it, IndexOf gives -1, and the target is the first.
+            return predecessors == null ? collection.Count : collection.IndexOf(lastInserted ?? predecessors[index]) + 1;
+        }
+
+        /// <summary>
+        /// Inserts the target of a reference in the property's collection.
+        /// </summary>
+        /// <param name="element">the element that owns the reference</param>
+        /// <param name="propertyName">the reference property</param>
+        /// <param name="collection">the collection of that property</param>
+        /// <param name="position">the index at which the target is inserted</param>
+        /// <param name="target">the target</param>
+        /// <exception cref="InvalidModelException">thrown when the element cannot contain the target</exception>
+        private static void InsertTarget(IAurigaElement element, string propertyName, IList collection, int position, IAurigaElement target)
+        {
+            try
+            {
+                collection.Insert(position, target);
+            }
+            catch (InvalidOperationException exception)
+            {
+                throw CreateInvalidContainmentException(element, propertyName, target, exception);
             }
         }
 
