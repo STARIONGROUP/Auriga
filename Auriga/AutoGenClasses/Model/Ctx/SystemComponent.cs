@@ -761,6 +761,42 @@ namespace Auriga.Model.Ctx
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>SystemComponent</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingNamingRules, element)
+                || ReleaseFromProperty(ref this.backingOwnedAbstractCapabilityPkg, element)
+                || ReleaseFromList(this.backingOwnedCommunicationLinks, element)
+                || ReleaseFromList(this.backingOwnedComponentExchangeCategories, element)
+                || ReleaseFromList(this.backingOwnedComponentExchanges, element)
+                || ReleaseFromList(this.backingOwnedComponentRealizations, element)
+                || ReleaseFromList(this.backingOwnedConstraints, element)
+                || ReleaseFromProperty(ref this.backingOwnedDataPkg, element)
+                || ReleaseFromList(this.backingOwnedEnumerationPropertyTypes, element)
+                || ReleaseFromList(this.backingOwnedExtensions, element)
+                || ReleaseFromList(this.backingOwnedFeatures, element)
+                || ReleaseFromList(this.backingOwnedFunctionalAllocation, element)
+                || ReleaseFromList(this.backingOwnedGeneralizations, element)
+                || ReleaseFromList(this.backingOwnedInterfaceAllocations, element)
+                || ReleaseFromList(this.backingOwnedInterfaceImplementations, element)
+                || ReleaseFromProperty(ref this.backingOwnedInterfacePkg, element)
+                || ReleaseFromList(this.backingOwnedInterfaceUses, element)
+                || ReleaseFromList(this.backingOwnedMigratedElements, element)
+                || ReleaseFromList(this.backingOwnedPhysicalLinkCategories, element)
+                || ReleaseFromList(this.backingOwnedPhysicalLinks, element)
+                || ReleaseFromList(this.backingOwnedPhysicalPath, element)
+                || ReleaseFromList(this.backingOwnedPropertyValueGroups, element)
+                || ReleaseFromList(this.backingOwnedPropertyValues, element)
+                || ReleaseFromList(this.backingOwnedStateMachines, element)
+                || ReleaseFromList(this.backingOwnedSystemComponentPkgs, element)
+                || ReleaseFromList(this.backingOwnedSystemComponents, element)
+                || ReleaseFromList(this.backingOwnedTraces, element);
+        }
     }
 }
 

@@ -474,6 +474,35 @@ namespace Auriga.Model.La
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>LogicalArchitecture</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingNamingRules, element)
+                || ReleaseFromProperty(ref this.backingOwnedAbstractCapabilityPkg, element)
+                || ReleaseFromList(this.backingOwnedComponentExchangeCategories, element)
+                || ReleaseFromList(this.backingOwnedComponentExchangeRealizations, element)
+                || ReleaseFromList(this.backingOwnedComponentExchanges, element)
+                || ReleaseFromList(this.backingOwnedConstraints, element)
+                || ReleaseFromProperty(ref this.backingOwnedDataPkg, element)
+                || ReleaseFromList(this.backingOwnedEnumerationPropertyTypes, element)
+                || ReleaseFromList(this.backingOwnedExtensions, element)
+                || ReleaseFromProperty(ref this.backingOwnedFunctionPkg, element)
+                || ReleaseFromList(this.backingOwnedFunctionalAllocations, element)
+                || ReleaseFromList(this.backingOwnedFunctionalLinks, element)
+                || ReleaseFromProperty(ref this.backingOwnedInterfacePkg, element)
+                || ReleaseFromProperty(ref this.backingOwnedLogicalComponentPkg, element)
+                || ReleaseFromList(this.backingOwnedMigratedElements, element)
+                || ReleaseFromList(this.backingOwnedPropertyValueGroups, element)
+                || ReleaseFromList(this.backingOwnedPropertyValuePkgs, element)
+                || ReleaseFromList(this.backingOwnedPropertyValues, element)
+                || ReleaseFromList(this.backingOwnedSystemAnalysisRealizations, element)
+                || ReleaseFromList(this.backingOwnedTraces, element);
+        }
     }
 }
 

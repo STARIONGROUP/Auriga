@@ -116,6 +116,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                 }
 
                 var previousContainer = target.Container;
+                var isCurrentValue = ReferenceEquals(previousContainer, element) && ReferenceEquals(property.GetValue(element), target);
 
                 try
                 {
@@ -126,7 +127,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                     throw CreateInvalidContainmentException(element, pair.Key, target, containmentException);
                 }
 
-                if (IsContainedTwice(element, target, previousContainer))
+                if (!isCurrentValue && IsMoved(element, property, target, previousContainer))
                 {
                     var innerException = new InvalidOperationException($"The item already belongs to another container or property: {target.Id}.");
 
@@ -269,6 +270,13 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         {
             try
             {
+                // A containment list moves an element that is somewhere else already, but a file can only
+                // contain it in one place.
+                if (target.Container != null && IsContainmentList(collection))
+                {
+                    throw new InvalidOperationException($"The item already belongs to another container: {target.Id}.");
+                }
+
                 collection.Insert(position, target);
             }
             catch (InvalidOperationException exception)
@@ -277,24 +285,46 @@ namespace Auriga.Xmi.Core.ReferenceResolver
             }
         }
 
+        private static bool IsContainmentList(IList collection)
+        {
+            var type = collection.GetType();
+
+            return type.IsGenericType && type.GetGenericTypeDefinition() == typeof(ContainerList<>);
+        }
+
         /// <summary>
-        /// Determines whether an element is contained in two places, after a single-valued property is set
-        /// to it. A containment list refuses such an element itself; a single-valued property takes it over.
+        /// Determines whether setting a single-valued property to an element moved that element away from
+        /// another place in the model. Then the file contains it in two places.
         /// </summary>
         /// <param name="element">the element whose property is set</param>
+        /// <param name="property">the property</param>
         /// <param name="target">the element the property is set to</param>
         /// <param name="previousContainer">the container of <paramref name="target"/> before that</param>
-        /// <returns>true when <paramref name="target"/> is contained twice</returns>
-        private static bool IsContainedTwice(IAurigaElement element, IAurigaElement target, IAurigaElement? previousContainer)
+        /// <returns>true when <paramref name="target"/> was moved</returns>
+        private static bool IsMoved(IAurigaElement element, PropertyInfo property, IAurigaElement target, IAurigaElement? previousContainer)
         {
             if (previousContainer == null)
             {
                 return false;
             }
 
-            // The container only changes when the property is a containment property.
-            return !ReferenceEquals(previousContainer, target.Container)
-                   || (ReferenceEquals(previousContainer, element) && element.QueryContainedElements().Count(child => ReferenceEquals(child, target)) > 1);
+            if (!ReferenceEquals(previousContainer, target.Container))
+            {
+                return true;
+            }
+
+            if (!ReferenceEquals(previousContainer, element))
+            {
+                return false;
+            }
+
+            // The element was moved between two properties of its container, or the property just refers to it.
+            // Only a containment property takes the container away when it is cleared.
+            property.SetValue(element, null);
+            var isContainment = target.Container == null;
+            property.SetValue(element, target);
+
+            return isContainment;
         }
 
         /// <summary>

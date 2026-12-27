@@ -332,6 +332,27 @@ namespace Auriga.Diagram.Diagram.Description
                 yield return this.ValidationSet;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>DiagramImportDescription</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingAdditionalLayers, element)
+                || ReleaseFromProperty(ref this.backingConcerns, element)
+                || ReleaseFromList(this.backingContainerMappings, element)
+                || ReleaseFromProperty(ref this.backingDefaultLayer, element)
+                || ReleaseFromProperty(ref this.backingDiagramInitialisation, element)
+                || ReleaseFromList(this.backingEdgeMappingImports, element)
+                || ReleaseFromList(this.backingEdgeMappings, element)
+                || ReleaseFromList(this.backingFilters, element)
+                || ReleaseFromProperty(ref this.backingLayout, element)
+                || ReleaseFromList(this.backingNodeMappings, element)
+                || ReleaseFromProperty(ref this.backingToolSection, element)
+                || ReleaseFromProperty(ref this.backingValidationSet, element);
+        }
     }
 }
 

@@ -138,6 +138,19 @@ namespace Auriga.Model.Requirements
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>Folder</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingOwnedAttributes, element)
+                || ReleaseFromList(this.backingOwnedExtensions, element)
+                || ReleaseFromList(this.backingOwnedRelations, element)
+                || ReleaseFromList(this.backingOwnedRequirements, element);
+        }
     }
 }
 

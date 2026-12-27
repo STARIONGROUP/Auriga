@@ -109,6 +109,18 @@ namespace Auriga.Diagram.Diagram.Description.Tool
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>ToolSection</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingGroupExtensions, element)
+                || ReleaseFromList(this.backingOwnedTools, element)
+                || ReleaseFromList(this.backingSubSections, element);
+        }
     }
 }
 

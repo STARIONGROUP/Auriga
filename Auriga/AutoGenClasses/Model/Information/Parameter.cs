@@ -449,6 +449,31 @@ namespace Auriga.Model.Information
                 yield return this.Rate;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>Parameter</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingOwnedConstraints, element)
+                || ReleaseFromProperty(ref this.backingOwnedDefaultValue, element)
+                || ReleaseFromList(this.backingOwnedEnumerationPropertyTypes, element)
+                || ReleaseFromList(this.backingOwnedExtensions, element)
+                || ReleaseFromProperty(ref this.backingOwnedMaxCard, element)
+                || ReleaseFromProperty(ref this.backingOwnedMaxLength, element)
+                || ReleaseFromProperty(ref this.backingOwnedMaxValue, element)
+                || ReleaseFromList(this.backingOwnedMigratedElements, element)
+                || ReleaseFromProperty(ref this.backingOwnedMinCard, element)
+                || ReleaseFromProperty(ref this.backingOwnedMinLength, element)
+                || ReleaseFromProperty(ref this.backingOwnedMinValue, element)
+                || ReleaseFromProperty(ref this.backingOwnedNullValue, element)
+                || ReleaseFromList(this.backingOwnedPropertyValueGroups, element)
+                || ReleaseFromList(this.backingOwnedPropertyValues, element)
+                || ReleaseFromProperty(ref this.backingProbability, element)
+                || ReleaseFromProperty(ref this.backingRate, element);
+        }
     }
 }
 

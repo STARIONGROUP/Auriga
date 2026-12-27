@@ -197,7 +197,7 @@ Background and design documentation lives in the [Auriga wiki](https://github.co
   - [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird) — the two parallel trees an `.aird` carries, how they pair into the intermediate diagram model, and what the rendering does and does not promise
   - [Capella Metamodel HTML Report](https://github.com/STARIONGROUP/Auriga/wiki/Metamodel-Report) — building and hosting the browsable metamodel report (`Auriga.CodeGenerator`, with Docker build scripts)
   - [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions) — the `Auriga.Extensions` LINQ query set for functions, components, ports, exchanges, and cross-layer allocation/realization
-  - [ContainerList Design](https://github.com/STARIONGROUP/Auriga/wiki/Containment-List) — the non-bypassable `Collection<T>`-based containment collection and its exclusive-ownership (reject-not-steal) semantics
+  - [ContainerList Design](https://github.com/STARIONGROUP/Auriga/wiki/Containment-List) — the non-bypassable `Collection<T>`-based containment collection and its exclusive ownership: an element that is added somewhere else moves there
   - [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) — serializing the object graph back to Capella-faithful XMI (`Auriga.Xmi`), fragment layout, and the fidelity model
   - [Validation Against Real Capella Models](https://github.com/STARIONGROUP/Auriga/wiki/Validation) — the round-trip validation harness, per-model results, and exactly how out-of-scope content (other versions, add-on viewpoints, diagrams) is handled
 

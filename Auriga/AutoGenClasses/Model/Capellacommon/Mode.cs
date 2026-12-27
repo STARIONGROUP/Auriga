@@ -318,6 +318,25 @@ namespace Auriga.Model.Capellacommon
                 yield return this.StateInvariant;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>Mode</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingOwnedAbstractStateRealizations, element)
+                || ReleaseFromList(this.backingOwnedConnectionPoints, element)
+                || ReleaseFromList(this.backingOwnedConstraints, element)
+                || ReleaseFromList(this.backingOwnedEnumerationPropertyTypes, element)
+                || ReleaseFromList(this.backingOwnedExtensions, element)
+                || ReleaseFromList(this.backingOwnedMigratedElements, element)
+                || ReleaseFromList(this.backingOwnedPropertyValueGroups, element)
+                || ReleaseFromList(this.backingOwnedPropertyValues, element)
+                || ReleaseFromList(this.backingOwnedRegions, element)
+                || ReleaseFromProperty(ref this.backingStateInvariant, element);
+        }
     }
 }
 

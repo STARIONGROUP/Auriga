@@ -404,6 +404,35 @@ namespace Auriga.Model.La
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>LogicalComponentPkg</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingNamingRules, element)
+                || ReleaseFromList(this.backingOwnedComponentExchangeCategories, element)
+                || ReleaseFromList(this.backingOwnedComponentExchangeRealizations, element)
+                || ReleaseFromList(this.backingOwnedComponentExchanges, element)
+                || ReleaseFromList(this.backingOwnedConstraints, element)
+                || ReleaseFromList(this.backingOwnedEnumerationPropertyTypes, element)
+                || ReleaseFromList(this.backingOwnedExtensions, element)
+                || ReleaseFromList(this.backingOwnedFunctionalAllocations, element)
+                || ReleaseFromList(this.backingOwnedFunctionalLinks, element)
+                || ReleaseFromList(this.backingOwnedLogicalComponentPkgs, element)
+                || ReleaseFromList(this.backingOwnedLogicalComponents, element)
+                || ReleaseFromList(this.backingOwnedMigratedElements, element)
+                || ReleaseFromList(this.backingOwnedParts, element)
+                || ReleaseFromList(this.backingOwnedPhysicalLinkCategories, element)
+                || ReleaseFromList(this.backingOwnedPhysicalLinks, element)
+                || ReleaseFromList(this.backingOwnedPropertyValueGroups, element)
+                || ReleaseFromList(this.backingOwnedPropertyValuePkgs, element)
+                || ReleaseFromList(this.backingOwnedPropertyValues, element)
+                || ReleaseFromList(this.backingOwnedStateMachines, element)
+                || ReleaseFromList(this.backingOwnedTraces, element);
+        }
     }
 }
 

@@ -178,6 +178,18 @@ namespace Auriga.Diagram.Diagram.Description
                 yield return this.Style;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>NodeMappingImport</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingBorderedNodeMappings, element)
+                || ReleaseFromList(this.backingConditionnalStyles, element)
+                || ReleaseFromProperty(ref this.backingStyle, element);
+        }
     }
 }
 

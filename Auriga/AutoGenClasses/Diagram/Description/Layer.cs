@@ -182,6 +182,22 @@ namespace Auriga.Diagram.Diagram.Description
                 yield return element;
             }
         }
+
+        /// <summary>
+        /// Removes an element from the containment property or list of this <c>Layer</c> that holds it.
+        /// </summary>
+        /// <param name="element">the element to remove</param>
+        /// <returns>true when it was found and removed</returns>
+        internal override bool ReleaseContainedElement(Auriga.Core.IAurigaElement element)
+        {
+            return ReleaseFromList(this.backingContainerMappings, element)
+                || ReleaseFromProperty(ref this.backingCustomization, element)
+                || ReleaseFromProperty(ref this.backingDecorationDescriptionsSet, element)
+                || ReleaseFromList(this.backingEdgeMappingImports, element)
+                || ReleaseFromList(this.backingEdgeMappings, element)
+                || ReleaseFromList(this.backingNodeMappings, element)
+                || ReleaseFromList(this.backingToolSections, element);
+        }
     }
 }
 

@@ -24,14 +24,14 @@ namespace Auriga.Core
     /// and the non-generic <see cref="System.Collections.IList"/> members — maintains it, and it cannot be
     /// bypassed through a base-interface reference (unlike a <c>List{T}</c>-with-<c>new</c> design).
     ///
-    /// <para><b>Ownership is exclusive (reject, not steal).</b> Containment is a single-parent relationship,
-    /// so an element that already has a <see cref="IAurigaElement.Container"/> cannot be added to another
-    /// containment list: <see cref="InsertItem"/> and <see cref="SetItem"/> throw an
-    /// <see cref="InvalidOperationException"/> rather than silently re-pointing its container (which would
-    /// leave the element in two lists). To move an element between containers, remove it from its current
-    /// container first, then add it to the new one. This mirrors SysML2.NET's "reject when already owned"
-    /// choice — see <see href="https://github.com/STARIONGROUP/Auriga/wiki/Containment-List">Containment List</see> for the full rationale and the three-way comparison with
-    /// uml4net and SysML2.NET.</para>
+    /// <para><b>Ownership is exclusive, and adding moves.</b> Containment is a single-parent relationship, so
+    /// an element that another property or list of the model holds is removed from there when it is added
+    /// here, as EMF does. A list with an element that is moved changes, so go through a copy of it when you
+    /// move its elements one by one; <see cref="AddRange"/> does that itself. An element whose
+    /// <see cref="IAurigaElement.Container"/> does not hold it in one of its properties, for example because it
+    /// is in a list that was created on its own, cannot be removed from there: <see cref="InsertItem"/> and
+    /// <see cref="SetItem"/> throw an <see cref="InvalidOperationException"/>. See
+    /// <see href="https://github.com/STARIONGROUP/Auriga/wiki/Containment-List">Containment List</see>.</para>
     /// </summary>
     /// <typeparam name="T">the element type, an <see cref="IAurigaElement"/></typeparam>
     public class ContainerList<T> : Collection<T>, IContainerList<T> where T : class, IAurigaElement
@@ -52,8 +52,9 @@ namespace Auriga.Core
         /// <param name="containerList">the list whose elements are copied</param>
         /// <param name="owner">the element that owns this containment list</param>
         /// <param name="updateContaineeContainer">
-        /// when <c>true</c>, the <see cref="IAurigaElement.Container"/> of every copied element is set to
-        /// <paramref name="owner"/>; the default is <c>false</c>
+        /// when <c>true</c>, every element is removed from the property or list of the model that holds it, and
+        /// its <see cref="IAurigaElement.Container"/> is set to <paramref name="owner"/>; the default is
+        /// <c>false</c>
         /// </param>
         /// <exception cref="ArgumentNullException">
         /// thrown when <paramref name="containerList"/> or <paramref name="owner"/> is <c>null</c>
@@ -82,6 +83,7 @@ namespace Auriga.Core
 
             foreach (var element in this)
             {
+                AurigaElement.TryRelease(element, this.Owner);
                 element.Container = this.Owner;
             }
         }
@@ -94,8 +96,14 @@ namespace Auriga.Core
         /// <summary>
         /// Adds a range of elements, setting each element's <see cref="IAurigaElement.Container"/> to the <see cref="Owner"/>.
         /// </summary>
-        /// <param name="elements">the elements to add</param>
-        /// <exception cref="ArgumentNullException">thrown when <paramref name="elements"/> is <c>null</c></exception>
+        /// <param name="elements">the elements to add, which can be another containment list: its elements are moved</param>
+        /// <exception cref="ArgumentNullException">
+        /// thrown when <paramref name="elements"/> is <c>null</c> or contains <c>null</c>
+        /// </exception>
+        /// <exception cref="InvalidOperationException">
+        /// thrown when one of the elements cannot be added, see <see cref="InsertItem"/>; no element is added or
+        /// moved then
+        /// </exception>
         public void AddRange(IEnumerable<T> elements)
         {
             if (elements == null)
@@ -103,7 +111,11 @@ namespace Auriga.Core
                 throw new ArgumentNullException(nameof(elements));
             }
 
-            foreach (var element in elements)
+            // Adding an element removes it from the list it is in, which can be the one that is passed.
+            var range = elements.ToList();
+            this.ValidateRange(range);
+
+            foreach (var element in range)
             {
                 this.Add(element);
             }
@@ -164,16 +176,77 @@ namespace Auriga.Core
         }
 
         /// <summary>
+        /// Checks that all elements of a range can be added, before the first one is moved.
+        /// </summary>
+        /// <param name="range">the elements to add</param>
+        /// <exception cref="ArgumentNullException">thrown when one of the elements is <c>null</c></exception>
+        /// <exception cref="InvalidOperationException">thrown when one of the elements cannot be added</exception>
+        private void ValidateRange(List<T> range)
+        {
+            var present = new HashSet<IAurigaElement>(this);
+            var ancestors = new HashSet<IAurigaElement>();
+            var contents = new Dictionary<IAurigaElement, HashSet<IAurigaElement>>();
+
+            for (IAurigaElement? ancestor = this.Owner; ancestor != null; ancestor = ancestor.Container)
+            {
+                ancestors.Add(ancestor);
+            }
+
+            foreach (var element in range)
+            {
+                if (element == null)
+                {
+                    throw new ArgumentNullException(nameof(range), "An element of the range is null.");
+                }
+
+                if (ancestors.Contains(element))
+                {
+                    throw new InvalidOperationException($"The element '{element.Id}' cannot be contained in itself, directly or through the elements it contains.");
+                }
+
+                if (!present.Add(element))
+                {
+                    throw new InvalidOperationException($"The item already exists in the list: {element.Id}.");
+                }
+
+                if (element.Container != null && !IsHeldByContainer(element, element.Container, contents))
+                {
+                    throw new InvalidOperationException($"The item already belongs to another container: {element.Id}. Remove it from its current container before adding it here.");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Determines whether the container of an element holds it in one of its properties, so that it can be
+        /// removed from there.
+        /// </summary>
+        /// <param name="element">the element</param>
+        /// <param name="container">the container of the element</param>
+        /// <param name="contents">the elements of each container that was asked for before</param>
+        /// <returns>true when the container holds the element</returns>
+        private static bool IsHeldByContainer(IAurigaElement element, IAurigaElement container, Dictionary<IAurigaElement, HashSet<IAurigaElement>> contents)
+        {
+            if (!contents.TryGetValue(container, out var held))
+            {
+                held = new HashSet<IAurigaElement>(container is AurigaElement ? container.QueryContainedElements() : Enumerable.Empty<IAurigaElement>());
+                contents[container] = held;
+            }
+
+            return held.Contains(element);
+        }
+
+        /// <summary>
         /// Inserts an element (the target of every <c>Add</c>/<c>Insert</c>) and sets its
-        /// <see cref="IAurigaElement.Container"/> to the <see cref="Owner"/>.
+        /// <see cref="IAurigaElement.Container"/> to the <see cref="Owner"/>. It is removed from the property or
+        /// list of the model that holds it.
         /// </summary>
         /// <param name="index">the zero-based index at which to insert</param>
         /// <param name="item">the element to insert</param>
         /// <exception cref="ArgumentNullException">thrown when <paramref name="item"/> is <c>null</c></exception>
         /// <exception cref="InvalidOperationException">
         /// thrown when <paramref name="item"/> is the <see cref="Owner"/> itself, contains the
-        /// <see cref="Owner"/>, is already in the list, or already belongs to another container (see the
-        /// ownership-transfer note on the class)
+        /// <see cref="Owner"/>, is already in the list, or has a container it cannot be removed from (see the
+        /// note on the class); the model is then unchanged
         /// </exception>
         protected override void InsertItem(int index, T item)
         {
@@ -192,7 +265,7 @@ namespace Auriga.Core
                 throw new InvalidOperationException($"The item already exists in the list: {item.Id}.");
             }
 
-            if (item.Container != null)
+            if (item.Container != null && !AurigaElement.TryRelease(item, this.Owner))
             {
                 throw new InvalidOperationException($"The item already belongs to another container: {item.Id}. Remove it from its current container before adding it here.");
             }
@@ -205,15 +278,16 @@ namespace Auriga.Core
 
         /// <summary>
         /// Replaces the element at the specified index (the indexer set), re-parenting the new value to the
-        /// <see cref="Owner"/> and clearing the container of the replaced element.
+        /// <see cref="Owner"/> and clearing the container of the replaced element. The new value is removed from
+        /// the property or list of the model that holds it.
         /// </summary>
         /// <param name="index">the zero-based index to replace</param>
         /// <param name="item">the replacement element</param>
         /// <exception cref="ArgumentNullException">thrown when <paramref name="item"/> is <c>null</c></exception>
         /// <exception cref="InvalidOperationException">
         /// thrown when <paramref name="item"/> is the <see cref="Owner"/> itself, contains the
-        /// <see cref="Owner"/>, is already at a different index, or already belongs to another container (see
-        /// the ownership-transfer note on the class)
+        /// <see cref="Owner"/>, is already at a different index, or has a container it cannot be removed from
+        /// (see the note on the class); the model is then unchanged
         /// </exception>
         protected override void SetItem(int index, T item)
         {
@@ -233,7 +307,7 @@ namespace Auriga.Core
                 throw new InvalidOperationException($"The item already exists in the list: {item.Id}.");
             }
 
-            if (existingIndex < 0 && item.Container != null)
+            if (existingIndex < 0 && item.Container != null && !AurigaElement.TryRelease(item, this.Owner))
             {
                 throw new InvalidOperationException($"The item already belongs to another container: {item.Id}. Remove it from its current container before adding it here.");
             }

@@ -26,7 +26,9 @@ namespace Auriga.Core
 
         /// <summary>
         /// Gets or sets the element that contains this element, or <c>null</c> when this element is a root.
-        /// An element cannot be its own container, directly or through the elements it contains.
+        /// An element cannot be its own container, directly or through the elements it contains. The containment
+        /// properties and lists keep it up to date: set or add the element there to move it. Setting the
+        /// container itself does not change these.
         /// </summary>
         IAurigaElement? Container { get; set; }
 
