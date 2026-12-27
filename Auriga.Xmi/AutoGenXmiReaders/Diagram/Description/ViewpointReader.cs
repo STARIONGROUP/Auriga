@@ -146,128 +146,128 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                         switch (xmlReader.LocalName)
                         {
                             case "conflicts":
-                            {
-                                poco.Conflicts.Add(ReadElementText(xmlReader));
+                                {
+                                    poco.Conflicts.Add(ReadElementText(xmlReader));
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "customizes":
-                            {
-                                poco.Customizes.Add(ReadElementText(xmlReader));
+                                {
+                                    poco.Customizes.Add(ReadElementText(xmlReader));
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedFeatureExtensions":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedFeatureExtensions", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedFeatureExtensions.Add((Auriga.Diagram.Viewpoint.Description.IFeatureExtensionDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedFeatureExtensions", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedFeatureExtensions.Add((Auriga.Diagram.Viewpoint.Description.IFeatureExtensionDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedJavaExtensions":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedJavaExtensions", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedJavaExtensions.Add((Auriga.Diagram.Viewpoint.Description.IJavaExtension)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedJavaExtensions", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedJavaExtensions.Add((Auriga.Diagram.Viewpoint.Description.IJavaExtension)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedMMExtensions":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedMMExtensions", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedMMExtensions.Add((Auriga.Diagram.Viewpoint.Description.IMetamodelExtensionSetting)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedMMExtensions", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedMMExtensions.Add((Auriga.Diagram.Viewpoint.Description.IMetamodelExtensionSetting)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedRepresentationExtensions":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedRepresentationExtensions", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedRepresentationExtensions.Add((Auriga.Diagram.Viewpoint.Description.IRepresentationExtensionDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedRepresentationExtensions", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedRepresentationExtensions.Add((Auriga.Diagram.Viewpoint.Description.IRepresentationExtensionDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedRepresentations":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedRepresentations", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedRepresentations.Add((Auriga.Diagram.Viewpoint.Description.IRepresentationDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedRepresentations", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedRepresentations.Add((Auriga.Diagram.Viewpoint.Description.IRepresentationDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedTemplates":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedTemplates", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedTemplates.Add((Auriga.Diagram.Viewpoint.Description.IRepresentationTemplate)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedTemplates", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedTemplates.Add((Auriga.Diagram.Viewpoint.Description.IRepresentationTemplate)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "reuses":
-                            {
-                                poco.Reuses.Add(ReadElementText(xmlReader));
+                                {
+                                    poco.Reuses.Add(ReadElementText(xmlReader));
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "validationSet":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "ValidationSet", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.ValidationSet = (Auriga.Diagram.Viewpoint.Description.Validation.IValidationSet)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "ValidationSet", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.ValidationSet = (Auriga.Diagram.Viewpoint.Description.Validation.IValidationSet)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

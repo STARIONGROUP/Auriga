@@ -131,65 +131,65 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.CapellaRequirements
                         switch (xmlReader.LocalName)
                         {
                             case "moduleType":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "ModuleType", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "ModuleType", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedAttributes":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedAttributes", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedAttributes.Add((Auriga.Model.Requirements.IAttribute)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedAttributes", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedAttributes.Add((Auriga.Model.Requirements.IAttribute)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedExtensions":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedExtensions", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedExtensions.Add((Auriga.Model.Emde.IElementExtension)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedExtensions", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedExtensions.Add((Auriga.Model.Emde.IElementExtension)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedRequirements":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedRequirements", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedRequirements.Add((Auriga.Model.Requirements.IRequirement)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedRequirements", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedRequirements.Add((Auriga.Model.Requirements.IRequirement)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

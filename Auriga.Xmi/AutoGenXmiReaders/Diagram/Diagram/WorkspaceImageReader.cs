@@ -227,40 +227,40 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                         switch (xmlReader.LocalName)
                         {
                             case "customFeatures":
-                            {
-                                poco.CustomFeatures.Add(ReadElementText(xmlReader));
+                                {
+                                    poco.CustomFeatures.Add(ReadElementText(xmlReader));
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "description":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "Description", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "Description", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "labelFormat":
-                            {
-                                var text = ReadElementText(xmlReader);
-                                if (Auriga.Extensions.FontFormatProvider.TryParse(text.AsSpan(), out var parsed))
                                 {
-                                    poco.LabelFormat.Add(parsed);
-                                }
-                                else
-                                {
-                                    this.HandleUnknownEnumLiteral("FontFormat", "labelFormat", text, xmlLineInfo);
-                                }
+                                    var text = ReadElementText(xmlReader);
+                                    if (Auriga.Extensions.FontFormatProvider.TryParse(text.AsSpan(), out var parsed))
+                                    {
+                                        poco.LabelFormat.Add(parsed);
+                                    }
+                                    else
+                                    {
+                                        this.HandleUnknownEnumLiteral("FontFormat", "labelFormat", text, xmlLineInfo);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

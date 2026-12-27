@@ -125,35 +125,35 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                         switch (xmlReader.LocalName)
                         {
                             case "mapping":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "Mapping", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "Mapping", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "subModelOperations":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "SubModelOperations", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.SubModelOperations.Add((Auriga.Diagram.Viewpoint.Description.Tool.IModelOperation)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "SubModelOperations", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.SubModelOperations.Add((Auriga.Diagram.Viewpoint.Description.Tool.IModelOperation)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

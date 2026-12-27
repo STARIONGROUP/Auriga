@@ -230,7 +230,7 @@ namespace Auriga.Reporting.Tests
                 Assert.That(string.Join(" ", lines.Select(line => line.Value)), Is.EqualTo(edge.Label.Text), "and no text is lost");
                 Assert.That(lines.Select(line => (string?)line.Attribute("x")), Is.All.EqualTo("300"));
                 Assert.That((double)name.Attribute("y")! + ((((lines.Count - 1) * 1.2) - 0.7) * fontSize / 2), Is.EqualTo(50).Within(0.01), "the block is centred vertically, on the middle of its capitals");
-                Assert.That(texts.Select(text => (string?)text.Attribute("x")), Is.SupersetOf(new[] { "20", "80" }), "the end labels sit at their centre too");
+                Assert.That(texts.Select(text => (string?)text.Attribute("x")), Has.Some.EqualTo("20").And.Some.EqualTo("80"), "the end labels sit at their centre too");
             });
         }
 
@@ -478,7 +478,7 @@ namespace Auriga.Reporting.Tests
 
                 // The three-line block centers vertically: first baseline at 25 + 3.733 - 12.8.
                 Assert.That((string?)text.Attribute("y"), Is.EqualTo("15.933"));
-                Assert.That(tspans.Select(t => t.Value), Is.EqualTo(new[] { "Seat TV Airline-", "Specific Interactions", "Manager" }));
+                Assert.That(string.Join("|", tspans.Select(t => t.Value)), Is.EqualTo("Seat TV Airline-|Specific Interactions|Manager"));
             });
         }
 
@@ -664,10 +664,10 @@ namespace Auriga.Reporting.Tests
             second.Style.Resolved.FillColor = new Color(249, 248, 245);
             second.Style.Resolved.GradientColor = new Color(242, 238, 225);
 
-            var edges = new[] { "e1", "e2" }
-                .Select(id =>
+            var edges = Enumerable.Range(1, 2)
+                .Select(number =>
                 {
-                    var edge = MakeEdge(id, new[] { new Point(0, 0), new Point(10, 10) });
+                    var edge = MakeEdge($"e{number}", new[] { new Point(0, 0), new Point(10, 10) });
                     edge.Style.Resolved.TargetArrow = SiriusDiagram.EdgeArrows.InputFillClosedArrow;
                     return edge;
                 })

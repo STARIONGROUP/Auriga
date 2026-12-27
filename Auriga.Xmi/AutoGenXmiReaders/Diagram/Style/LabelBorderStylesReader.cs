@@ -119,20 +119,20 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Style
                         switch (xmlReader.LocalName)
                         {
                             case "labelBorderStyleDescriptions":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "LabelBorderStyleDescriptions", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.LabelBorderStyleDescriptions.Add((Auriga.Diagram.Viewpoint.Description.Style.ILabelBorderStyleDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "LabelBorderStyleDescriptions", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.LabelBorderStyleDescriptions.Add((Auriga.Diagram.Viewpoint.Description.Style.ILabelBorderStyleDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

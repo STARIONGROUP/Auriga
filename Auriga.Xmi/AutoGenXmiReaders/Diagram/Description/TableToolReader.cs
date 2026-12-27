@@ -119,35 +119,35 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                         switch (xmlReader.LocalName)
                         {
                             case "firstModelOperation":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "FirstModelOperation", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.FirstModelOperation = (Auriga.Diagram.Viewpoint.Description.Tool.IModelOperation)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "FirstModelOperation", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.FirstModelOperation = (Auriga.Diagram.Viewpoint.Description.Tool.IModelOperation)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "variables":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Variables", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.Variables.Add((Auriga.Diagram.Table.Description.ITableVariable)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Variables", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.Variables.Add((Auriga.Diagram.Table.Description.ITableVariable)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

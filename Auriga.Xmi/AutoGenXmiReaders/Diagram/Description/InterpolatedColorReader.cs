@@ -127,20 +127,20 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                         switch (xmlReader.LocalName)
                         {
                             case "colorSteps":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "ColorSteps", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.ColorSteps.Add((Auriga.Diagram.Viewpoint.Description.IColorStep)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "ColorSteps", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.ColorSteps.Add((Auriga.Diagram.Viewpoint.Description.IColorStep)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

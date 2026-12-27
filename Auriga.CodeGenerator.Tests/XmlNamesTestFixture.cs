@@ -142,7 +142,7 @@ namespace Auriga.CodeGenerator.Tests
             var annotated = this.viewpoint.EClassifiers
                 .OfType<EClass>()
                 .SelectMany(c => c.EStructuralFeatures)
-                .First(f => f.EAnnotations != null && f.EAnnotations.Any());
+                .First(f => f.EAnnotations is { Count: > 0 });
 
             Assert.That(XmlNames.XmlName(annotated), Is.EqualTo(annotated.Name));
         }

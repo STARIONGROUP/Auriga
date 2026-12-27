@@ -198,7 +198,7 @@ namespace Auriga.CodeGenerator.Helpers
         /// <summary>
         /// The indentation (in spaces) at which a <c>switch</c> element-case is injected.
         /// </summary>
-        private const int ElementCaseIndent = 28;
+        private const int ElementCaseIndent = 32;
 
         private static string AttributeRead(EStructuralFeature feature)
         {

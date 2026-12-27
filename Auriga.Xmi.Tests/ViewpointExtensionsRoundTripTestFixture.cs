@@ -29,6 +29,8 @@ namespace Auriga.Xmi.Tests
     [TestFixture]
     public class ViewpointExtensionsRoundTripTestFixture
     {
+        private static readonly string[] ExtensionElementIds = { "_partmass", "_cyber", "_reqpkg", "_req" };
+
         private const string Model =
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" +
             "<org.polarsys.capella.core.data.capellamodeller:Project xmi:version=\"2.0\" " +
@@ -80,7 +82,7 @@ namespace Auriga.Xmi.Tests
             {
                 Assert.That(roundTripped.Elements.Keys, Is.EquivalentTo(original.Elements.Keys), "the same elements are present after a round-trip");
 
-                foreach (var id in new[] { "_partmass", "_cyber", "_reqpkg", "_req" })
+                foreach (var id in ExtensionElementIds)
                 {
                     Assert.That(roundTripped.Elements.TryGetValue(id, out var element), Is.True, $"{id} is present");
                     Assert.That(element!.GetType(), Is.EqualTo(original.Elements[id].GetType()), $"type of {id}");

@@ -129,95 +129,95 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                         switch (xmlReader.LocalName)
                         {
                             case "conditionalLifeLineStyles":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "ConditionalLifeLineStyles", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.ConditionalLifeLineStyles.Add((Auriga.Diagram.Sequence.Template.ITConditionalLifelineStyle)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "ConditionalLifeLineStyles", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.ConditionalLifeLineStyles.Add((Auriga.Diagram.Sequence.Template.ITConditionalLifelineStyle)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "endOfLifeStyle":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "EndOfLifeStyle", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.EndOfLifeStyle = (Auriga.Diagram.Diagram.Description.Style.INodeStyleDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "EndOfLifeStyle", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.EndOfLifeStyle = (Auriga.Diagram.Diagram.Description.Style.INodeStyleDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "executionMappings":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "ExecutionMappings", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.ExecutionMappings.Add((Auriga.Diagram.Sequence.Template.ITExecutionMapping)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "ExecutionMappings", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.ExecutionMappings.Add((Auriga.Diagram.Sequence.Template.ITExecutionMapping)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "instanceRoleStyle":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "InstanceRoleStyle", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.InstanceRoleStyle = (Auriga.Diagram.Diagram.Description.Style.INodeStyleDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "InstanceRoleStyle", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.InstanceRoleStyle = (Auriga.Diagram.Diagram.Description.Style.INodeStyleDescription)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "lifelineStyle":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "LifelineStyle", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.LifelineStyle = (Auriga.Diagram.Sequence.Template.ITLifelineStyle)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "LifelineStyle", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.LifelineStyle = (Auriga.Diagram.Sequence.Template.ITLifelineStyle)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "outputs":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Outputs", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Outputs", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

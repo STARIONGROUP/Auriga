@@ -119,50 +119,50 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                         switch (xmlReader.LocalName)
                         {
                             case "defaultTools":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "DefaultTools", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.DefaultTools.Add((Auriga.Diagram.Viewpoint.Description.Tool.IToolEntry)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "DefaultTools", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.DefaultTools.Add((Auriga.Diagram.Viewpoint.Description.Tool.IToolEntry)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "labelBorderStyles":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "LabelBorderStyles", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.LabelBorderStyles = (Auriga.Diagram.Viewpoint.Description.Style.ILabelBorderStyles)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "LabelBorderStyles", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.LabelBorderStyles = (Auriga.Diagram.Viewpoint.Description.Style.ILabelBorderStyles)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "systemColors":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "SystemColors", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.SystemColors = (Auriga.Diagram.Viewpoint.Description.ISytemColorsPalette)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "SystemColors", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.SystemColors = (Auriga.Diagram.Viewpoint.Description.ISytemColorsPalette)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

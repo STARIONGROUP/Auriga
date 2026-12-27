@@ -34,6 +34,8 @@ namespace Auriga.Reporting.Tests
     {
         private const string ListenToAudioOaibUid = "_8XjTwLLlEeSVmfu1BIQISw";
 
+        private static readonly string[] ExchangeNames = { "Music Selection", "Ambiance Music", "Chosen Music" };
+
         private Diagram diagram = null!;
 
         [OneTimeSetUp]
@@ -49,7 +51,7 @@ namespace Auriga.Reporting.Tests
         [Test]
         public void Verify_that_coincident_exchanges_occupy_distinct_routes_with_separated_labels()
         {
-            var chord = new[] { "Music Selection", "Ambiance Music", "Chosen Music" }
+            var chord = ExchangeNames
                 .Select(name => this.diagram.Edges.Single(edge => edge.Label?.Text == name))
                 .ToList();
 
