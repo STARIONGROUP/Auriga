@@ -127,65 +127,65 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                         switch (xmlReader.LocalName)
                         {
                             case "concerns":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "Concerns", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.Concerns = (Auriga.Diagram.Diagram.Description.Concern.IConcernSet)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "Concerns", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.Concerns = (Auriga.Diagram.Diagram.Description.Concern.IConcernSet)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "layers":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Layers", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.Layers.Add((Auriga.Diagram.Diagram.Description.IAdditionalLayer)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Layers", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.Layers.Add((Auriga.Diagram.Diagram.Description.IAdditionalLayer)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "metamodel":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Metamodel", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Metamodel", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "validationSet":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "ValidationSet", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.ValidationSet = (Auriga.Diagram.Viewpoint.Description.Validation.IValidationSet)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "ValidationSet", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.ValidationSet = (Auriga.Diagram.Viewpoint.Description.Validation.IValidationSet)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

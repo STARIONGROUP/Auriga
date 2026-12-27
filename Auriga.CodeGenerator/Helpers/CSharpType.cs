@@ -39,34 +39,58 @@ namespace Auriga.CodeGenerator.Helpers
         private static readonly Dictionary<string, string> PrimitiveMap = new(StringComparer.Ordinal)
         {
             ["EString"] = StringType,
-            ["EBoolean"] = "bool", ["EBooleanObject"] = "bool",
-            ["EByte"] = "sbyte", ["EByteObject"] = "sbyte", ["EByteArray"] = "byte[]",
-            ["EChar"] = "char", ["ECharacterObject"] = "char",
-            ["EShort"] = "short", ["EShortObject"] = "short",
-            ["EInt"] = "int", ["EIntegerObject"] = "int",
-            ["ELong"] = "long", ["ELongObject"] = "long",
-            ["EFloat"] = "float", ["EFloatObject"] = "float",
-            ["EDouble"] = "double", ["EDoubleObject"] = "double",
-            ["EBigDecimal"] = "decimal", ["EBigInteger"] = "BigInteger",
+            ["EBoolean"] = "bool",
+            ["EBooleanObject"] = "bool",
+            ["EByte"] = "sbyte",
+            ["EByteObject"] = "sbyte",
+            ["EByteArray"] = "byte[]",
+            ["EChar"] = "char",
+            ["ECharacterObject"] = "char",
+            ["EShort"] = "short",
+            ["EShortObject"] = "short",
+            ["EInt"] = "int",
+            ["EIntegerObject"] = "int",
+            ["ELong"] = "long",
+            ["ELongObject"] = "long",
+            ["EFloat"] = "float",
+            ["EFloatObject"] = "float",
+            ["EDouble"] = "double",
+            ["EDoubleObject"] = "double",
+            ["EBigDecimal"] = "decimal",
+            ["EBigInteger"] = "BigInteger",
             ["EDate"] = "DateTime",
-            ["EJavaObject"] = ObjectType, ["EJavaClass"] = "Type",
+            ["EJavaObject"] = ObjectType,
+            ["EJavaClass"] = "Type",
 
             // Ecore built-in "system" datatypes reached as feature types in the Sirius/GMF metamodels
             // (e.g. GMF View.diagram's resource plumbing). They are opaque runtime handles carried on
             // transient/volatile features, so they map to object.
-            ["EResource"] = ObjectType, ["EResourceSet"] = ObjectType, ["EMap"] = ObjectType,
-            ["EFeatureMap"] = ObjectType, ["EFeatureMapEntry"] = ObjectType, ["EDiagnosticChain"] = ObjectType,
-            ["EEList"] = ObjectType, ["EInvocationTargetException"] = ObjectType,
-            ["ETreeIterator"] = ObjectType, ["EEnumerator"] = ObjectType,
+            ["EResource"] = ObjectType,
+            ["EResourceSet"] = ObjectType,
+            ["EMap"] = ObjectType,
+            ["EFeatureMap"] = ObjectType,
+            ["EFeatureMapEntry"] = ObjectType,
+            ["EDiagnosticChain"] = ObjectType,
+            ["EEList"] = ObjectType,
+            ["EInvocationTargetException"] = ObjectType,
+            ["ETreeIterator"] = ObjectType,
+            ["EEnumerator"] = ObjectType,
 
             // Sirius + GMF custom EDataTypes (resources/ecore-sirius). Each serializes to a single XMI
             // lexical token, so the faithful, round-trippable mapping is the raw string; structured
             // interpretation (colors, bendpoint lists, resource descriptors) is left to later phases.
-            ["FeatureName"] = StringType, ["FilterKeyList"] = StringType, ["GradientData"] = StringType,
-            ["ImagePath"] = StringType, ["InterpretedExpression"] = StringType,
-            ["RelativeBendpointList"] = StringType, ["ResourceDescriptor"] = StringType,
-            ["RGBValues"] = StringType, ["SortKeyMap"] = StringType, ["TranslatableMessage"] = StringType,
-            ["TypeName"] = StringType, ["URI"] = StringType
+            ["FeatureName"] = StringType,
+            ["FilterKeyList"] = StringType,
+            ["GradientData"] = StringType,
+            ["ImagePath"] = StringType,
+            ["InterpretedExpression"] = StringType,
+            ["RelativeBendpointList"] = StringType,
+            ["ResourceDescriptor"] = StringType,
+            ["RGBValues"] = StringType,
+            ["SortKeyMap"] = StringType,
+            ["TranslatableMessage"] = StringType,
+            ["TypeName"] = StringType,
+            ["URI"] = StringType
         };
 
         /// <summary>

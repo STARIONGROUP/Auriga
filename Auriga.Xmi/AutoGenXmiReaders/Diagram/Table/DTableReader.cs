@@ -133,95 +133,95 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table
                         switch (xmlReader.LocalName)
                         {
                             case "columns":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Columns", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.Columns.Add((Auriga.Diagram.Table.IDColumn)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Columns", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.Columns.Add((Auriga.Diagram.Table.IDColumn)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "description":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "Description", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "Description", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "eAnnotations":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "EAnnotations", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.EAnnotations.Add((Auriga.Diagram.Viewpoint.Description.IDAnnotation)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "EAnnotations", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.EAnnotations.Add((Auriga.Diagram.Viewpoint.Description.IDAnnotation)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "lines":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Lines", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.Lines.Add((Auriga.Diagram.Table.IDLine)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Lines", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.Lines.Add((Auriga.Diagram.Table.IDLine)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "ownedAnnotationEntries":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "OwnedAnnotationEntries", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.OwnedAnnotationEntries.Add((Auriga.Diagram.Viewpoint.Description.IAnnotationEntry)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "OwnedAnnotationEntries", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedAnnotationEntries.Add((Auriga.Diagram.Viewpoint.Description.IAnnotationEntry)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "target":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "Target", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "Target", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

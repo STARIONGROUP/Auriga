@@ -173,25 +173,25 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                         switch (xmlReader.LocalName)
                         {
                             case "customFeatures":
-                            {
-                                poco.CustomFeatures.Add(ReadElementText(xmlReader));
+                                {
+                                    poco.CustomFeatures.Add(ReadElementText(xmlReader));
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "labelFormat":
-                            {
-                                var text = ReadElementText(xmlReader);
-                                if (Auriga.Extensions.FontFormatProvider.TryParse(text.AsSpan(), out var parsed))
                                 {
-                                    poco.LabelFormat.Add(parsed);
-                                }
-                                else
-                                {
-                                    this.HandleUnknownEnumLiteral("FontFormat", "labelFormat", text, xmlLineInfo);
-                                }
+                                    var text = ReadElementText(xmlReader);
+                                    if (Auriga.Extensions.FontFormatProvider.TryParse(text.AsSpan(), out var parsed))
+                                    {
+                                        poco.LabelFormat.Add(parsed);
+                                    }
+                                    else
+                                    {
+                                        this.HandleUnknownEnumLiteral("FontFormat", "labelFormat", text, xmlLineInfo);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

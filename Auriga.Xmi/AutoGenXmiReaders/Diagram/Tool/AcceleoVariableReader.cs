@@ -123,20 +123,20 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                         switch (xmlReader.LocalName)
                         {
                             case "subVariables":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "SubVariables", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.SubVariables.Add((Auriga.Diagram.Viewpoint.Description.ISubVariable)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "SubVariables", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.SubVariables.Add((Auriga.Diagram.Viewpoint.Description.ISubVariable)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

@@ -116,6 +116,7 @@ Then open `CoverageReport/index.html` in a browser.
 Every push and pull request triggers the `.github/workflows/CodeQuality.yml` workflow, which:
 
 - builds and runs the full test suite on both Linux and Windows;
+- checks the code format with `dotnet format Auriga.sln --verify-no-changes`. Run `dotnet format Auriga.sln` to fix what it can; a finding in a file under an `AutoGen*` folder is fixed in the code generator (`Auriga.CodeGenerator`), after which the code is generated again;
 - runs **SonarCloud** analysis (project `STARIONGROUP_Auriga`, organisation `stariongroup`) — see the [SonarCloud dashboard](https://sonarcloud.io/project/overview?id=STARIONGROUP_Auriga); and
 - posts a code-coverage summary as a comment on the pull request.
 

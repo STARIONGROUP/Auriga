@@ -121,20 +121,20 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         switch (xmlReader.LocalName)
                         {
                             case "propertiesMap":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "PropertiesMap", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.PropertiesMap.Add((Auriga.Diagram.Notation.IStringToPropertyValueMapEntry)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "PropertiesMap", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.PropertiesMap.Add((Auriga.Diagram.Notation.IStringToPropertyValueMapEntry)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

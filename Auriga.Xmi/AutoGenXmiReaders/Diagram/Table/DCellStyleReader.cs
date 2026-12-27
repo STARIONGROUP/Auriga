@@ -165,49 +165,49 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table
                         switch (xmlReader.LocalName)
                         {
                             case "backgroundStyleOrigin":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "BackgroundStyleOrigin", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "BackgroundStyleOrigin", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "foregroundStyleOrigin":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "ForegroundStyleOrigin", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "ForegroundStyleOrigin", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "labelFormat":
-                            {
-                                var text = ReadElementText(xmlReader);
-                                if (Auriga.Extensions.FontFormatProvider.TryParse(text.AsSpan(), out var parsed))
                                 {
-                                    poco.LabelFormat.Add(parsed);
-                                }
-                                else
-                                {
-                                    this.HandleUnknownEnumLiteral("FontFormat", "labelFormat", text, xmlLineInfo);
-                                }
+                                    var text = ReadElementText(xmlReader);
+                                    if (Auriga.Extensions.FontFormatProvider.TryParse(text.AsSpan(), out var parsed))
+                                    {
+                                        poco.LabelFormat.Add(parsed);
+                                    }
+                                    else
+                                    {
+                                        this.HandleUnknownEnumLiteral("FontFormat", "labelFormat", text, xmlLineInfo);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

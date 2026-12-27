@@ -121,35 +121,35 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                         switch (xmlReader.LocalName)
                         {
                             case "cellEditor":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "CellEditor", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.CellEditor = (Auriga.Diagram.Table.Description.ICellEditorTool)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "CellEditor", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.CellEditor = (Auriga.Diagram.Table.Description.ICellEditorTool)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "directEdit":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "DirectEdit", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.DirectEdit = (Auriga.Diagram.Table.Description.ILabelEditTool)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "DirectEdit", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.DirectEdit = (Auriga.Diagram.Table.Description.ILabelEditTool)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

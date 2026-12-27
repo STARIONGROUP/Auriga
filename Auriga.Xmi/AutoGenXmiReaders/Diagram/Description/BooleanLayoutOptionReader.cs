@@ -139,19 +139,19 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                         switch (xmlReader.LocalName)
                         {
                             case "targets":
-                            {
-                                var text = ReadElementText(xmlReader);
-                                if (Auriga.Extensions.LayoutOptionTargetProvider.TryParse(text.AsSpan(), out var parsed))
                                 {
-                                    poco.Targets.Add(parsed);
-                                }
-                                else
-                                {
-                                    this.HandleUnknownEnumLiteral("LayoutOptionTarget", "targets", text, xmlLineInfo);
-                                }
+                                    var text = ReadElementText(xmlReader);
+                                    if (Auriga.Extensions.LayoutOptionTargetProvider.TryParse(text.AsSpan(), out var parsed))
+                                    {
+                                        poco.Targets.Add(parsed);
+                                    }
+                                    else
+                                    {
+                                        this.HandleUnknownEnumLiteral("LayoutOptionTarget", "targets", text, xmlLineInfo);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

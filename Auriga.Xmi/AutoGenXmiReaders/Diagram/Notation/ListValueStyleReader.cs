@@ -128,26 +128,26 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         switch (xmlReader.LocalName)
                         {
                             case "instanceType":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "InstanceType", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    SkipElement(xmlReader);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "InstanceType", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        SkipElement(xmlReader);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "rawValuesList":
-                            {
-                                poco.RawValuesList.Add(ReadElementText(xmlReader));
+                                {
+                                    poco.RawValuesList.Add(ReadElementText(xmlReader));
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

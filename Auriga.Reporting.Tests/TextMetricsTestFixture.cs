@@ -24,7 +24,7 @@ namespace Auriga.Reporting.Tests
     {
         private const string Name = "Send Audio Stream to Aircraft Speakers";
 
-        private readonly ITextMetrics textMetrics = new TextMetrics();
+        private readonly TextMetrics textMetrics = new TextMetrics();
 
         [Test]
         public void Verify_that_a_font_size_is_converted_from_points_to_pixels()
@@ -59,9 +59,9 @@ namespace Auriga.Reporting.Tests
         {
             Assert.Multiple(() =>
             {
-                Assert.That(this.textMetrics.Wrap("Audio-Video Stream", 40, 8), Is.EqualTo(new[] { "Audio-", "Video", "Stream" }));
-                Assert.That(this.textMetrics.Wrap("Audio-Video Stream", 500, 8), Is.EqualTo(new[] { "Audio-Video Stream" }));
-                Assert.That(this.textMetrics.Wrap("Seat TV - Paused", 45, 8), Is.EqualTo(new[] { "Seat TV -", "Paused" }), "the space after a dash stays with it");
+                Assert.That(this.Lines("Audio-Video Stream", 40), Is.EqualTo("Audio-|Video|Stream"));
+                Assert.That(this.Lines("Audio-Video Stream", 500), Is.EqualTo("Audio-Video Stream"));
+                Assert.That(this.Lines("Seat TV - Paused", 45), Is.EqualTo("Seat TV -|Paused"), "the space after a dash stays with it");
             });
         }
 
@@ -72,7 +72,7 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(lines.Take(2), Is.EqualTo(new[] { "Process", "Audio" }));
+                Assert.That(string.Join("|", lines.Take(2)), Is.EqualTo("Process|Audio"));
                 Assert.That(lines, Has.Count.EqualTo(4));
                 Assert.That(lines[2] + lines[3], Is.EqualTo("Announcement"));
                 Assert.That(lines, Has.All.Matches<string>(line => this.textMetrics.Width(line, 8) <= 45));
@@ -82,7 +82,7 @@ namespace Auriga.Reporting.Tests
         [Test]
         public void Verify_that_line_breaks_and_blank_lines_are_kept()
         {
-            Assert.That(this.textMetrics.Wrap("Tips\r\n\r\nand tricks", double.PositiveInfinity, 8), Is.EqualTo(new[] { "Tips", " ", "and tricks" }));
+            Assert.That(this.Lines("Tips\r\n\r\nand tricks", double.PositiveInfinity), Is.EqualTo("Tips| |and tricks"));
         }
 
         [Test]
@@ -90,8 +90,8 @@ namespace Auriga.Reporting.Tests
         {
             Assert.Multiple(() =>
             {
-                Assert.That(this.textMetrics.Wrap("abc", 1, 8), Is.EqualTo(new[] { "a", "b", "c" }));
-                Assert.That(this.textMetrics.Wrap(string.Empty, 1, 8), Is.EqualTo(new[] { " " }), "a text has at least one line");
+                Assert.That(this.Lines("abc", 1), Is.EqualTo("a|b|c"));
+                Assert.That(this.Lines(string.Empty, 1), Is.EqualTo(" "), "a text has at least one line");
             });
         }
 
@@ -132,6 +132,14 @@ namespace Auriga.Reporting.Tests
         public void Verify_that_a_line_break_in_the_part_that_is_cut_off_stays_a_space()
         {
             Assert.That(this.textMetrics.Wrap("one\ntwo\nthree four five six", 60, 8, height: this.textMetrics.LineHeight(8)).Single(), Does.StartWith("one two"));
+        }
+
+        /// <summary>
+        /// Wraps a text at a font size of 8, and joins its lines with a vertical bar.
+        /// </summary>
+        private string Lines(string text, double width)
+        {
+            return string.Join("|", this.textMetrics.Wrap(text, width, 8));
         }
     }
 }

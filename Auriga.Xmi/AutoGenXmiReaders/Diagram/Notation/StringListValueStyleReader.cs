@@ -126,11 +126,11 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         switch (xmlReader.LocalName)
                         {
                             case "stringListValue":
-                            {
-                                poco.StringListValue.Add(ReadElementText(xmlReader));
+                                {
+                                    poco.StringListValue.Add(ReadElementText(xmlReader));
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

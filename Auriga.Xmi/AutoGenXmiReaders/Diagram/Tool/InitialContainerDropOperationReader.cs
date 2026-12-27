@@ -119,20 +119,20 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                         switch (xmlReader.LocalName)
                         {
                             case "firstModelOperations":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectSingleValueReference(poco, "FirstModelOperations", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.FirstModelOperations = (Auriga.Diagram.Viewpoint.Description.Tool.IModelOperation)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectSingleValueReference(poco, "FirstModelOperations", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.FirstModelOperations = (Auriga.Diagram.Viewpoint.Description.Tool.IModelOperation)this.Facade.QueryElement(xmlReader, documentName, namespaceUri);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

@@ -131,49 +131,49 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                         switch (xmlReader.LocalName)
                         {
                             case "choices":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Choices", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.Choices.Add((Auriga.Diagram.Diagram.Description.IEnumLayoutValue)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Choices", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.Choices.Add((Auriga.Diagram.Diagram.Description.IEnumLayoutValue)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "targets":
-                            {
-                                var text = ReadElementText(xmlReader);
-                                if (Auriga.Extensions.LayoutOptionTargetProvider.TryParse(text.AsSpan(), out var parsed))
                                 {
-                                    poco.Targets.Add(parsed);
-                                }
-                                else
-                                {
-                                    this.HandleUnknownEnumLiteral("LayoutOptionTarget", "targets", text, xmlLineInfo);
-                                }
+                                    var text = ReadElementText(xmlReader);
+                                    if (Auriga.Extensions.LayoutOptionTargetProvider.TryParse(text.AsSpan(), out var parsed))
+                                    {
+                                        poco.Targets.Add(parsed);
+                                    }
+                                    else
+                                    {
+                                        this.HandleUnknownEnumLiteral("LayoutOptionTarget", "targets", text, xmlLineInfo);
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             case "values":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Values", href);
-                                    SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.Values.Add((Auriga.Diagram.Diagram.Description.IEnumLayoutValue)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Values", href);
+                                        SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.Values.Add((Auriga.Diagram.Diagram.Description.IEnumLayoutValue)this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

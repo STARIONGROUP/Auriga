@@ -156,11 +156,11 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                         switch (xmlReader.LocalName)
                         {
                             case "customFeatures":
-                            {
-                                poco.CustomFeatures.Add(ReadElementText(xmlReader));
+                                {
+                                    poco.CustomFeatures.Add(ReadElementText(xmlReader));
 
-                                break;
-                            }
+                                    break;
+                                }
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
                                 {

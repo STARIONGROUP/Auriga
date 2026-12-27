@@ -97,6 +97,25 @@ jobs:
             exit 1
           fi
 
+  # Fails on whitespace, code style and analyzer findings, in the generated code too: fix those in the
+  # code generator, not in its output.
+  format:
+    name: Code format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup dotnet
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore Auriga.sln
+
+      - name: Fail if dotnet format would change or report anything
+        run: dotnet format Auriga.sln --verify-no-changes --no-restore
+
   # Cross-platform build & test that surfaces results/coverage on the PR.
   # Needs no secrets, so it also produces signal on fork PRs (where SONAR_TOKEN is absent).
   build-test:

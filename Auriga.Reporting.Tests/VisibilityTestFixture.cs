@@ -122,7 +122,7 @@ namespace Auriga.Reporting.Tests
             Assert.Multiple(() =>
             {
                 Assert.That(ports, Has.Count.GreaterThan(1), "there are other ports, whose names are hidden");
-                Assert.That(named.Select(port => port.Label!.Text), Is.EqualTo(new[] { "Jack" }));
+                Assert.That(named.Single().Label!.Text, Is.EqualTo("Jack"));
                 Assert.That(named.Single().Label!.Position!.Value.X, Is.LessThan(named.Single().Position.X - 10), "to the left of the port");
             });
         }
@@ -271,8 +271,8 @@ namespace Auriga.Reporting.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(built.QueryAllBoxes().Select(box => box.Identifier), Is.EqualTo(new[] { "container", "other" }));
-                Assert.That(built.Edges.Select(edge => edge.Identifier), Is.EqualTo(new[] { "to-container", "to-compartment", "without-an-end" }));
+                Assert.That(string.Join(" ", built.QueryAllBoxes().Select(box => box.Identifier)), Is.EqualTo("container other"));
+                Assert.That(string.Join(" ", built.Edges.Select(edge => edge.Identifier)), Is.EqualTo("to-container to-compartment without-an-end"));
             });
 
             static NotationModel.Edge Link(string id, NotationModel.IView source, NotationModel.IView? target)

@@ -103,20 +103,20 @@ namespace Auriga.Xmi.Core.Readers
                         switch (xmlReader.LocalName)
                         {
                             case "details":
-                            {
-                                var href = xmlReader.GetAttribute("href");
-                                if (!string.IsNullOrEmpty(href))
                                 {
-                                    CollectMultiValueReferences(poco, "Details", href);
-                                    this.SkipElement(xmlReader);
-                                }
-                                else
-                                {
-                                    poco.Details.Add(this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
-                                }
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        CollectMultiValueReferences(poco, "Details", href);
+                                        this.SkipElement(xmlReader);
+                                    }
+                                    else
+                                    {
+                                        poco.Details.Add(this.Facade.QueryElement(xmlReader, documentName, namespaceUri));
+                                    }
 
-                                break;
-                            }
+                                    break;
+                                }
 
                             default:
                                 if (this.XmiReaderSettings.UseStrictReading)
