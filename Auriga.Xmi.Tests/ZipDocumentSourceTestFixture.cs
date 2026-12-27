@@ -366,6 +366,26 @@ namespace Auriga.Xmi.Tests
             });
         }
 
+        [TestCase("/p/x.svg", true)]
+        [TestCase("/p/a/../x.svg", true)]
+        [TestCase("/p/..x.svg", true)]
+        [TestCase("/p", false)]
+        [TestCase("/", false)]
+        [TestCase("/p2/x.svg", false)]
+        [TestCase("/p/../x.svg", false)]
+        [TestCase("/p/../../x.svg", false)]
+        public void Verify_that_a_source_tells_whether_a_path_is_inside_a_directory(string path, bool expected)
+        {
+            using var archive = ZipTestArchives.CreateArchive(("p/m.capella", "x"));
+            var root = Path.Combine(Path.GetTempPath(), "auriga");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(((IDocumentSource)new ZipDocumentSource(archive)).Contains("/p", path), Is.EqualTo(expected));
+                Assert.That(((IDocumentSource)FileSystemDocumentSource.Instance).Contains(root + "/p", root + path), Is.EqualTo(expected), "on disk");
+            });
+        }
+
         [Test]
         public void Verify_that_a_document_stream_is_read_only_and_forward_only()
         {

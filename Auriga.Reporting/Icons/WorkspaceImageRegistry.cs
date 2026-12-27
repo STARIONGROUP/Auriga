@@ -25,7 +25,8 @@ namespace Auriga.Reporting.Icons
     /// plugin. The path is Eclipse-workspace relative — its first segment is the project name — so
     /// it resolves against the loaded project's root directory both with and without that leading
     /// segment (the <c>.aird</c> sits at the project root, so the segment maps to the root). The
-    /// file is inlined as a <c>data:</c> URI; a path with no matching file resolves to <c>null</c>.
+    /// file is inlined as a <c>data:</c> URI; a path with no matching file, or one that leads out of the
+    /// project, resolves to <c>null</c>.
     /// Compose it after <see cref="CapellaIconRegistry"/> (see <see cref="CompositeIconRegistry"/>)
     /// so plugin artwork still serves from the vendored set — the composition
     /// <see cref="ReportingBuilder.UsingProjectImages(ReportingScope, string)"/> performs. Resolved
@@ -138,8 +139,10 @@ namespace Auriga.Reporting.Icons
 
             foreach (var candidate in candidates)
             {
+                // The path comes from the model, which need not be trusted. It is checked before anything
+                // looks for the file, because that alone can already reach a network share.
                 var file = this.source.Combine(this.projectRoot, candidate);
-                if (this.source.FileExists(file))
+                if (this.source.Contains(this.projectRoot, file) && this.source.FileExists(file))
                 {
                     using var stream = this.source.OpenRead(file);
                     using var content = new MemoryStream();

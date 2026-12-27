@@ -40,6 +40,18 @@ namespace Auriga.Reporting.Drawing
         private const double PixelsPerInch = 96;
 
         /// <summary>
+        /// The most pixels an image is drawn with in each direction, to find its transparent part. A
+        /// larger image is scaled down.
+        /// </summary>
+        private const int MaxDrawnLength = 1000;
+
+        /// <summary>
+        /// The most pixels a PNG, GIF or JPEG image may have to be drawn. A small file can hold an image
+        /// that takes gigabytes of memory.
+        /// </summary>
+        private const long MaxDecodedPixels = 50_000_000;
+
+        /// <summary>
         /// The registry that serves the images.
         /// </summary>
         private readonly IIconRegistry iconRegistry;
@@ -50,10 +62,10 @@ namespace Auriga.Reporting.Drawing
         private readonly ConcurrentDictionary<string, (int Width, int Height)?> cache = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
-        /// For each pixel of an image, row by row, whether it is transparent (or <c>null</c> for images
-        /// that cannot be drawn), by requested path.
+        /// The width and height an image is drawn with and, for each of those pixels, row by row, whether
+        /// it is transparent (or <c>null</c> for images that cannot be drawn), by requested path.
         /// </summary>
-        private readonly ConcurrentDictionary<string, bool[]?> transparency = new(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentDictionary<string, (int Width, int Height, bool[] Pixels)?> transparency = new(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         /// Initializes a new instance of the <see cref="ImageMetrics"/> class.
@@ -91,25 +103,25 @@ namespace Auriga.Reporting.Drawing
         public bool IsTransparent(string imagePath, double x, double y)
         {
             if (this.Size(imagePath) is not { } size
-                || this.transparency.GetOrAdd(imagePath, path => this.Draw(path, size.Width, size.Height)) is not { } pixels)
+                || this.transparency.GetOrAdd(imagePath, path => this.Draw(path, Math.Min(size.Width, MaxDrawnLength), Math.Min(size.Height, MaxDrawnLength))) is not { } drawn)
             {
                 return false;
             }
 
-            var column = (int)Math.Floor(x * size.Width);
-            var row = (int)Math.Floor(y * size.Height);
+            var column = (int)Math.Floor(x * drawn.Width);
+            var row = (int)Math.Floor(y * drawn.Height);
 
-            return column < 0 || column >= size.Width || row < 0 || row >= size.Height || pixels[(row * size.Width) + column];
+            return column < 0 || column >= drawn.Width || row < 0 || row >= drawn.Height || drawn.Pixels[(row * drawn.Width) + column];
         }
 
         /// <summary>
         /// Draws an image that is not in the cache, to find its transparent pixels.
         /// </summary>
         /// <param name="imagePath">the persisted workspace-image path</param>
-        /// <param name="width">the width of the image</param>
-        /// <param name="height">the height of the image</param>
-        /// <returns>whether each pixel is transparent, or <c>null</c> when the image cannot be drawn</returns>
-        private bool[]? Draw(string imagePath, int width, int height)
+        /// <param name="width">the width to draw it with</param>
+        /// <param name="height">the height to draw it with</param>
+        /// <returns>the size and whether each pixel is transparent, or <c>null</c> when the image cannot be drawn</returns>
+        private (int Width, int Height, bool[] Pixels)? Draw(string imagePath, int width, int height)
         {
             var uri = this.iconRegistry.Resolve(imagePath)!;
             var content = Convert.FromBase64String(uri.Substring(uri.IndexOf(Base64Marker, StringComparison.OrdinalIgnoreCase) + Base64Marker.Length));
@@ -125,7 +137,7 @@ namespace Auriga.Reporting.Drawing
                     using var stream = new MemoryStream(content);
                     using var svg = new SKSvg();
 
-                    if (svg.Load(stream) is not { CullRect: { Width: > 0, Height: > 0 } bounds } picture)
+                    if (svg.LoadWithoutExternalResources(stream) is not { CullRect: { Width: > 0, Height: > 0 } bounds } picture)
                     {
                         return null;
                     }
@@ -138,7 +150,7 @@ namespace Auriga.Reporting.Drawing
                 {
                     using var data = SKData.CreateCopy(content);
                     using var codec = SKCodec.Create(data);
-                    using var image = codec == null ? null : SKBitmap.Decode(codec);
+                    using var image = codec == null || (long)codec.Info.Width * codec.Info.Height > MaxDecodedPixels ? null : SKBitmap.Decode(codec);
 
                     if (image == null)
                     {
@@ -150,11 +162,12 @@ namespace Auriga.Reporting.Drawing
 
                 canvas.Flush();
 
-                return bitmap.Pixels.Select(pixel => pixel.Alpha == 0).ToArray();
+                return (width, height, bitmap.Pixels.Select(pixel => pixel.Alpha == 0).ToArray());
             }
-            catch (Exception exception) when (exception is TypeInitializationException or DllNotFoundException or XmlException)
+            catch (Exception exception) when (exception is not OutOfMemoryException)
             {
-                // The SVG export does not need Skia, so its edges then end at the border of the box.
+                // The image is damaged, or Skia's native library is not there. The SVG export needs
+                // neither, so its edges then end at the border of the box.
                 return null;
             }
         }

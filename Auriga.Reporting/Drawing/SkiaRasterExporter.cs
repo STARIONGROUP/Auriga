@@ -12,6 +12,7 @@ namespace Auriga.Reporting.Drawing
     using System;
     using System.Globalization;
     using System.IO;
+    using System.Text;
 
     using Auriga.Reporting.Model;
 
@@ -25,8 +26,8 @@ namespace Auriga.Reporting.Drawing
     /// The default <see cref="IRasterExporter"/>: parses the exported SVG with Svg.Skia and draws it
     /// onto a SkiaSharp bitmap. A diagram is serialized by the injected <see cref="ISvgExporter"/>
     /// first, so a raster carries exactly what the vector export carries — the same palette, the
-    /// same resolved styles and the same artwork, which the SVG embeds as <c>data:</c> URIs, leaving
-    /// nothing for the rasterizer to resolve from disk.
+    /// same resolved styles and the same artwork, which the SVG embeds as <c>data:</c> URIs. A reference
+    /// in an SVG to another file or a web address is not followed.
     /// </summary>
     /// <remarks>
     /// Stateless, and safe to share. Skia's native library is loaded by the SkiaSharp package's
@@ -294,7 +295,8 @@ namespace Auriga.Reporting.Drawing
 
             try
             {
-                picture = document.FromSvg(svg);
+                using var content = new MemoryStream(Encoding.UTF8.GetBytes(svg));
+                picture = document.LoadWithoutExternalResources(content);
             }
             catch (Exception exception) when (exception is not OutOfMemoryException)
             {
