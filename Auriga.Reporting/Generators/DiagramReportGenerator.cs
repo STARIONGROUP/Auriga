@@ -428,7 +428,7 @@ namespace Auriga.Reporting.Generators
 
             if (!string.IsNullOrEmpty(projectRoot))
             {
-                reporting.UsingProjectImages(source, projectRoot!);
+                reporting.UsingProjectImages(source, projectRoot);
             }
 
             this.configureReporting?.Invoke(reporting);

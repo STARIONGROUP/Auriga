@@ -155,6 +155,8 @@ jobs:
       # includes the shared production assemblies. Merge them into a single, de-duplicated
       # report first so each assembly's coverage is the union across all suites (otherwise a
       # shared assembly is counted once per file and its reported coverage is diluted).
+      # The generated code (AutoGen*) is left out, as in the SonarCloud analysis above, so the
+      # figures reflect the hand-written code.
       - name: Merge coverage reports
         if: matrix.os == 'ubuntu-latest' && github.event_name == 'pull_request'
         uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4 # 5.6.3
@@ -162,6 +164,7 @@ jobs:
           reports: TestResults/**/coverage.cobertura.xml
           targetdir: CoverageReport
           reporttypes: Cobertura
+          filefilters: '-*/AutoGen*'
 
       # Coverage reporting is a PR-informational nicety and must never fail the build.
       # In particular, while the production libraries are still empty scaffolds the merged
