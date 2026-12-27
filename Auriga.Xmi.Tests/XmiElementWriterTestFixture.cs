@@ -633,6 +633,8 @@ namespace Auriga.Xmi.Tests
 
             public ISet<string> ExplicitlyEmptyReferences { get; } = new HashSet<string>();
 
+            public IDictionary<string, List<IAurigaElement?>> ReferencePredecessors { get; } = new Dictionary<string, List<IAurigaElement?>>();
+
             public IList<string> UninterpretedContent { get; } = new List<string>();
 
             public IList<UninterpretedAttribute> UninterpretedAttributes { get; } = new List<UninterpretedAttribute>();

@@ -95,6 +95,16 @@ namespace Auriga.Core
         ISet<string> ExplicitlyEmptyReferences { get; }
 
         /// <summary>
+        /// Gets, for each containment list that refers to elements of other documents, such as fragments, the
+        /// element that comes before each of these references in the file, by the property name. An entry belongs
+        /// to the identifier at the same index in <see cref="MultiValueReferencePropertyIdentifiers"/>; it is an
+        /// element of the same document, or <c>null</c> when there is none before the reference. The reader needs
+        /// them to keep the order of the list, and the writer for a reference that could not be resolved. Empty
+        /// for an element created in memory.
+        /// </summary>
+        IDictionary<string, List<IAurigaElement?>> ReferencePredecessors { get; }
+
+        /// <summary>
         /// Gets the child elements the reader could not interpret, as the verbatim XML it read, in
         /// document order. Populated when an element's type belongs to a package Auriga does not vendor —
         /// an add-on viewpoint, say — or is otherwise not part of the metamodel. The writer re-emits each

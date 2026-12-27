@@ -23,6 +23,7 @@ that ship no package, so they are not recorded here.
 - [CHG] IAurigaElement gains ResolvedReferences, the references that resolved when the element was read, each with the element it resolved to; a class that implements the interface itself must add it
 - [CHG] IAurigaElement gains ReferenceTypes, the types a file gives for the targets of references to other documents, as a ReferenceType with the namespace and the name; a class that implements the interface itself must add it
 - [CHG] IAurigaElement gains ExplicitlyEmptyReferences, the references that are explicitly empty instead of not set. Add "Element" to it when you create a note, a text or the attachment of a note in a diagram, and to the views inside it: Sirius expects that. A class that implements the interface itself must add it
+- [CHG] IAurigaElement gains ReferencePredecessors, the element that comes before each reference to another document, such as a fragment, in a containment list. A class that implements the interface itself must add it
 
 ### mbse.Auriga.Xmi
 
@@ -50,8 +51,9 @@ that ship no package, so they are not recorded here.
 - [FIX] XmiWriter gives each namespace its own prefix, such as description and description_1; packages of Sirius that use the same prefix were written with one namespace
 - [FIX] content of a type Auriga does not know is written with the namespaces of the types it contains, such as ecore:EAnnotation; those that only a type uses were left out
 - [FIX] the explicitly empty element of a note, a text or the attachment of a note in a diagram file is read and written, as xsi:nil="true". It was left out, and Sirius treats such a view as broken
+- [FIX] an element stored in a fragment keeps its place in the list that contains it, when a model is read and when it is written. It moved to the end of the list, and so did the reference to a fragment that is missing
 - [CHG] the identifiers of references to other documents, in IAurigaElement.SingleValueReferencePropertyIdentifiers and MultiValueReferencePropertyIdentifiers and in UnresolvedReference.TargetIdentifier, no longer start with the type of the target; it is in IAurigaElement.ReferenceTypes
-- [CHG] a custom element reader passes its XmlReader to CollectSingleValueReference and CollectMultiValueReferences, and uses CollectSingleValueProxy and CollectMultiValueProxy for a child element with an href, and CollectExplicitlyEmptyReference for the element of a view in a diagram without one
+- [CHG] a custom element reader passes its XmlReader to CollectSingleValueReference and CollectMultiValueReferences, and uses CollectSingleValueProxy and CollectMultiValueProxy for a child element with an href, CollectContainedProxy when that child element is in a containment list, and CollectExplicitlyEmptyReference for the element of a view in a diagram without one
 - [CHG] a custom element writer passes its type through IXmiWriteContext.QueryPrefix, a new member with a default implementation. WriteReferenceAttribute and WriteReferenceListAttribute are no longer static. The writer of a type in an Eclipse namespace, such as one of Sirius, must also call WriteReferenceElement and WriteReferenceListElements: they write the references to other documents, which the two attribute methods leave out. For the element of a view in a diagram it calls WriteUnsettableReferenceElement instead of WriteReferenceElement
 - [ADD] IXmiWriteContext.QueryWriter, the writer of an element of any metamodel, which knows the type to write for a reference to it. An existing implementation of the interface does not have to add it
 - [FIX] XmiWriter.Write creates or replaces the files after the whole model is converted to XML. A model that cannot be written leaves the existing files as they are; they were cut off

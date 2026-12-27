@@ -131,7 +131,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "GroupExtensions", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "GroupExtensions", href, xmlReader, poco.GroupExtensions);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -146,7 +146,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "OwnedTools", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "OwnedTools", href, xmlReader, poco.OwnedTools);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -176,7 +176,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "SubSections", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "SubSections", href, xmlReader, poco.SubSections);
                                         SkipElement(xmlReader);
                                     }
                                     else

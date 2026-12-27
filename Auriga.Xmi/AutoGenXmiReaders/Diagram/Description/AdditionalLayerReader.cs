@@ -151,7 +151,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "ContainerMappings", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "ContainerMappings", href, xmlReader, poco.ContainerMappings);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -196,7 +196,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "EdgeMappingImports", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "EdgeMappingImports", href, xmlReader, poco.EdgeMappingImports);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -211,7 +211,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "EdgeMappings", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "EdgeMappings", href, xmlReader, poco.EdgeMappings);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -226,7 +226,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "NodeMappings", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "NodeMappings", href, xmlReader, poco.NodeMappings);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -271,7 +271,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "ToolSections", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "ToolSections", href, xmlReader, poco.ToolSections);
                                         SkipElement(xmlReader);
                                     }
                                     else

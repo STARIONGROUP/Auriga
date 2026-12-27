@@ -40,6 +40,12 @@ namespace Auriga.Core
         private Dictionary<string, ReferenceType>? referenceTypes;
 
         /// <summary>
+        /// The backing field of <see cref="ReferencePredecessors"/>, created on first use because only the
+        /// elements that contain a fragment need it.
+        /// </summary>
+        private Dictionary<string, List<IAurigaElement?>>? referencePredecessors;
+
+        /// <summary>
         /// The backing field of <see cref="ExplicitlyEmptyReferences"/>, created on first use because only
         /// some views of a diagram have one.
         /// </summary>
@@ -135,6 +141,16 @@ namespace Auriga.Core
         /// could not be resolved: that reference is written. Add the name of the property to create such a view.
         /// </summary>
         public ISet<string> ExplicitlyEmptyReferences => this.explicitlyEmptyReferences ??= new HashSet<string>();
+
+        /// <summary>
+        /// Gets, for each containment list that refers to elements of other documents, such as fragments, the
+        /// element that comes before each of these references in the file, by the property name. An entry belongs
+        /// to the identifier at the same index in <see cref="MultiValueReferencePropertyIdentifiers"/>; it is an
+        /// element of the same document, or <c>null</c> when there is none before the reference. The reader needs
+        /// them to keep the order of the list, and the writer for a reference that could not be resolved. Empty
+        /// for an element created in memory.
+        /// </summary>
+        public IDictionary<string, List<IAurigaElement?>> ReferencePredecessors => this.referencePredecessors ??= new Dictionary<string, List<IAurigaElement?>>();
 
         /// <summary>
         /// Gets the child elements the reader could not interpret, as the verbatim XML it read, in

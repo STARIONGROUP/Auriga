@@ -192,7 +192,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "Filters", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "Filters", href, xmlReader, poco.Filters);
                                         SkipElement(xmlReader);
                                     }
                                     else

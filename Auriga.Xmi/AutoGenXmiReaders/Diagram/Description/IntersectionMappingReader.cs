@@ -157,7 +157,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "BackgroundConditionalStyle", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "BackgroundConditionalStyle", href, xmlReader, poco.BackgroundConditionalStyle);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -277,7 +277,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "ForegroundConditionalStyle", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "ForegroundConditionalStyle", href, xmlReader, poco.ForegroundConditionalStyle);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -136,7 +136,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        this.CollectMultiValueProxy(poco, "Variables", href, xmlReader);
+                                        this.CollectContainedProxy(poco, "Variables", href, xmlReader, poco.Variables);
                                         SkipElement(xmlReader);
                                     }
                                     else

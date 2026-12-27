@@ -172,8 +172,9 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         }
 
         /// <summary>
-        /// Resolves every <c>#id</c> of one multi-valued reference against the cache and appends the targets
-        /// to the property's collection. A reference whose id is unknown, or whose target is not assignable
+        /// Resolves every <c>#id</c> of one multi-valued reference against the cache and adds the targets
+        /// to the property's collection: in a containment list at the place the reference has in the file,
+        /// otherwise at the end. A reference whose id is unknown, or whose target is not assignable
         /// to the collection's element type, is logged and skipped.
         /// </summary>
         /// <param name="cache">the cache holding all instantiated elements</param>
@@ -190,8 +191,21 @@ namespace Auriga.Xmi.Core.ReferenceResolver
             Type elementType,
             ICollection<UnresolvedReference> unresolved)
         {
-            foreach (var identifier in reference.Value)
+            var predecessors = element.ReferencePredecessors.TryGetValue(reference.Key, out var recorded) && recorded.Count == reference.Value.Count
+                ? recorded
+                : null;
+            IAurigaElement? lastInserted = null;
+
+            for (var index = 0; index < reference.Value.Count; index++)
             {
+                var identifier = reference.Value[index];
+
+                // References with the same predecessor follow each other.
+                if (predecessors != null && index > 0 && !ReferenceEquals(predecessors[index], predecessors[index - 1]))
+                {
+                    lastInserted = null;
+                }
+
                 if (!cache.TryGetValue(this.ResolveKey(element, identifier), out var target) || target == null)
                 {
                     this.logger.LogWarning("Unresolved reference {Property}={Id} on {Type}", reference.Key, identifier, element.GetType().Name);
@@ -211,7 +225,16 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                 {
                     try
                     {
-                        collection.Add(target);
+                        if (predecessors == null)
+                        {
+                            collection.Add(target);
+                        }
+                        else
+                        {
+                            // Without an element before it, IndexOf gives -1, and the target is the first.
+                            collection.Insert(collection.IndexOf(lastInserted ?? predecessors[index]) + 1, target);
+                            lastInserted = target;
+                        }
                     }
                     catch (InvalidOperationException exception)
                     {
