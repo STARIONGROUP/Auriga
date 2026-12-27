@@ -149,7 +149,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Element", href);
+                                        this.CollectSingleValueProxy(poco, "Element", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -164,7 +164,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ElementView", href);
+                                        this.CollectSingleValueProxy(poco, "ElementView", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -179,7 +179,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Filters", href);
+                                        this.CollectMultiValueProxy(poco, "Filters", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -194,7 +194,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "InitialOperation", href);
+                                        this.CollectSingleValueProxy(poco, "InitialOperation", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

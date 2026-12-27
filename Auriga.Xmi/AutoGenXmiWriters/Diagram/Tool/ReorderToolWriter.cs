@@ -68,7 +68,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Description.Tool
             WriteBooleanAttribute(xmlWriter, "forceRefresh", poco.ForceRefresh, false);
             WriteBooleanAttribute(xmlWriter, "inverseSelectionOrder", poco.InverseSelectionOrder, false);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
-            WriteReferenceListAttribute(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
             WriteStringAttribute(xmlWriter, "precondition", poco.Precondition, "");
 
@@ -78,6 +78,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Description.Tool
             this.WriteContainedElements(xmlWriter, "filters", poco.Filters, poco, "Filters", context);
             this.WriteContainedElement(xmlWriter, "finishingEndPredecessorAfter", poco.FinishingEndPredecessorAfter, poco, "FinishingEndPredecessorAfter", context);
             this.WriteContainedElement(xmlWriter, "finishingEndPredecessorBefore", poco.FinishingEndPredecessorBefore, poco, "FinishingEndPredecessorBefore", context);
+            this.WriteReferenceListElements(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
             this.WriteContainedElement(xmlWriter, "onEventMovedOperation", poco.OnEventMovedOperation, poco, "OnEventMovedOperation", context);
             this.WriteContainedElement(xmlWriter, "startingEndPredecessorAfter", poco.StartingEndPredecessorAfter, poco, "StartingEndPredecessorAfter", context);
             this.WriteContainedElement(xmlWriter, "startingEndPredecessorBefore", poco.StartingEndPredecessorBefore, poco, "StartingEndPredecessorBefore", context);

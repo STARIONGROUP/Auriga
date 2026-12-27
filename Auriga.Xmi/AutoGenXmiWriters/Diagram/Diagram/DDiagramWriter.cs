@@ -63,12 +63,12 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Diagram.IDDiagram poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "activateBehaviors", poco.ActivateBehaviors, poco, "ActivateBehaviors", context);
-            WriteReferenceListAttribute(xmlWriter, "activatedFilters", poco.ActivatedFilters, poco, "ActivatedFilters", context);
-            WriteReferenceListAttribute(xmlWriter, "activatedLayers", poco.ActivatedLayers, poco, "ActivatedLayers", context);
-            WriteReferenceListAttribute(xmlWriter, "activatedRules", poco.ActivatedRules, poco, "ActivatedRules", context);
-            WriteReferenceAttribute(xmlWriter, "currentConcern", poco.CurrentConcern, poco, "CurrentConcern", context);
-            WriteReferenceAttribute(xmlWriter, "description", poco.Description, poco, "Description", context);
+            this.WriteReferenceListAttribute(xmlWriter, "activateBehaviors", poco.ActivateBehaviors, poco, "ActivateBehaviors", context);
+            this.WriteReferenceListAttribute(xmlWriter, "activatedFilters", poco.ActivatedFilters, poco, "ActivatedFilters", context);
+            this.WriteReferenceListAttribute(xmlWriter, "activatedLayers", poco.ActivatedLayers, poco, "ActivatedLayers", context);
+            this.WriteReferenceListAttribute(xmlWriter, "activatedRules", poco.ActivatedRules, poco, "ActivatedRules", context);
+            this.WriteReferenceAttribute(xmlWriter, "currentConcern", poco.CurrentConcern, poco, "CurrentConcern", context);
+            this.WriteReferenceAttribute(xmlWriter, "description", poco.Description, poco, "Description", context);
             WriteIntegerAttribute(xmlWriter, "headerHeight", poco.HeaderHeight, 1);
             WriteBooleanAttribute(xmlWriter, "synchronized", poco.Synchronized, true);
             WriteStringAttribute(xmlWriter, "uid", poco.Uid);
@@ -76,6 +76,12 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceListElements(xmlWriter, "activateBehaviors", poco.ActivateBehaviors, poco, "ActivateBehaviors", context);
+            this.WriteReferenceListElements(xmlWriter, "activatedFilters", poco.ActivatedFilters, poco, "ActivatedFilters", context);
+            this.WriteReferenceListElements(xmlWriter, "activatedLayers", poco.ActivatedLayers, poco, "ActivatedLayers", context);
+            this.WriteReferenceListElements(xmlWriter, "activatedRules", poco.ActivatedRules, poco, "ActivatedRules", context);
+            this.WriteReferenceElement(xmlWriter, "currentConcern", poco.CurrentConcern, poco, "CurrentConcern", context);
+            this.WriteReferenceElement(xmlWriter, "description", poco.Description, poco, "Description", context);
             this.WriteContainedElements(xmlWriter, "eAnnotations", poco.EAnnotations, poco, "EAnnotations", context);
             this.WriteContainedElement(xmlWriter, "filterVariableHistory", poco.FilterVariableHistory, poco, "FilterVariableHistory", context);
             this.WriteContainedElements(xmlWriter, "ownedAnnotationEntries", poco.OwnedAnnotationEntries, poco, "OwnedAnnotationEntries", context);

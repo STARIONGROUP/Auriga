@@ -63,15 +63,15 @@ namespace Auriga.Xmi.Model.AutoGenXmiWriters.Capellacore
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Model.Capellacore.IFloatPropertyValue poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "appliedPropertyValueGroups", poco.AppliedPropertyValueGroups, poco, "AppliedPropertyValueGroups", context);
-            WriteReferenceListAttribute(xmlWriter, "appliedPropertyValues", poco.AppliedPropertyValues, poco, "AppliedPropertyValues", context);
+            this.WriteReferenceListAttribute(xmlWriter, "appliedPropertyValueGroups", poco.AppliedPropertyValueGroups, poco, "AppliedPropertyValueGroups", context);
+            this.WriteReferenceListAttribute(xmlWriter, "appliedPropertyValues", poco.AppliedPropertyValues, poco, "AppliedPropertyValues", context);
             WriteStringAttribute(xmlWriter, "description", poco.Description);
-            WriteReferenceListAttribute(xmlWriter, "features", poco.Features, poco, "Features", context);
-            WriteReferenceListAttribute(xmlWriter, "involvedElements", poco.InvolvedElements, poco, "InvolvedElements", context);
+            this.WriteReferenceListAttribute(xmlWriter, "features", poco.Features, poco, "Features", context);
+            this.WriteReferenceListAttribute(xmlWriter, "involvedElements", poco.InvolvedElements, poco, "InvolvedElements", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name);
             WriteStringAttribute(xmlWriter, "review", poco.Review);
             WriteStringAttribute(xmlWriter, "sid", poco.Sid);
-            WriteReferenceAttribute(xmlWriter, "status", poco.Status, poco, "Status", context);
+            this.WriteReferenceAttribute(xmlWriter, "status", poco.Status, poco, "Status", context);
             WriteStringAttribute(xmlWriter, "summary", poco.Summary);
             WriteFloatAttribute(xmlWriter, "value", poco.Value);
             WriteBooleanAttribute(xmlWriter, "visibleInDoc", poco.VisibleInDoc, true);

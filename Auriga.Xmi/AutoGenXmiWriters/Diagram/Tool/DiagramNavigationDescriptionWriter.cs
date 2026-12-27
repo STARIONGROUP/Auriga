@@ -64,7 +64,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
         {
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "browseExpression", poco.BrowseExpression);
-            WriteReferenceAttribute(xmlWriter, "diagramDescription", poco.DiagramDescription, poco, "DiagramDescription", context);
+            this.WriteReferenceAttribute(xmlWriter, "diagramDescription", poco.DiagramDescription, poco, "DiagramDescription", context);
             WriteStringAttribute(xmlWriter, "documentation", poco.Documentation, "");
             WriteStringAttribute(xmlWriter, "elementsToSelect", poco.ElementsToSelect, "");
             WriteBooleanAttribute(xmlWriter, "forceRefresh", poco.ForceRefresh, false);
@@ -79,6 +79,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElement(xmlWriter, "containerVariable", poco.ContainerVariable, poco, "ContainerVariable", context);
             this.WriteContainedElement(xmlWriter, "containerViewVariable", poco.ContainerViewVariable, poco, "ContainerViewVariable", context);
+            this.WriteReferenceElement(xmlWriter, "diagramDescription", poco.DiagramDescription, poco, "DiagramDescription", context);
             this.WriteContainedElements(xmlWriter, "filters", poco.Filters, poco, "Filters", context);
             this.WriteContainedElement(xmlWriter, "representationNameVariable", poco.RepresentationNameVariable, poco, "RepresentationNameVariable", context);
             WriteUninterpretedContent(xmlWriter, poco);

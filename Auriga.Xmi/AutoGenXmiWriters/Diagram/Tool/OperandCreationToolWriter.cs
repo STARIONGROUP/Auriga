@@ -63,10 +63,10 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Description.Tool
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Sequence.Description.Tool.IOperandCreationTool poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "containerMappings", poco.ContainerMappings, poco, "ContainerMappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "containerMappings", poco.ContainerMappings, poco, "ContainerMappings", context);
             WriteStringAttribute(xmlWriter, "documentation", poco.Documentation, "");
             WriteStringAttribute(xmlWriter, "elementsToSelect", poco.ElementsToSelect, "");
-            WriteReferenceListAttribute(xmlWriter, "extraMappings", poco.ExtraMappings, poco, "ExtraMappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "extraMappings", poco.ExtraMappings, poco, "ExtraMappings", context);
             WriteBooleanAttribute(xmlWriter, "forceRefresh", poco.ForceRefresh, false);
             WriteStringAttribute(xmlWriter, "iconPath", poco.IconPath, "");
             WriteBooleanAttribute(xmlWriter, "inverseSelectionOrder", poco.InverseSelectionOrder, false);
@@ -77,6 +77,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Description.Tool
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceListElements(xmlWriter, "containerMappings", poco.ContainerMappings, poco, "ContainerMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "extraMappings", poco.ExtraMappings, poco, "ExtraMappings", context);
             this.WriteContainedElements(xmlWriter, "filters", poco.Filters, poco, "Filters", context);
             this.WriteContainedElement(xmlWriter, "finishingEndPredecessor", poco.FinishingEndPredecessor, poco, "FinishingEndPredecessor", context);
             this.WriteContainedElement(xmlWriter, "initialOperation", poco.InitialOperation, poco, "InitialOperation", context);

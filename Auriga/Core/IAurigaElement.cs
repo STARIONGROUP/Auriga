@@ -78,6 +78,14 @@ namespace Auriga.Core
         IList<ResolvedReference> ResolvedReferences { get; }
 
         /// <summary>
+        /// Gets the types the file gives for the targets of references to other documents, by the identifier of
+        /// the reference in <see cref="SingleValueReferencePropertyIdentifiers"/> or
+        /// <see cref="MultiValueReferencePropertyIdentifiers"/>. The writer needs them for a target that is
+        /// not loaded. Empty for an element created in memory.
+        /// </summary>
+        IDictionary<string, ReferenceType> ReferenceTypes { get; }
+
+        /// <summary>
         /// Gets the child elements the reader could not interpret, as the verbatim XML it read, in
         /// document order. Populated when an element's type belongs to a package Auriga does not vendor —
         /// an add-on viewpoint, say — or is otherwise not part of the metamodel. The writer re-emits each

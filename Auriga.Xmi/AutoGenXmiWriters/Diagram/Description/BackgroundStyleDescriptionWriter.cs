@@ -63,11 +63,12 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Table.Description.IBackgroundStyleDescription poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "backgroundColor", poco.BackgroundColor, poco, "BackgroundColor", context);
+            this.WriteReferenceAttribute(xmlWriter, "backgroundColor", poco.BackgroundColor, poco, "BackgroundColor", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "backgroundColor", poco.BackgroundColor, poco, "BackgroundColor", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

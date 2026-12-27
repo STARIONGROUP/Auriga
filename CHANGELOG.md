@@ -21,6 +21,7 @@ that ship no package, so they are not recorded here.
 - [FIX] an element that is replaced in, or removed from, a single-valued containment property no longer has the former owner as its IAurigaElement.Container
 - [FIX] IAurigaElement.QueryAllContainedElements lists the elements of a model of any depth, and throws an InvalidOperationException when an element is contained in itself
 - [CHG] IAurigaElement gains ResolvedReferences, the references that resolved when the element was read, each with the element it resolved to; a class that implements the interface itself must add it
+- [CHG] IAurigaElement gains ReferenceTypes, the types a file gives for the targets of references to other documents, as a ReferenceType with the namespace and the name; a class that implements the interface itself must add it
 
 ### mbse.Auriga.Xmi
 
@@ -43,6 +44,11 @@ that ship no package, so they are not recorded here.
 - [FIX] a reference that is changed to an element of a library project is written by XmiWriter as platform:/resource/<project>/<path>, the form that is followed when the model is read again, when the model that was read refers to that library directly or through another library
 - [ADD] IXmiWriteContext.QueryLibraryPath, the platform:/resource path that refers to a document of a library project
 - [CHG] an IReferenceResolver of your own must add every reference it resolves to IAurigaElement.ResolvedReferences; otherwise XmiWriter still writes references that were cleared or removed
+- [FIX] XmiWriter writes the type of the target of a reference to another document, which EMF needs to read the file, and writes such a reference in a diagram file as a child element with an href, as Sirius does. The type was left out, and the reference was always an attribute
+- [FIX] a list of references to other documents is read and written correctly. The type in front of each reference was taken for a reference, so it was reported as unresolved, and the list was written with invalid references
+- [FIX] XmiWriter gives each namespace its own prefix, such as description and description_1; packages of Sirius that use the same prefix were written with one namespace
+- [CHG] the identifiers of references to other documents, in IAurigaElement.SingleValueReferencePropertyIdentifiers and MultiValueReferencePropertyIdentifiers and in UnresolvedReference.TargetIdentifier, no longer start with the type of the target; it is in IAurigaElement.ReferenceTypes
+- [CHG] a custom element reader passes its XmlReader to CollectSingleValueReference and CollectMultiValueReferences, and uses CollectSingleValueProxy and CollectMultiValueProxy for a child element with an href. A custom element writer passes its type through IXmiWriteContext.QueryPrefix, a new member with a default implementation
 - [FIX] XmiWriter.Write creates or replaces the files after the whole model is converted to XML. A model that cannot be written leaves the existing files as they are; they were cut off
 
 ### mbse.Auriga.Reporting

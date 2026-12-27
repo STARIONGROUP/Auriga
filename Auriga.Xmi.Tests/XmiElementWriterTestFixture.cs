@@ -118,7 +118,7 @@ namespace Auriga.Xmi.Tests
             var owner = new FakeElement();
             owner.SingleValueReferencePropertyIdentifiers["Ref"] = "abc";
 
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", null, owner, "Ref")), Does.Contain("r=\"#abc\""));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", null, owner, "Ref")), Does.Contain("r=\"#abc\""));
         }
 
         [Test]
@@ -127,7 +127,7 @@ namespace Auriga.Xmi.Tests
             var owner = new FakeElement();
             owner.SingleValueReferencePropertyIdentifiers["Ref"] = "fragments/SA.capellafragment#abc";
 
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", null, owner, "Ref")), Does.Contain("r=\"fragments/SA.capellafragment#abc\""));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", null, owner, "Ref")), Does.Contain("r=\"fragments/SA.capellafragment#abc\""));
         }
 
         [Test]
@@ -136,7 +136,7 @@ namespace Auriga.Xmi.Tests
             var owner = new FakeElement { SourceDocument = "sysmodel.capella" };
             var target = new FakeElement { Id = "t1", SourceDocument = "sysmodel.capella" };
 
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", target, owner, "Ref", "sysmodel.capella")), Does.Contain("r=\"#t1\""));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", target, owner, "Ref", "sysmodel.capella")), Does.Contain("r=\"#t1\""));
         }
 
         [Test]
@@ -145,7 +145,7 @@ namespace Auriga.Xmi.Tests
             var owner = new FakeElement();
             var target = new FakeElement { Id = "t1", SourceDocument = "fragments/SA.capellafragment" };
 
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", target, owner, "Ref", "sysmodel.capella")), Does.Contain("r=\"fragments/SA.capellafragment#t1\""));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", target, owner, "Ref", "sysmodel.capella")), Does.Contain("r=\"probe:Probe fragments/SA.capellafragment#t1\""));
         }
 
         [Test]
@@ -153,7 +153,7 @@ namespace Auriga.Xmi.Tests
         {
             var owner = new FakeElement();
 
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", null, owner, "Ref")), Does.Not.Contain("r="));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", null, owner, "Ref")), Does.Not.Contain("r="));
         }
 
         [Test]
@@ -162,7 +162,7 @@ namespace Auriga.Xmi.Tests
             var owner = new FakeElement();
             owner.MultiValueReferencePropertyIdentifiers["Refs"] = new List<string> { "a", "b" };
 
-            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", new List<IAurigaElement>(), owner, "Refs")), Does.Contain("l=\"#a #b\""));
+            Assert.That(Fragment(w => this.writer.ReferenceList(w, "l", new List<IAurigaElement>(), owner, "Refs")), Does.Contain("l=\"#a #b\""));
         }
 
         [Test]
@@ -175,7 +175,7 @@ namespace Auriga.Xmi.Tests
                 new FakeElement { Id = "t2" },
             };
 
-            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain("l=\"#t1 #t2\""));
+            Assert.That(Fragment(w => this.writer.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain("l=\"#t1 #t2\""));
         }
 
         [Test]
@@ -188,10 +188,10 @@ namespace Auriga.Xmi.Tests
 
             Assert.Multiple(() =>
             {
-                Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", original, owner, "Ref")), Does.Contain("r=\"library.capella#a\""), "unchanged");
-                Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", other, owner, "Ref")), Does.Contain("r=\"#b\""), "changed");
-                Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", sameIdElsewhere, owner, "Ref")), Does.Contain("r=\"other.capella#a\""), "changed to an element with the same id");
-                Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", null, owner, "Ref")), Does.Not.Contain("r="), "cleared");
+                Assert.That(Fragment(w => this.writer.Reference(w, "r", original, owner, "Ref")), Does.Contain("r=\"probe:Probe library.capella#a\""), "unchanged");
+                Assert.That(Fragment(w => this.writer.Reference(w, "r", other, owner, "Ref")), Does.Contain("r=\"#b\""), "changed");
+                Assert.That(Fragment(w => this.writer.Reference(w, "r", sameIdElsewhere, owner, "Ref")), Does.Contain("r=\"probe:Probe other.capella#a\""), "changed to an element with the same id");
+                Assert.That(Fragment(w => this.writer.Reference(w, "r", null, owner, "Ref")), Does.Not.Contain("r="), "cleared");
             });
         }
 
@@ -201,7 +201,7 @@ namespace Auriga.Xmi.Tests
             var owner = new FakeElement();
             var target = Resolve(owner, "Ref", "platform:/resource/Library/library.capella#a", "../Library/library.capella");
 
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"platform:/resource/Library/library.capella#a\""));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"probe:Probe platform:/resource/Library/library.capella#a\""));
         }
 
         [Test]
@@ -211,11 +211,11 @@ namespace Auriga.Xmi.Tests
             var target = Resolve(owner, "Ref", "a", "doc");
 
             target.Id = "a2";
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"#a2\""));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"#a2\""));
 
             target.Id = "a";
             target.SourceDocument = "fragment.capellafragment";
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"fragment.capellafragment#a\""));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"probe:Probe fragment.capellafragment#a\""));
         }
 
         [Test]
@@ -224,7 +224,7 @@ namespace Auriga.Xmi.Tests
             var owner = new FakeElement();
             owner.SingleValueReferencePropertyIdentifiers["Ref"] = "missing.capella#a";
 
-            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", new FakeElement { Id = "b" }, owner, "Ref")), Does.Contain("r=\"#b\""));
+            Assert.That(Fragment(w => this.writer.Reference(w, "r", new FakeElement { Id = "b" }, owner, "Ref")), Does.Contain("r=\"#b\""));
         }
 
         // a, b and c resolved when they were read; x and y did not, and d is new.
@@ -251,7 +251,7 @@ namespace Auriga.Xmi.Tests
 
             var targets = current.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(id => elements[id]).ToList();
 
-            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain($"l=\"{expected}\""));
+            Assert.That(Fragment(w => this.writer.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain($"l=\"{expected}\""));
         }
 
         [Test]
@@ -261,7 +261,7 @@ namespace Auriga.Xmi.Tests
             owner.MultiValueReferencePropertyIdentifiers["Refs"] = new List<string> { "a" };
             owner.ResolvedReferences.Add(new ResolvedReference("Refs", "a", new FakeElement { Id = "a" }));
 
-            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", new List<IAurigaElement>(), owner, "Refs")), Does.Not.Contain("l="));
+            Assert.That(Fragment(w => this.writer.ReferenceList(w, "l", new List<IAurigaElement>(), owner, "Refs")), Does.Not.Contain("l="));
         }
 
         [Test]
@@ -272,7 +272,7 @@ namespace Auriga.Xmi.Tests
             owner.MultiValueReferencePropertyIdentifiers["Refs"] = new List<string> { "a", "b" };
             var targets = new List<IAurigaElement> { new FakeElement { Id = "a" }, new FakeElement { Id = "c" } };
 
-            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain("l=\"#a #b #c\""));
+            Assert.That(Fragment(w => this.writer.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain("l=\"#a #b #c\""));
         }
 
         [Test]
@@ -291,11 +291,77 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public void Verify_that_the_type_that_was_read_is_written_when_the_target_is_not_loaded()
+        {
+            var owner = new FakeElement();
+            owner.SingleValueReferencePropertyIdentifiers["Ref"] = "a.capella#a";
+            owner.MultiValueReferencePropertyIdentifiers["Refs"] = new List<string> { "a.capella#a", "b", "c.capella#c" };
+            owner.ReferenceTypes["a.capella#a"] = new ReferenceType("ctx", "urn:ctx", "Capability");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Fragment(w => this.writer.Reference(w, "r", null, owner, "Ref")), Does.Contain("r=\"ctx:Capability a.capella#a\""));
+                Assert.That(Fragment(w => this.writer.ReferenceList(w, "l", new List<IAurigaElement>(), owner, "Refs")), Does.Contain("l=\"ctx:Capability a.capella#a #b c.capella#c\""));
+            });
+        }
+
+        [Test]
+        public void Verify_that_an_eclipse_hosted_element_refers_to_another_document_with_child_elements()
+        {
+            var eclipse = new ProbeWriter(new FakeFacade(), "http://www.eclipse.org/probe");
+            var owner = new FakeElement();
+            var here = new FakeElement { Id = "h" };
+            var there = new FakeElement { Id = "t", SourceDocument = "other.capella" };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Fragment(w => eclipse.Reference(w, "r", there, owner, "Ref")), Does.Not.Contain("r="));
+                Assert.That(Fragment(w => eclipse.ReferenceElement(w, "r", there, owner, "Ref")), Does.Contain("<r xmi:type=\"probe:Probe\" href=\"other.capella#t\"").And.Contain("http://www.omg.org/XMI"));
+                Assert.That(Fragment(w => eclipse.Reference(w, "r", here, owner, "Ref")), Does.Contain("r=\"#h\""));
+                Assert.That(Fragment(w => eclipse.ReferenceElement(w, "r", here, owner, "Ref")), Does.Not.Contain("<r"));
+            });
+        }
+
+        [Test]
+        public void Verify_that_an_eclipse_hosted_list_is_written_in_one_form_and_keeps_its_order()
+        {
+            var eclipse = new ProbeWriter(new FakeFacade(), "http://www.eclipse.org/probe");
+            var owner = new FakeElement();
+            var here = new FakeElement { Id = "h" };
+            var there = new FakeElement { Id = "t", SourceDocument = "other.capella" };
+            var mixed = new List<IAurigaElement> { here, there };
+            var local = new List<IAurigaElement> { here };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Fragment(w => eclipse.ReferenceList(w, "l", mixed, owner, "Refs")), Does.Not.Contain("l="));
+                Assert.That(Fragment(w => eclipse.ReferenceListElements(w, "l", mixed, owner, "Refs")), Does.Match("href=\"#h\".*href=\"other.capella#t\""));
+                Assert.That(Fragment(w => eclipse.ReferenceList(w, "l", local, owner, "Refs")), Does.Contain("l=\"#h\""));
+                Assert.That(Fragment(w => eclipse.ReferenceListElements(w, "l", local, owner, "Refs")), Does.Not.Contain("<l"));
+            });
+        }
+
+        [Test]
+        public void Verify_that_two_namespaces_never_have_the_same_prefix()
+        {
+            var context = new XmiWriteContext("doc");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(context.QueryPrefix("urn:a", "description"), Is.EqualTo("description"));
+                Assert.That(context.QueryPrefix("urn:b", "description"), Is.EqualTo("description_1"));
+                Assert.That(context.QueryPrefix("urn:c", "description"), Is.EqualTo("description_2"));
+                Assert.That(context.QueryPrefix("urn:b", "other"), Is.EqualTo("description_1"));
+                Assert.That(context.QueryPrefix("urn:d", "xsi"), Is.EqualTo("xsi_1"));
+            });
+        }
+
+        [Test]
         public void Verify_that_an_empty_reference_list_is_omitted()
         {
             var owner = new FakeElement();
 
-            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", new List<IAurigaElement>(), owner, "Refs")), Does.Not.Contain("l="));
+            Assert.That(Fragment(w => this.writer.ReferenceList(w, "l", new List<IAurigaElement>(), owner, "Refs")), Does.Not.Contain("l="));
         }
 
         [Test]
@@ -315,7 +381,7 @@ namespace Auriga.Xmi.Tests
 
             var xml = Fragment(w => this.writer.ContainedElement(w, "child", child, owner, "Child", "sysmodel.capella"));
 
-            Assert.That(xml, Does.Contain("<child href=\"fragments/SA.capellafragment#c1\""));
+            Assert.That(xml, Does.Match("<child [^>]*type=\"probe:Probe\" href=\"fragments/SA.capellafragment#c1\""));
         }
 
         [Test]
@@ -436,16 +502,17 @@ namespace Auriga.Xmi.Tests
         /// </summary>
         private sealed class ProbeWriter : XmiElementWriter<FakeElement>
         {
-            public ProbeWriter(IXmiElementWriterFacade facade)
+            public ProbeWriter(IXmiElementWriterFacade facade, string namespaceUri = "urn:probe")
                 : base(facade)
             {
+                this.NamespaceUri = namespaceUri;
             }
 
             public override string NamespacePrefix => "probe";
 
             public override string TypeName => "Probe";
 
-            public override string NamespaceUri => "urn:probe";
+            public override string NamespaceUri { get; }
 
             public void Id(XmlWriter w, IAurigaElement e) => this.WriteId(w, e);
 
@@ -480,11 +547,17 @@ namespace Auriga.Xmi.Tests
 
             public static void StringList(XmlWriter w, string n, IEnumerable<string>? v) => WriteStringListAttribute(w, n, v);
 
-            public static void Reference(XmlWriter w, string n, IAurigaElement? target, IAurigaElement owner, string property, string document = "doc")
-                => WriteReferenceAttribute(w, n, target, owner, property, new XmiWriteContext(document));
+            public void Reference(XmlWriter w, string n, IAurigaElement? target, IAurigaElement owner, string property, string document = "doc")
+                => this.WriteReferenceAttribute(w, n, target, owner, property, new XmiWriteContext(document));
 
-            public static void ReferenceList(XmlWriter w, string n, IEnumerable targets, IAurigaElement owner, string property, string document = "doc")
-                => WriteReferenceListAttribute(w, n, targets, owner, property, new XmiWriteContext(document));
+            public void ReferenceList(XmlWriter w, string n, IEnumerable targets, IAurigaElement owner, string property, string document = "doc")
+                => this.WriteReferenceListAttribute(w, n, targets, owner, property, new XmiWriteContext(document));
+
+            public void ReferenceElement(XmlWriter w, string n, IAurigaElement? target, IAurigaElement owner, string property)
+                => this.WriteReferenceElement(w, n, target, owner, property, new XmiWriteContext("doc"));
+
+            public void ReferenceListElements(XmlWriter w, string n, IEnumerable targets, IAurigaElement owner, string property)
+                => this.WriteReferenceListElements(w, n, targets, owner, property, new XmiWriteContext("doc"));
 
             public void ContainedElement(XmlWriter w, string role, IAurigaElement? child, IAurigaElement owner, string property, string document = "doc")
                 => this.WriteContainedElement(w, role, child, owner, property, new XmiWriteContext(document));
@@ -518,7 +591,7 @@ namespace Auriga.Xmi.Tests
 
             public IXmiElementWriter ResolveWriter(IAurigaElement element)
             {
-                throw new NotSupportedException();
+                return new ProbeWriter(this);
             }
         }
 
@@ -542,6 +615,8 @@ namespace Auriga.Xmi.Tests
             public IDictionary<string, List<string>> MultiValueReferencePropertyIdentifiers { get; } = new Dictionary<string, List<string>>();
 
             public IList<ResolvedReference> ResolvedReferences { get; } = new List<ResolvedReference>();
+
+            public IDictionary<string, ReferenceType> ReferenceTypes { get; } = new Dictionary<string, ReferenceType>();
 
             public IList<string> UninterpretedContent { get; } = new List<string>();
 

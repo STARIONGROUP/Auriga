@@ -65,10 +65,10 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "connectionStartPrecondition", poco.ConnectionStartPrecondition);
             WriteStringAttribute(xmlWriter, "documentation", poco.Documentation, "");
-            WriteReferenceListAttribute(xmlWriter, "edgeMappings", poco.EdgeMappings, poco, "EdgeMappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "edgeMappings", poco.EdgeMappings, poco, "EdgeMappings", context);
             WriteStringAttribute(xmlWriter, "elementsToSelect", poco.ElementsToSelect, "");
-            WriteReferenceListAttribute(xmlWriter, "extraSourceMappings", poco.ExtraSourceMappings, poco, "ExtraSourceMappings", context);
-            WriteReferenceListAttribute(xmlWriter, "extraTargetMappings", poco.ExtraTargetMappings, poco, "ExtraTargetMappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "extraSourceMappings", poco.ExtraSourceMappings, poco, "ExtraSourceMappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "extraTargetMappings", poco.ExtraTargetMappings, poco, "ExtraTargetMappings", context);
             WriteBooleanAttribute(xmlWriter, "forceRefresh", poco.ForceRefresh, false);
             WriteStringAttribute(xmlWriter, "iconPath", poco.IconPath, "");
             WriteBooleanAttribute(xmlWriter, "inverseSelectionOrder", poco.InverseSelectionOrder, false);
@@ -79,6 +79,9 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceListElements(xmlWriter, "edgeMappings", poco.EdgeMappings, poco, "EdgeMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "extraSourceMappings", poco.ExtraSourceMappings, poco, "ExtraSourceMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "extraTargetMappings", poco.ExtraTargetMappings, poco, "ExtraTargetMappings", context);
             this.WriteContainedElements(xmlWriter, "filters", poco.Filters, poco, "Filters", context);
             this.WriteContainedElement(xmlWriter, "initialOperation", poco.InitialOperation, poco, "InitialOperation", context);
             this.WriteContainedElement(xmlWriter, "sourceVariable", poco.SourceVariable, poco, "SourceVariable", context);

@@ -64,7 +64,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
         {
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "canEdit", poco.CanEdit);
-            WriteReferenceListAttribute(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
             WriteStringAttribute(xmlWriter, "featureName", poco.FeatureName);
             WriteStringAttribute(xmlWriter, "featureParentExpression", poco.FeatureParentExpression);
             WriteStringAttribute(xmlWriter, "headerLabelExpression", poco.HeaderLabelExpression);
@@ -72,7 +72,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             WriteStringAttribute(xmlWriter, "label", poco.Label);
             WriteStringAttribute(xmlWriter, "labelExpression", poco.LabelExpression);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
-            WriteReferenceListAttribute(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
             WriteStringAttribute(xmlWriter, "semanticElements", poco.SemanticElements);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
@@ -82,8 +82,10 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             this.WriteContainedElement(xmlWriter, "cellEditor", poco.CellEditor, poco, "CellEditor", context);
             this.WriteContainedElement(xmlWriter, "defaultBackground", poco.DefaultBackground, poco, "DefaultBackground", context);
             this.WriteContainedElement(xmlWriter, "defaultForeground", poco.DefaultForeground, poco, "DefaultForeground", context);
+            this.WriteReferenceListElements(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
             this.WriteContainedElement(xmlWriter, "directEdit", poco.DirectEdit, poco, "DirectEdit", context);
             this.WriteContainedElements(xmlWriter, "foregroundConditionalStyle", poco.ForegroundConditionalStyle, poco, "ForegroundConditionalStyle", context);
+            this.WriteReferenceListElements(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

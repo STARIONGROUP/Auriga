@@ -137,7 +137,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "CropBound", href);
+                                        this.CollectSingleValueProxy(poco, "CropBound", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -152,7 +152,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ImageBuffer", href);
+                                        this.CollectSingleValueProxy(poco, "ImageBuffer", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

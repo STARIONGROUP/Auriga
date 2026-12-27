@@ -63,11 +63,12 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Diagram.Description.Tool.IToolGroupExtension poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "group", poco.Group, poco, "Group", context);
+            this.WriteReferenceAttribute(xmlWriter, "group", poco.Group, poco, "Group", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "group", poco.Group, poco, "Group", context);
             this.WriteContainedElements(xmlWriter, "tools", poco.Tools, poco, "Tools", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

@@ -63,9 +63,9 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Notation
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Notation.IEdge poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "element", poco.Element as Auriga.Core.IAurigaElement, poco, "Element", context);
-            WriteReferenceAttribute(xmlWriter, "source", poco.Source, poco, "Source", context);
-            WriteReferenceAttribute(xmlWriter, "target", poco.Target, poco, "Target", context);
+            this.WriteReferenceAttribute(xmlWriter, "element", poco.Element as Auriga.Core.IAurigaElement, poco, "Element", context);
+            this.WriteReferenceAttribute(xmlWriter, "source", poco.Source, poco, "Source", context);
+            this.WriteReferenceAttribute(xmlWriter, "target", poco.Target, poco, "Target", context);
             WriteStringAttribute(xmlWriter, "type", poco.Type, "");
             WriteBooleanAttribute(xmlWriter, "visible", poco.Visible, true);
 
@@ -73,9 +73,12 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Notation
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElement(xmlWriter, "bendpoints", poco.Bendpoints, poco, "Bendpoints", context);
+            this.WriteReferenceElement(xmlWriter, "element", poco.Element as Auriga.Core.IAurigaElement, poco, "Element", context);
             this.WriteContainedElements(xmlWriter, "children", poco.PersistedChildren, poco, "PersistedChildren", context);
+            this.WriteReferenceElement(xmlWriter, "source", poco.Source, poco, "Source", context);
             this.WriteContainedElement(xmlWriter, "sourceAnchor", poco.SourceAnchor, poco, "SourceAnchor", context);
             this.WriteContainedElements(xmlWriter, "styles", poco.Styles, poco, "Styles", context);
+            this.WriteReferenceElement(xmlWriter, "target", poco.Target, poco, "Target", context);
             this.WriteContainedElement(xmlWriter, "targetAnchor", poco.TargetAnchor, poco, "TargetAnchor", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

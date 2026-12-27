@@ -126,7 +126,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "AbstractType", xmlReader.GetAttribute("abstractType"));
+                this.CollectSingleValueReference(poco, "AbstractType", xmlReader.GetAttribute("abstractType"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("aggregationKind");
                     if (!string.IsNullOrEmpty(raw))
@@ -141,10 +141,10 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                         }
                     }
                 }
-                CollectMultiValueReferences(poco, "AppliedPropertyValueGroups", xmlReader.GetAttribute("appliedPropertyValueGroups"));
-                CollectMultiValueReferences(poco, "AppliedPropertyValues", xmlReader.GetAttribute("appliedPropertyValues"));
+                this.CollectMultiValueReferences(poco, "AppliedPropertyValueGroups", xmlReader.GetAttribute("appliedPropertyValueGroups"), xmlReader);
+                this.CollectMultiValueReferences(poco, "AppliedPropertyValues", xmlReader.GetAttribute("appliedPropertyValues"), xmlReader);
                 poco.Description = xmlReader.GetAttribute("description");
-                CollectMultiValueReferences(poco, "Features", xmlReader.GetAttribute("features"));
+                this.CollectMultiValueReferences(poco, "Features", xmlReader.GetAttribute("features"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("final");
                     if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
@@ -209,11 +209,11 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                         poco.Ordered = parsed;
                     }
                 }
-                CollectMultiValueReferences(poco, "ProvidedInterfaces", xmlReader.GetAttribute("providedInterfaces"));
-                CollectMultiValueReferences(poco, "RequiredInterfaces", xmlReader.GetAttribute("requiredInterfaces"));
+                this.CollectMultiValueReferences(poco, "ProvidedInterfaces", xmlReader.GetAttribute("providedInterfaces"), xmlReader);
+                this.CollectMultiValueReferences(poco, "RequiredInterfaces", xmlReader.GetAttribute("requiredInterfaces"), xmlReader);
                 poco.Review = xmlReader.GetAttribute("review");
                 poco.Sid = xmlReader.GetAttribute("sid");
-                CollectSingleValueReference(poco, "Status", xmlReader.GetAttribute("status"));
+                this.CollectSingleValueReference(poco, "Status", xmlReader.GetAttribute("status"), xmlReader);
                 poco.Summary = xmlReader.GetAttribute("summary");
                 {
                     var raw = xmlReader.GetAttribute("unique");
@@ -271,7 +271,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "AbstractType", href);
+                                        this.CollectSingleValueProxy(poco, "AbstractType", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -286,7 +286,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "AppliedPropertyValueGroups", href);
+                                        this.CollectMultiValueProxy(poco, "AppliedPropertyValueGroups", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -301,7 +301,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "AppliedPropertyValues", href);
+                                        this.CollectMultiValueProxy(poco, "AppliedPropertyValues", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -316,7 +316,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Features", href);
+                                        this.CollectMultiValueProxy(poco, "Features", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -331,7 +331,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedComponentPortAllocations", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedComponentPortAllocations", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -346,7 +346,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedConstraints", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedConstraints", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -361,7 +361,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "OwnedDefaultValue", href);
+                                        this.CollectSingleValueProxy(poco, "OwnedDefaultValue", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -376,7 +376,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedEnumerationPropertyTypes", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedEnumerationPropertyTypes", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -391,7 +391,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedExtensions", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedExtensions", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -406,7 +406,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "OwnedMaxCard", href);
+                                        this.CollectSingleValueProxy(poco, "OwnedMaxCard", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -421,7 +421,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "OwnedMaxLength", href);
+                                        this.CollectSingleValueProxy(poco, "OwnedMaxLength", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -436,7 +436,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "OwnedMaxValue", href);
+                                        this.CollectSingleValueProxy(poco, "OwnedMaxValue", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -451,7 +451,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedMigratedElements", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedMigratedElements", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -466,7 +466,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "OwnedMinCard", href);
+                                        this.CollectSingleValueProxy(poco, "OwnedMinCard", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -481,7 +481,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "OwnedMinLength", href);
+                                        this.CollectSingleValueProxy(poco, "OwnedMinLength", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -496,7 +496,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "OwnedMinValue", href);
+                                        this.CollectSingleValueProxy(poco, "OwnedMinValue", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -511,7 +511,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "OwnedNullValue", href);
+                                        this.CollectSingleValueProxy(poco, "OwnedNullValue", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -526,7 +526,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedPhysicalPortRealizations", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedPhysicalPortRealizations", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -541,7 +541,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedPortAllocations", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedPortAllocations", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -556,7 +556,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedPortRealizations", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedPortRealizations", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -571,7 +571,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedPropertyValueGroups", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedPropertyValueGroups", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -586,7 +586,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedPropertyValues", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedPropertyValues", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -601,7 +601,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedProtocols", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedProtocols", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -616,7 +616,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "ProvidedInterfaces", href);
+                                        this.CollectMultiValueProxy(poco, "ProvidedInterfaces", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -631,7 +631,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "RequiredInterfaces", href);
+                                        this.CollectMultiValueProxy(poco, "RequiredInterfaces", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -646,7 +646,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cs
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Status", href);
+                                        this.CollectSingleValueProxy(poco, "Status", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

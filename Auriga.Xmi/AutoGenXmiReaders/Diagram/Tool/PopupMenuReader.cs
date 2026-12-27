@@ -147,7 +147,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Filters", href);
+                                        this.CollectMultiValueProxy(poco, "Filters", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -162,7 +162,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "MenuItemDescription", href);
+                                        this.CollectMultiValueProxy(poco, "MenuItemDescription", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

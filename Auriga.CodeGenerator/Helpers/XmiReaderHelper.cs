@@ -208,8 +208,8 @@ namespace Auriga.CodeGenerator.Helpers
             if (feature is EReference reference && !reference.IsContainment)
             {
                 return CSharpType.IsCollection(feature)
-                    ? $"CollectMultiValueReferences(poco, \"{propertyName}\", xmlReader.GetAttribute(\"{xmlName}\"));"
-                    : $"CollectSingleValueReference(poco, \"{propertyName}\", xmlReader.GetAttribute(\"{xmlName}\"));";
+                    ? $"this.CollectMultiValueReferences(poco, \"{propertyName}\", xmlReader.GetAttribute(\"{xmlName}\"), xmlReader);"
+                    : $"this.CollectSingleValueReference(poco, \"{propertyName}\", xmlReader.GetAttribute(\"{xmlName}\"), xmlReader);";
             }
 
             if (feature.EType is EEnum attributeEnum)
@@ -352,8 +352,8 @@ namespace Auriga.CodeGenerator.Helpers
                 "    if (!string.IsNullOrEmpty(href))",
                 "    {",
                 collection
-                    ? $"        CollectMultiValueReferences(poco, \"{propertyName}\", href);"
-                    : $"        CollectSingleValueReference(poco, \"{propertyName}\", href);",
+                    ? $"        this.CollectMultiValueProxy(poco, \"{propertyName}\", href, xmlReader);"
+                    : $"        this.CollectSingleValueProxy(poco, \"{propertyName}\", href, xmlReader);",
                 "        SkipElement(xmlReader);",
                 "    }",
                 "    else",

@@ -135,7 +135,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         poco.ArcWidth = parsed;
                     }
                 }
-                CollectSingleValueReference(poco, "BackgroundColor", xmlReader.GetAttribute("backgroundColor"));
+                this.CollectSingleValueReference(poco, "BackgroundColor", xmlReader.GetAttribute("backgroundColor"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("backgroundStyle");
                     if (!string.IsNullOrEmpty(raw))
@@ -150,7 +150,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                     }
                 }
-                CollectSingleValueReference(poco, "BorderColor", xmlReader.GetAttribute("borderColor"));
+                this.CollectSingleValueReference(poco, "BorderColor", xmlReader.GetAttribute("borderColor"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("borderLineStyle");
                     if (!string.IsNullOrEmpty(raw))
@@ -166,7 +166,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                     }
                 }
                 poco.BorderSizeComputationExpression = xmlReader.GetAttribute("borderSizeComputationExpression");
-                CollectSingleValueReference(poco, "ForegroundColor", xmlReader.GetAttribute("foregroundColor"));
+                this.CollectSingleValueReference(poco, "ForegroundColor", xmlReader.GetAttribute("foregroundColor"), xmlReader);
                 poco.HeightComputationExpression = xmlReader.GetAttribute("heightComputationExpression");
                 {
                     var raw = xmlReader.GetAttribute("hideLabelByDefault");
@@ -190,8 +190,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                     }
                 }
-                CollectSingleValueReference(poco, "LabelBorderStyle", xmlReader.GetAttribute("labelBorderStyle"));
-                CollectSingleValueReference(poco, "LabelColor", xmlReader.GetAttribute("labelColor"));
+                this.CollectSingleValueReference(poco, "LabelBorderStyle", xmlReader.GetAttribute("labelBorderStyle"), xmlReader);
+                this.CollectSingleValueReference(poco, "LabelColor", xmlReader.GetAttribute("labelColor"), xmlReader);
                 poco.LabelExpression = xmlReader.GetAttribute("labelExpression");
                 foreach (var token in (xmlReader.GetAttribute("labelFormat") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
                 {
@@ -248,7 +248,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "BackgroundColor", href);
+                                        this.CollectSingleValueProxy(poco, "BackgroundColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -263,7 +263,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "BorderColor", href);
+                                        this.CollectSingleValueProxy(poco, "BorderColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -278,7 +278,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ForegroundColor", href);
+                                        this.CollectSingleValueProxy(poco, "ForegroundColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -293,7 +293,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "LabelBorderStyle", href);
+                                        this.CollectSingleValueProxy(poco, "LabelBorderStyle", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -308,7 +308,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "LabelColor", href);
+                                        this.CollectSingleValueProxy(poco, "LabelColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -106,8 +106,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "BackgroundColor", xmlReader.GetAttribute("backgroundColor"));
-                CollectSingleValueReference(poco, "ForegroundColor", xmlReader.GetAttribute("foregroundColor"));
+                this.CollectSingleValueReference(poco, "BackgroundColor", xmlReader.GetAttribute("backgroundColor"), xmlReader);
+                this.CollectSingleValueReference(poco, "ForegroundColor", xmlReader.GetAttribute("foregroundColor"), xmlReader);
                 poco.Label = xmlReader.GetAttribute("label");
                 poco.MaxValueExpression = xmlReader.GetAttribute("maxValueExpression");
                 poco.MinValueExpression = xmlReader.GetAttribute("minValueExpression");
@@ -133,7 +133,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "BackgroundColor", href);
+                                        this.CollectSingleValueProxy(poco, "BackgroundColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -148,7 +148,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ForegroundColor", href);
+                                        this.CollectSingleValueProxy(poco, "ForegroundColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -25,6 +25,16 @@ namespace Auriga.Xmi.Core.Writers
         private readonly IReadOnlyDictionary<string, string>? libraryFolders;
 
         /// <summary>
+        /// The prefixes that are used in the document, by the URI of the namespace they stand for.
+        /// </summary>
+        private readonly Dictionary<string, string> prefixes = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>
+        /// The prefixes that already stand for a namespace. The first two are used by every document.
+        /// </summary>
+        private readonly HashSet<string> usedPrefixes = new HashSet<string>(StringComparer.Ordinal) { "xmi", "xsi" };
+
+        /// <summary>
         /// Initializes a new instance of the <see cref="XmiWriteContext"/> class.
         /// </summary>
         /// <param name="documentName">the document currently being written, relative to the main file</param>
@@ -70,6 +80,35 @@ namespace Auriga.Xmi.Core.Writers
         /// is not known.
         /// </summary>
         public string? MainDirectory { get; }
+
+        /// <summary>
+        /// Gets the namespaces that are used in the document, each with its prefix.
+        /// </summary>
+        internal IReadOnlyDictionary<string, string> Prefixes => this.prefixes;
+
+        /// <summary>
+        /// Gets the prefix that stands for a namespace in the document being written. When the preferred prefix
+        /// already stands for another namespace, a number is added to it, as EMF does: <c>description_1</c>.
+        /// </summary>
+        /// <param name="namespaceUri">the URI of the namespace</param>
+        /// <param name="preferredPrefix">the prefix to use when it does not stand for another namespace</param>
+        /// <returns>the prefix</returns>
+        public string QueryPrefix(string namespaceUri, string preferredPrefix)
+        {
+            if (this.prefixes.TryGetValue(namespaceUri, out var prefix))
+            {
+                return prefix;
+            }
+
+            prefix = preferredPrefix;
+            for (var number = 1; !this.usedPrefixes.Add(prefix); number++)
+            {
+                prefix = $"{preferredPrefix}_{number}";
+            }
+
+            this.prefixes[namespaceUri] = prefix;
+            return prefix;
+        }
 
         /// <summary>
         /// Gets the path that refers to a document of a library project:

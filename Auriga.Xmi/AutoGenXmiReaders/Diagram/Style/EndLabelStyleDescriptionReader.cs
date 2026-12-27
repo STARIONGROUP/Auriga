@@ -107,7 +107,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
                 poco.IconPath = xmlReader.GetAttribute("iconPath");
-                CollectSingleValueReference(poco, "LabelColor", xmlReader.GetAttribute("labelColor"));
+                this.CollectSingleValueReference(poco, "LabelColor", xmlReader.GetAttribute("labelColor"), xmlReader);
                 poco.LabelExpression = xmlReader.GetAttribute("labelExpression");
                 foreach (var token in (xmlReader.GetAttribute("labelFormat") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
                 {
@@ -155,7 +155,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "LabelColor", href);
+                                        this.CollectSingleValueProxy(poco, "LabelColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -65,12 +65,13 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Viewpoint.Description.Validation
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "documentation", poco.Documentation, "");
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
-            WriteReferenceListAttribute(xmlWriter, "reusedRules", poco.ReusedRules, poco, "ReusedRules", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reusedRules", poco.ReusedRules, poco, "ReusedRules", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "ownedRules", poco.OwnedRules, poco, "OwnedRules", context);
+            this.WriteReferenceListElements(xmlWriter, "reusedRules", poco.ReusedRules, poco, "ReusedRules", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

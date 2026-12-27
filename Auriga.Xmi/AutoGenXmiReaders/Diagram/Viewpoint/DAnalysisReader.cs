@@ -105,8 +105,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectMultiValueReferences(poco, "ReferencedAnalysis", xmlReader.GetAttribute("referencedAnalysis"));
-                CollectMultiValueReferences(poco, "SelectedViews", xmlReader.GetAttribute("selectedViews"));
+                this.CollectMultiValueReferences(poco, "ReferencedAnalysis", xmlReader.GetAttribute("referencedAnalysis"), xmlReader);
+                this.CollectMultiValueReferences(poco, "SelectedViews", xmlReader.GetAttribute("selectedViews"), xmlReader);
                 foreach (var token in (xmlReader.GetAttribute("semanticResources") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
                 {
                     poco.SemanticResources.Add(token);
@@ -134,7 +134,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "EAnnotations", href);
+                                        this.CollectMultiValueProxy(poco, "EAnnotations", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -149,7 +149,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedFeatureExtensions", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedFeatureExtensions", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -164,7 +164,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedViews", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedViews", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -179,7 +179,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "ReferencedAnalysis", href);
+                                        this.CollectMultiValueProxy(poco, "ReferencedAnalysis", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -194,7 +194,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "SelectedViews", href);
+                                        this.CollectMultiValueProxy(poco, "SelectedViews", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

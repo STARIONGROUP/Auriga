@@ -63,7 +63,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Diagram.Description.IDiagramExtensionDescription poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "metamodel", poco.Metamodel, poco, "Metamodel", context);
+            this.WriteReferenceListAttribute(xmlWriter, "metamodel", poco.Metamodel, poco, "Metamodel", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name);
             WriteStringAttribute(xmlWriter, "representationName", poco.RepresentationName);
             WriteStringAttribute(xmlWriter, "viewpointURI", poco.ViewpointURI);
@@ -73,6 +73,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElement(xmlWriter, "concerns", poco.Concerns, poco, "Concerns", context);
             this.WriteContainedElements(xmlWriter, "layers", poco.Layers, poco, "Layers", context);
+            this.WriteReferenceListElements(xmlWriter, "metamodel", poco.Metamodel, poco, "Metamodel", context);
             this.WriteContainedElement(xmlWriter, "validationSet", poco.ValidationSet, poco, "ValidationSet", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

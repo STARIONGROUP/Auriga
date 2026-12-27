@@ -103,7 +103,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "ForeGroundColor", xmlReader.GetAttribute("foreGroundColor"));
+                this.CollectSingleValueReference(poco, "ForeGroundColor", xmlReader.GetAttribute("foreGroundColor"), xmlReader);
                 foreach (var token in (xmlReader.GetAttribute("labelFormat") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
                 {
                     if (Auriga.Extensions.FontFormatProvider.TryParse(token.AsSpan(), out var parsed))
@@ -143,7 +143,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ForeGroundColor", href);
+                                        this.CollectSingleValueProxy(poco, "ForeGroundColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

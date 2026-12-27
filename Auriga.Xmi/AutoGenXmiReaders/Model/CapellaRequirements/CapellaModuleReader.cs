@@ -106,7 +106,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.CapellaRequirements
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "ModuleType", xmlReader.GetAttribute("moduleType"));
+                this.CollectSingleValueReference(poco, "ModuleType", xmlReader.GetAttribute("moduleType"), xmlReader);
                 poco.ReqIFDescription = xmlReader.GetAttribute("ReqIFDescription");
                 poco.ReqIFIdentifier = xmlReader.GetAttribute("ReqIFIdentifier");
                 poco.ReqIFLongName = xmlReader.GetAttribute("ReqIFLongName");
@@ -133,7 +133,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.CapellaRequirements
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ModuleType", href);
+                                        this.CollectSingleValueProxy(poco, "ModuleType", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -148,7 +148,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.CapellaRequirements
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedAttributes", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedAttributes", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -163,7 +163,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.CapellaRequirements
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedExtensions", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedExtensions", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -178,7 +178,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.CapellaRequirements
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "OwnedRequirements", href);
+                                        this.CollectMultiValueProxy(poco, "OwnedRequirements", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

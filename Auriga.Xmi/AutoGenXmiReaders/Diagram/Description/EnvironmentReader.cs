@@ -121,7 +121,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "DefaultTools", href);
+                                        this.CollectMultiValueProxy(poco, "DefaultTools", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -136,7 +136,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "LabelBorderStyles", href);
+                                        this.CollectSingleValueProxy(poco, "LabelBorderStyles", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -151,7 +151,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "SystemColors", href);
+                                        this.CollectSingleValueProxy(poco, "SystemColors", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

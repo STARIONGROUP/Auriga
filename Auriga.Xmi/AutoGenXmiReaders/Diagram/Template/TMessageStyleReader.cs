@@ -121,7 +121,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                         }
                     }
                 }
-                CollectMultiValueReferences(poco, "Outputs", xmlReader.GetAttribute("outputs"));
+                this.CollectMultiValueReferences(poco, "Outputs", xmlReader.GetAttribute("outputs"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("sourceArrow");
                     if (!string.IsNullOrEmpty(raw))
@@ -136,7 +136,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                         }
                     }
                 }
-                CollectSingleValueReference(poco, "StrokeColor", xmlReader.GetAttribute("strokeColor"));
+                this.CollectSingleValueReference(poco, "StrokeColor", xmlReader.GetAttribute("strokeColor"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("targetArrow");
                     if (!string.IsNullOrEmpty(raw))
@@ -172,7 +172,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Outputs", href);
+                                        this.CollectMultiValueProxy(poco, "Outputs", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -187,7 +187,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "StrokeColor", href);
+                                        this.CollectSingleValueProxy(poco, "StrokeColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

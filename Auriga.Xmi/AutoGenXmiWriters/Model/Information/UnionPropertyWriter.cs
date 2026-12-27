@@ -63,12 +63,12 @@ namespace Auriga.Xmi.Model.AutoGenXmiWriters.Information
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Model.Information.IUnionProperty poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "abstractType", poco.AbstractType, poco, "AbstractType", context);
+            this.WriteReferenceAttribute(xmlWriter, "abstractType", poco.AbstractType, poco, "AbstractType", context);
             WriteEnumAttribute<Auriga.Model.Information.AggregationKind>(xmlWriter, "aggregationKind", poco.AggregationKind, Auriga.Extensions.AggregationKindProvider.ToLiteralString, Auriga.Model.Information.AggregationKind.UNSET);
-            WriteReferenceListAttribute(xmlWriter, "appliedPropertyValueGroups", poco.AppliedPropertyValueGroups, poco, "AppliedPropertyValueGroups", context);
-            WriteReferenceListAttribute(xmlWriter, "appliedPropertyValues", poco.AppliedPropertyValues, poco, "AppliedPropertyValues", context);
+            this.WriteReferenceListAttribute(xmlWriter, "appliedPropertyValueGroups", poco.AppliedPropertyValueGroups, poco, "AppliedPropertyValueGroups", context);
+            this.WriteReferenceListAttribute(xmlWriter, "appliedPropertyValues", poco.AppliedPropertyValues, poco, "AppliedPropertyValues", context);
             WriteStringAttribute(xmlWriter, "description", poco.Description);
-            WriteReferenceListAttribute(xmlWriter, "features", poco.Features, poco, "Features", context);
+            this.WriteReferenceListAttribute(xmlWriter, "features", poco.Features, poco, "Features", context);
             WriteBooleanAttribute(xmlWriter, "final", poco.Final);
             WriteBooleanAttribute(xmlWriter, "isAbstract", poco.IsAbstract);
             WriteBooleanAttribute(xmlWriter, "isDerived", poco.IsDerived);
@@ -79,10 +79,10 @@ namespace Auriga.Xmi.Model.AutoGenXmiWriters.Information
             WriteBooleanAttribute(xmlWriter, "minInclusive", poco.MinInclusive);
             WriteStringAttribute(xmlWriter, "name", poco.Name);
             WriteBooleanAttribute(xmlWriter, "ordered", poco.Ordered);
-            WriteReferenceListAttribute(xmlWriter, "qualifier", poco.Qualifier, poco, "Qualifier", context);
+            this.WriteReferenceListAttribute(xmlWriter, "qualifier", poco.Qualifier, poco, "Qualifier", context);
             WriteStringAttribute(xmlWriter, "review", poco.Review);
             WriteStringAttribute(xmlWriter, "sid", poco.Sid);
-            WriteReferenceAttribute(xmlWriter, "status", poco.Status, poco, "Status", context);
+            this.WriteReferenceAttribute(xmlWriter, "status", poco.Status, poco, "Status", context);
             WriteStringAttribute(xmlWriter, "summary", poco.Summary);
             WriteBooleanAttribute(xmlWriter, "unique", poco.Unique);
             WriteEnumAttribute<Auriga.Model.Capellacore.VisibilityKind>(xmlWriter, "visibility", poco.Visibility, Auriga.Extensions.VisibilityKindProvider.ToLiteralString);

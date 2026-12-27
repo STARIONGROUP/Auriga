@@ -63,14 +63,14 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Table.IDFeatureColumn poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "cells", poco.Cells, poco, "Cells", context);
+            this.WriteReferenceListAttribute(xmlWriter, "cells", poco.Cells, poco, "Cells", context);
             WriteStringAttribute(xmlWriter, "featureName", poco.FeatureName);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
-            WriteReferenceAttribute(xmlWriter, "originMapping", poco.OriginMapping, poco, "OriginMapping", context);
-            WriteReferenceListAttribute(xmlWriter, "semanticElements", poco.SemanticElements, poco, "SemanticElements", context);
-            WriteReferenceAttribute(xmlWriter, "table", poco.Table, poco, "Table", context);
-            WriteReferenceAttribute(xmlWriter, "target", poco.Target as Auriga.Core.IAurigaElement, poco, "Target", context);
+            this.WriteReferenceAttribute(xmlWriter, "originMapping", poco.OriginMapping, poco, "OriginMapping", context);
+            this.WriteReferenceListAttribute(xmlWriter, "semanticElements", poco.SemanticElements, poco, "SemanticElements", context);
+            this.WriteReferenceAttribute(xmlWriter, "table", poco.Table, poco, "Table", context);
+            this.WriteReferenceAttribute(xmlWriter, "target", poco.Target as Auriga.Core.IAurigaElement, poco, "Target", context);
             WriteStringAttribute(xmlWriter, "uid", poco.Uid);
             WriteBooleanAttribute(xmlWriter, "visible", poco.Visible, true);
             WriteIntegerAttribute(xmlWriter, "width", poco.Width);
@@ -78,7 +78,12 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceListElements(xmlWriter, "cells", poco.Cells, poco, "Cells", context);
             this.WriteContainedElement(xmlWriter, "currentStyle", poco.CurrentStyle, poco, "CurrentStyle", context);
+            this.WriteReferenceElement(xmlWriter, "originMapping", poco.OriginMapping, poco, "OriginMapping", context);
+            this.WriteReferenceListElements(xmlWriter, "semanticElements", poco.SemanticElements, poco, "SemanticElements", context);
+            this.WriteReferenceElement(xmlWriter, "table", poco.Table, poco, "Table", context);
+            this.WriteReferenceElement(xmlWriter, "target", poco.Target as Auriga.Core.IAurigaElement, poco, "Target", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

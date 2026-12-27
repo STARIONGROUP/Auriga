@@ -122,7 +122,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Style
                         }
                     }
                 }
-                CollectSingleValueReference(poco, "LabelColor", xmlReader.GetAttribute("labelColor"));
+                this.CollectSingleValueReference(poco, "LabelColor", xmlReader.GetAttribute("labelColor"), xmlReader);
                 poco.LabelExpression = xmlReader.GetAttribute("labelExpression");
                 foreach (var token in (xmlReader.GetAttribute("labelFormat") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
                 {
@@ -170,7 +170,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Style
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "LabelColor", href);
+                                        this.CollectSingleValueProxy(poco, "LabelColor", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -102,8 +102,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectMultiValueReferences(poco, "AppliedOn", xmlReader.GetAttribute("appliedOn"));
-                CollectMultiValueReferences(poco, "Reuse", xmlReader.GetAttribute("reuse"));
+                this.CollectMultiValueReferences(poco, "AppliedOn", xmlReader.GetAttribute("appliedOn"), xmlReader);
+                this.CollectMultiValueReferences(poco, "Reuse", xmlReader.GetAttribute("reuse"), xmlReader);
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
                 // re-emit it, rather than being silently dropped.
@@ -125,7 +125,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "AppliedOn", href);
+                                        this.CollectMultiValueProxy(poco, "AppliedOn", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -140,7 +140,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Reuse", href);
+                                        this.CollectMultiValueProxy(poco, "Reuse", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

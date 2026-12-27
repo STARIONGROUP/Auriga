@@ -63,13 +63,15 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Ordering
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Sequence.Ordering.ISingleEventEnd poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "semanticEnd", poco.SemanticEnd as Auriga.Core.IAurigaElement, poco, "SemanticEnd", context);
-            WriteReferenceAttribute(xmlWriter, "semanticEvent", poco.SemanticEvent as Auriga.Core.IAurigaElement, poco, "SemanticEvent", context);
+            this.WriteReferenceAttribute(xmlWriter, "semanticEnd", poco.SemanticEnd as Auriga.Core.IAurigaElement, poco, "SemanticEnd", context);
+            this.WriteReferenceAttribute(xmlWriter, "semanticEvent", poco.SemanticEvent as Auriga.Core.IAurigaElement, poco, "SemanticEvent", context);
             WriteBooleanAttribute(xmlWriter, "start", poco.Start);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "semanticEnd", poco.SemanticEnd as Auriga.Core.IAurigaElement, poco, "SemanticEnd", context);
+            this.WriteReferenceElement(xmlWriter, "semanticEvent", poco.SemanticEvent as Auriga.Core.IAurigaElement, poco, "SemanticEvent", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

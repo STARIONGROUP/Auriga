@@ -104,8 +104,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectMultiValueReferences(poco, "ActivatedViewpoints", xmlReader.GetAttribute("activatedViewpoints"));
-                CollectMultiValueReferences(poco, "Analyses", xmlReader.GetAttribute("analyses"));
+                this.CollectMultiValueReferences(poco, "ActivatedViewpoints", xmlReader.GetAttribute("activatedViewpoints"), xmlReader);
+                this.CollectMultiValueReferences(poco, "Analyses", xmlReader.GetAttribute("analyses"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("open");
                     if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
@@ -148,7 +148,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "ActivatedViewpoints", href);
+                                        this.CollectMultiValueProxy(poco, "ActivatedViewpoints", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -163,7 +163,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Analyses", href);
+                                        this.CollectMultiValueProxy(poco, "Analyses", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

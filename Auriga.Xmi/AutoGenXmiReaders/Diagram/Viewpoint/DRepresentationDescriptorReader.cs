@@ -108,11 +108,11 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
                 poco.ChangeId = xmlReader.GetAttribute("changeId");
-                CollectSingleValueReference(poco, "Description", xmlReader.GetAttribute("description"));
+                this.CollectSingleValueReference(poco, "Description", xmlReader.GetAttribute("description"), xmlReader);
                 poco.Documentation = xmlReader.GetAttribute("documentation");
                 poco.Name = xmlReader.GetAttribute("name");
                 poco.RepPath = xmlReader.GetAttribute("repPath");
-                CollectSingleValueReference(poco, "Target", xmlReader.GetAttribute("target"));
+                this.CollectSingleValueReference(poco, "Target", xmlReader.GetAttribute("target"), xmlReader);
                 poco.Uid = xmlReader.GetAttribute("uid");
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
@@ -135,7 +135,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Description", href);
+                                        this.CollectSingleValueProxy(poco, "Description", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -150,7 +150,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "EAnnotations", href);
+                                        this.CollectMultiValueProxy(poco, "EAnnotations", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -165,7 +165,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Target", href);
+                                        this.CollectSingleValueProxy(poco, "Target", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

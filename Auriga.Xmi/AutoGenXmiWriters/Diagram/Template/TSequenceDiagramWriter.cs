@@ -66,13 +66,14 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Template
             WriteStringAttribute(xmlWriter, "domainClass", poco.DomainClass);
             WriteStringAttribute(xmlWriter, "endsOrdering", poco.EndsOrdering);
             WriteStringAttribute(xmlWriter, "name", poco.Name);
-            WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
+            this.WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "lifelineMappings", poco.LifelineMappings, poco, "LifelineMappings", context);
             this.WriteContainedElements(xmlWriter, "messageMappings", poco.MessageMappings, poco, "MessageMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
             this.WriteContainedElements(xmlWriter, "ownedRepresentations", poco.OwnedRepresentations, poco, "OwnedRepresentations", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

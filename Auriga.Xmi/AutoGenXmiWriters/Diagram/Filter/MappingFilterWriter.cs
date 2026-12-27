@@ -64,13 +64,14 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Filter
         {
             WriteId(xmlWriter, poco);
             WriteEnumAttribute<Auriga.Diagram.Diagram.Description.Filter.FilterKind>(xmlWriter, "filterKind", poco.FilterKind, Auriga.Extensions.FilterKindProvider.ToLiteralString, Auriga.Diagram.Diagram.Description.Filter.FilterKind.HIDE);
-            WriteReferenceListAttribute(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
+            this.WriteReferenceListAttribute(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
             WriteStringAttribute(xmlWriter, "semanticConditionExpression", poco.SemanticConditionExpression);
             WriteStringAttribute(xmlWriter, "viewConditionExpression", poco.ViewConditionExpression);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceListElements(xmlWriter, "mappings", poco.Mappings, poco, "Mappings", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

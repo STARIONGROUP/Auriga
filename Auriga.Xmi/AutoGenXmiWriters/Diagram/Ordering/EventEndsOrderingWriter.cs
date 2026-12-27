@@ -63,11 +63,12 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Ordering
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Sequence.Ordering.IEventEndsOrdering poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "eventEnds", poco.EventEnds, poco, "EventEnds", context);
+            this.WriteReferenceListAttribute(xmlWriter, "eventEnds", poco.EventEnds, poco, "EventEnds", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceListElements(xmlWriter, "eventEnds", poco.EventEnds, poco, "EventEnds", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

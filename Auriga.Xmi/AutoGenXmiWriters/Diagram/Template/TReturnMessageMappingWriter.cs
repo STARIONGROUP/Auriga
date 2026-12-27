@@ -64,10 +64,10 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Template
         {
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "domainClass", poco.DomainClass);
-            WriteReferenceAttribute(xmlWriter, "invocationMapping", poco.InvocationMapping, poco, "InvocationMapping", context);
+            this.WriteReferenceAttribute(xmlWriter, "invocationMapping", poco.InvocationMapping, poco, "InvocationMapping", context);
             WriteStringAttribute(xmlWriter, "invocationMessageFinderExpression", poco.InvocationMessageFinderExpression);
             WriteStringAttribute(xmlWriter, "name", poco.Name);
-            WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
+            this.WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
             WriteStringAttribute(xmlWriter, "receivingEndFinderExpression", poco.ReceivingEndFinderExpression);
             WriteStringAttribute(xmlWriter, "semanticCandidatesExpression", poco.SemanticCandidatesExpression);
             WriteStringAttribute(xmlWriter, "sendingEndFinderExpression", poco.SendingEndFinderExpression);
@@ -76,6 +76,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Template
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "conditionalStyle", poco.ConditionalStyle, poco, "ConditionalStyle", context);
+            this.WriteReferenceElement(xmlWriter, "invocationMapping", poco.InvocationMapping, poco, "InvocationMapping", context);
+            this.WriteReferenceListElements(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
             this.WriteContainedElement(xmlWriter, "style", poco.Style, poco, "Style", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

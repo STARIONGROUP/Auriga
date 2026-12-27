@@ -105,7 +105,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                 poco.SourceDocument = documentName;
                 poco.ChildrenExpression = xmlReader.GetAttribute("childrenExpression");
                 poco.Documentation = xmlReader.GetAttribute("documentation");
-                CollectMultiValueReferences(poco, "NodeMapping", xmlReader.GetAttribute("nodeMapping"));
+                this.CollectMultiValueReferences(poco, "NodeMapping", xmlReader.GetAttribute("nodeMapping"), xmlReader);
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
                 // re-emit it, rather than being silently dropped.
@@ -127,7 +127,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "NodeMapping", href);
+                                        this.CollectMultiValueProxy(poco, "NodeMapping", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

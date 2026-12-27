@@ -64,7 +64,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description
         {
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "documentation", poco.Documentation, "");
-            WriteReferenceAttribute(xmlWriter, "importedMapping", poco.ImportedMapping, poco, "ImportedMapping", context);
+            this.WriteReferenceAttribute(xmlWriter, "importedMapping", poco.ImportedMapping, poco, "ImportedMapping", context);
             WriteBooleanAttribute(xmlWriter, "inheritsAncestorFilters", poco.InheritsAncestorFilters, true);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
@@ -73,6 +73,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "conditionnalStyles", poco.ConditionnalStyles, poco, "ConditionnalStyles", context);
+            this.WriteReferenceElement(xmlWriter, "importedMapping", poco.ImportedMapping, poco, "ImportedMapping", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

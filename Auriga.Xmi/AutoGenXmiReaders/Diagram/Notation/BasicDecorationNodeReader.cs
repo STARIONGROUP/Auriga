@@ -103,7 +103,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "Element", xmlReader.GetAttribute("element"));
+                this.CollectSingleValueReference(poco, "Element", xmlReader.GetAttribute("element"), xmlReader);
                 poco.Type = xmlReader.GetAttribute("type");
                 {
                     var raw = xmlReader.GetAttribute("visible");
@@ -133,7 +133,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Element", href);
+                                        this.CollectSingleValueProxy(poco, "Element", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -148,7 +148,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "LayoutConstraint", href);
+                                        this.CollectSingleValueProxy(poco, "LayoutConstraint", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -163,7 +163,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "PersistedChildren", href);
+                                        this.CollectMultiValueProxy(poco, "PersistedChildren", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -178,7 +178,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "Styles", href);
+                                        this.CollectMultiValueProxy(poco, "Styles", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

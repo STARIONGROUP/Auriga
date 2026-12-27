@@ -63,13 +63,15 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Template
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Sequence.Template.ITLifelineStyle poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "lifelineColor", poco.LifelineColor, poco, "LifelineColor", context);
+            this.WriteReferenceAttribute(xmlWriter, "lifelineColor", poco.LifelineColor, poco, "LifelineColor", context);
             WriteStringAttribute(xmlWriter, "lifelineWidthComputationExpression", poco.LifelineWidthComputationExpression, "0");
-            WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
+            this.WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "lifelineColor", poco.LifelineColor, poco, "LifelineColor", context);
+            this.WriteReferenceListElements(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

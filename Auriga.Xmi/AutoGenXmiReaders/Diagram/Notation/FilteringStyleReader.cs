@@ -103,7 +103,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectMultiValueReferences(poco, "FilteredObjects", xmlReader.GetAttribute("filteredObjects"));
+                this.CollectMultiValueReferences(poco, "FilteredObjects", xmlReader.GetAttribute("filteredObjects"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("filtering");
                     if (!string.IsNullOrEmpty(raw))
@@ -140,7 +140,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "FilteredObjects", href);
+                                        this.CollectMultiValueProxy(poco, "FilteredObjects", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

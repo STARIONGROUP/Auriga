@@ -134,7 +134,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 {
                     poco.CustomFeatures.Add(token);
                 }
-                CollectSingleValueReference(poco, "Description", xmlReader.GetAttribute("description"));
+                this.CollectSingleValueReference(poco, "Description", xmlReader.GetAttribute("description"), xmlReader);
                 poco.Uid = xmlReader.GetAttribute("uid");
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
@@ -163,7 +163,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Description", href);
+                                        this.CollectSingleValueProxy(poco, "Description", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

@@ -64,35 +64,45 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description
         {
             WriteId(xmlWriter, poco);
             WriteBooleanAttribute(xmlWriter, "createElements", poco.CreateElements, true);
-            WriteReferenceAttribute(xmlWriter, "deletionDescription", poco.DeletionDescription, poco, "DeletionDescription", context);
-            WriteReferenceListAttribute(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
+            this.WriteReferenceAttribute(xmlWriter, "deletionDescription", poco.DeletionDescription, poco, "DeletionDescription", context);
+            this.WriteReferenceListAttribute(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
             WriteStringAttribute(xmlWriter, "documentation", poco.Documentation, "");
             WriteStringAttribute(xmlWriter, "domainClass", poco.DomainClass);
-            WriteReferenceAttribute(xmlWriter, "doubleClickDescription", poco.DoubleClickDescription, poco, "DoubleClickDescription", context);
+            this.WriteReferenceAttribute(xmlWriter, "doubleClickDescription", poco.DoubleClickDescription, poco, "DoubleClickDescription", context);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
-            WriteReferenceAttribute(xmlWriter, "labelDirectEdit", poco.LabelDirectEdit, poco, "LabelDirectEdit", context);
+            this.WriteReferenceAttribute(xmlWriter, "labelDirectEdit", poco.LabelDirectEdit, poco, "LabelDirectEdit", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
-            WriteReferenceListAttribute(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
-            WriteReferenceListAttribute(xmlWriter, "pasteDescriptions", poco.PasteDescriptions, poco, "PasteDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "pasteDescriptions", poco.PasteDescriptions, poco, "PasteDescriptions", context);
             WriteStringAttribute(xmlWriter, "pathExpression", poco.PathExpression);
-            WriteReferenceListAttribute(xmlWriter, "pathNodeMapping", poco.PathNodeMapping, poco, "PathNodeMapping", context);
+            this.WriteReferenceListAttribute(xmlWriter, "pathNodeMapping", poco.PathNodeMapping, poco, "PathNodeMapping", context);
             WriteStringAttribute(xmlWriter, "preconditionExpression", poco.PreconditionExpression, "");
-            WriteReferenceListAttribute(xmlWriter, "reconnections", poco.Reconnections, poco, "Reconnections", context);
+            this.WriteReferenceListAttribute(xmlWriter, "reconnections", poco.Reconnections, poco, "Reconnections", context);
             WriteStringAttribute(xmlWriter, "semanticCandidatesExpression", poco.SemanticCandidatesExpression);
             WriteStringAttribute(xmlWriter, "semanticElements", poco.SemanticElements);
             WriteStringAttribute(xmlWriter, "sourceFinderExpression", poco.SourceFinderExpression);
-            WriteReferenceListAttribute(xmlWriter, "sourceMapping", poco.SourceMapping, poco, "SourceMapping", context);
+            this.WriteReferenceListAttribute(xmlWriter, "sourceMapping", poco.SourceMapping, poco, "SourceMapping", context);
             WriteBooleanAttribute(xmlWriter, "synchronizationLock", poco.SynchronizationLock, false);
             WriteStringAttribute(xmlWriter, "targetExpression", poco.TargetExpression);
             WriteStringAttribute(xmlWriter, "targetFinderExpression", poco.TargetFinderExpression, "");
-            WriteReferenceListAttribute(xmlWriter, "targetMapping", poco.TargetMapping, poco, "TargetMapping", context);
+            this.WriteReferenceListAttribute(xmlWriter, "targetMapping", poco.TargetMapping, poco, "TargetMapping", context);
             WriteBooleanAttribute(xmlWriter, "useDomainElement", poco.UseDomainElement, false);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "conditionnalStyles", poco.ConditionnalStyles, poco, "ConditionnalStyles", context);
+            this.WriteReferenceElement(xmlWriter, "deletionDescription", poco.DeletionDescription, poco, "DeletionDescription", context);
+            this.WriteReferenceListElements(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
+            this.WriteReferenceElement(xmlWriter, "doubleClickDescription", poco.DoubleClickDescription, poco, "DoubleClickDescription", context);
+            this.WriteReferenceElement(xmlWriter, "labelDirectEdit", poco.LabelDirectEdit, poco, "LabelDirectEdit", context);
+            this.WriteReferenceListElements(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
+            this.WriteReferenceListElements(xmlWriter, "pasteDescriptions", poco.PasteDescriptions, poco, "PasteDescriptions", context);
+            this.WriteReferenceListElements(xmlWriter, "pathNodeMapping", poco.PathNodeMapping, poco, "PathNodeMapping", context);
+            this.WriteReferenceListElements(xmlWriter, "reconnections", poco.Reconnections, poco, "Reconnections", context);
+            this.WriteReferenceListElements(xmlWriter, "sourceMapping", poco.SourceMapping, poco, "SourceMapping", context);
             this.WriteContainedElement(xmlWriter, "style", poco.Style, poco, "Style", context);
+            this.WriteReferenceListElements(xmlWriter, "targetMapping", poco.TargetMapping, poco, "TargetMapping", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

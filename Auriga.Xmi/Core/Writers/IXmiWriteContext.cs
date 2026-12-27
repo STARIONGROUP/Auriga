@@ -35,5 +35,14 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="documentName">the name of the document, relative to the model's main file</param>
         /// <returns>the URL-encoded path, or <c>null</c> when the document is not known to be in another project</returns>
         string? QueryLibraryPath(string documentName) => null;
+
+        /// <summary>
+        /// Gets the prefix that stands for a namespace in the document being written. Two namespaces never
+        /// have the same prefix, although several packages of Sirius ask for <c>description</c>.
+        /// </summary>
+        /// <param name="namespaceUri">the URI of the namespace</param>
+        /// <param name="preferredPrefix">the prefix to use when it does not stand for another namespace</param>
+        /// <returns>the prefix</returns>
+        string QueryPrefix(string namespaceUri, string preferredPrefix) => preferredPrefix;
     }
 }

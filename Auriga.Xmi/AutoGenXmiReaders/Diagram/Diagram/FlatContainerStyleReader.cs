@@ -159,7 +159,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 {
                     poco.CustomFeatures.Add(token);
                 }
-                CollectSingleValueReference(poco, "Description", xmlReader.GetAttribute("description"));
+                this.CollectSingleValueReference(poco, "Description", xmlReader.GetAttribute("description"), xmlReader);
                 poco.ForegroundColor = xmlReader.GetAttribute("foregroundColor");
                 {
                     var raw = xmlReader.GetAttribute("hideLabelByDefault");
@@ -237,7 +237,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "Description", href);
+                                        this.CollectSingleValueProxy(poco, "Description", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

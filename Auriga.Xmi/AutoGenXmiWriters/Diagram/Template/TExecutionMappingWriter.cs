@@ -66,7 +66,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Template
             WriteStringAttribute(xmlWriter, "domainClass", poco.DomainClass);
             WriteStringAttribute(xmlWriter, "finishingEndFinderExpression", poco.FinishingEndFinderExpression);
             WriteStringAttribute(xmlWriter, "name", poco.Name);
-            WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
+            this.WriteReferenceListAttribute(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
             WriteBooleanAttribute(xmlWriter, "recursive", poco.Recursive);
             WriteStringAttribute(xmlWriter, "semanticCandidatesExpression", poco.SemanticCandidatesExpression);
             WriteStringAttribute(xmlWriter, "startingEndFinderExpression", poco.StartingEndFinderExpression);
@@ -76,6 +76,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Sequence.Template
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "conditionalStyles", poco.ConditionalStyles, poco, "ConditionalStyles", context);
             this.WriteContainedElements(xmlWriter, "executionMappings", poco.ExecutionMappings, poco, "ExecutionMappings", context);
+            this.WriteReferenceListElements(xmlWriter, "outputs", poco.Outputs, poco, "Outputs", context);
             this.WriteContainedElement(xmlWriter, "style", poco.Style, poco, "Style", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

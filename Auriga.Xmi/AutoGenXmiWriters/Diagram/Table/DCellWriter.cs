@@ -63,19 +63,24 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Table.IDCell poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceAttribute(xmlWriter, "column", poco.Column, poco, "Column", context);
-            WriteReferenceAttribute(xmlWriter, "intersectionMapping", poco.IntersectionMapping, poco, "IntersectionMapping", context);
+            this.WriteReferenceAttribute(xmlWriter, "column", poco.Column, poco, "Column", context);
+            this.WriteReferenceAttribute(xmlWriter, "intersectionMapping", poco.IntersectionMapping, poco, "IntersectionMapping", context);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
-            WriteReferenceAttribute(xmlWriter, "line", poco.Line, poco, "Line", context);
+            this.WriteReferenceAttribute(xmlWriter, "line", poco.Line, poco, "Line", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
-            WriteReferenceListAttribute(xmlWriter, "semanticElements", poco.SemanticElements, poco, "SemanticElements", context);
-            WriteReferenceAttribute(xmlWriter, "target", poco.Target as Auriga.Core.IAurigaElement, poco, "Target", context);
+            this.WriteReferenceListAttribute(xmlWriter, "semanticElements", poco.SemanticElements, poco, "SemanticElements", context);
+            this.WriteReferenceAttribute(xmlWriter, "target", poco.Target as Auriga.Core.IAurigaElement, poco, "Target", context);
             WriteStringAttribute(xmlWriter, "uid", poco.Uid);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "column", poco.Column, poco, "Column", context);
             this.WriteContainedElement(xmlWriter, "currentStyle", poco.CurrentStyle, poco, "CurrentStyle", context);
+            this.WriteReferenceElement(xmlWriter, "intersectionMapping", poco.IntersectionMapping, poco, "IntersectionMapping", context);
+            this.WriteReferenceElement(xmlWriter, "line", poco.Line, poco, "Line", context);
+            this.WriteReferenceListElements(xmlWriter, "semanticElements", poco.SemanticElements, poco, "SemanticElements", context);
+            this.WriteReferenceElement(xmlWriter, "target", poco.Target as Auriga.Core.IAurigaElement, poco, "Target", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

@@ -65,15 +65,15 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "canEdit", poco.CanEdit);
             WriteStringAttribute(xmlWriter, "columnFinderExpression", poco.ColumnFinderExpression);
-            WriteReferenceAttribute(xmlWriter, "columnMapping", poco.ColumnMapping, poco, "ColumnMapping", context);
-            WriteReferenceListAttribute(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
+            this.WriteReferenceAttribute(xmlWriter, "columnMapping", poco.ColumnMapping, poco, "ColumnMapping", context);
+            this.WriteReferenceListAttribute(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
             WriteStringAttribute(xmlWriter, "domainClass", poco.DomainClass);
             WriteStringAttribute(xmlWriter, "label", poco.Label);
             WriteStringAttribute(xmlWriter, "labelExpression", poco.LabelExpression);
             WriteStringAttribute(xmlWriter, "lineFinderExpression", poco.LineFinderExpression);
-            WriteReferenceListAttribute(xmlWriter, "lineMapping", poco.LineMapping, poco, "LineMapping", context);
+            this.WriteReferenceListAttribute(xmlWriter, "lineMapping", poco.LineMapping, poco, "LineMapping", context);
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
-            WriteReferenceListAttribute(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
+            this.WriteReferenceListAttribute(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
             WriteStringAttribute(xmlWriter, "preconditionExpression", poco.PreconditionExpression);
             WriteStringAttribute(xmlWriter, "semanticCandidatesExpression", poco.SemanticCandidatesExpression);
             WriteStringAttribute(xmlWriter, "semanticElements", poco.SemanticElements);
@@ -84,11 +84,15 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Table.Description
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "backgroundConditionalStyle", poco.BackgroundConditionalStyle, poco, "BackgroundConditionalStyle", context);
             this.WriteContainedElement(xmlWriter, "cellEditor", poco.CellEditor, poco, "CellEditor", context);
+            this.WriteReferenceElement(xmlWriter, "columnMapping", poco.ColumnMapping, poco, "ColumnMapping", context);
             this.WriteContainedElement(xmlWriter, "create", poco.Create, poco, "Create", context);
             this.WriteContainedElement(xmlWriter, "defaultBackground", poco.DefaultBackground, poco, "DefaultBackground", context);
             this.WriteContainedElement(xmlWriter, "defaultForeground", poco.DefaultForeground, poco, "DefaultForeground", context);
+            this.WriteReferenceListElements(xmlWriter, "detailDescriptions", poco.DetailDescriptions, poco, "DetailDescriptions", context);
             this.WriteContainedElement(xmlWriter, "directEdit", poco.DirectEdit, poco, "DirectEdit", context);
             this.WriteContainedElements(xmlWriter, "foregroundConditionalStyle", poco.ForegroundConditionalStyle, poco, "ForegroundConditionalStyle", context);
+            this.WriteReferenceListElements(xmlWriter, "lineMapping", poco.LineMapping, poco, "LineMapping", context);
+            this.WriteReferenceListElements(xmlWriter, "navigationDescriptions", poco.NavigationDescriptions, poco, "NavigationDescriptions", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

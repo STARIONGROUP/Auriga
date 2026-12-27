@@ -116,7 +116,7 @@ namespace Auriga.Xmi.Core.Namespaces
         /// </summary>
         /// <param name="namespaceUri">the namespace URI to normalize</param>
         /// <returns>the URI with any trailing version segment removed</returns>
-        private static string StripVersion(string namespaceUri)
+        internal static string StripVersion(string namespaceUri)
         {
             return TrailingVersion.Replace(namespaceUri, string.Empty);
         }

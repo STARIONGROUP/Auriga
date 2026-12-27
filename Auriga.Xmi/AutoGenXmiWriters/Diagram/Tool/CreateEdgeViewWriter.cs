@@ -64,7 +64,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
         {
             WriteId(xmlWriter, poco);
             WriteStringAttribute(xmlWriter, "containerViewExpression", poco.ContainerViewExpression, "");
-            WriteReferenceAttribute(xmlWriter, "mapping", poco.Mapping, poco, "Mapping", context);
+            this.WriteReferenceAttribute(xmlWriter, "mapping", poco.Mapping, poco, "Mapping", context);
             WriteStringAttribute(xmlWriter, "sourceExpression", poco.SourceExpression);
             WriteStringAttribute(xmlWriter, "targetExpression", poco.TargetExpression);
             WriteStringAttribute(xmlWriter, "variableName", poco.VariableName, "createdView");
@@ -72,6 +72,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Diagram.Description.Tool
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
+            this.WriteReferenceElement(xmlWriter, "mapping", poco.Mapping, poco, "Mapping", context);
             this.WriteContainedElements(xmlWriter, "subModelOperations", poco.SubModelOperations, poco, "SubModelOperations", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }

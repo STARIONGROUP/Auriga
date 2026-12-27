@@ -103,9 +103,9 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 // element is cached and its cross-references resolve regardless of the serialization.
                 poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
                 poco.SourceDocument = documentName;
-                CollectSingleValueReference(poco, "ModelElement", xmlReader.GetAttribute("modelElement"));
+                this.CollectSingleValueReference(poco, "ModelElement", xmlReader.GetAttribute("modelElement"), xmlReader);
                 poco.Uid = xmlReader.GetAttribute("uid");
-                CollectSingleValueReference(poco, "VariableDefinition", xmlReader.GetAttribute("variableDefinition"));
+                this.CollectSingleValueReference(poco, "VariableDefinition", xmlReader.GetAttribute("variableDefinition"), xmlReader);
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
                 // re-emit it, rather than being silently dropped.
@@ -127,7 +127,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "ModelElement", href);
+                                        this.CollectSingleValueProxy(poco, "ModelElement", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -142,7 +142,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "VariableDefinition", href);
+                                        this.CollectSingleValueProxy(poco, "VariableDefinition", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

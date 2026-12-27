@@ -67,13 +67,14 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Viewpoint.Description.Validation
             WriteEnumAttribute<Auriga.Diagram.Viewpoint.Description.Validation.ERROR_LEVEL>(xmlWriter, "level", poco.Level, Auriga.Extensions.ERROR_LEVELProvider.ToLiteralString, Auriga.Diagram.Viewpoint.Description.Validation.ERROR_LEVEL.INFO);
             WriteStringAttribute(xmlWriter, "message", poco.Message, "The element has...");
             WriteStringAttribute(xmlWriter, "name", poco.Name, "");
-            WriteReferenceListAttribute(xmlWriter, "targets", poco.Targets, poco, "Targets", context);
+            this.WriteReferenceListAttribute(xmlWriter, "targets", poco.Targets, poco, "Targets", context);
 
             // Attributes must all be written before any child element, so the uninterpreted ones the
             // reader retained are emitted here rather than alongside the uninterpreted children.
             WriteUninterpretedAttributes(xmlWriter, poco);
             this.WriteContainedElements(xmlWriter, "audits", poco.Audits, poco, "Audits", context);
             this.WriteContainedElements(xmlWriter, "fixes", poco.Fixes, poco, "Fixes", context);
+            this.WriteReferenceListElements(xmlWriter, "targets", poco.Targets, poco, "Targets", context);
             WriteUninterpretedContent(xmlWriter, poco);
         }
     }

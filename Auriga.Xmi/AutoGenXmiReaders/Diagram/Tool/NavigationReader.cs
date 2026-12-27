@@ -109,7 +109,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                         poco.CreateIfNotExistent = parsed;
                     }
                 }
-                CollectSingleValueReference(poco, "DiagramDescription", xmlReader.GetAttribute("diagramDescription"));
+                this.CollectSingleValueReference(poco, "DiagramDescription", xmlReader.GetAttribute("diagramDescription"), xmlReader);
 
                 // Any attribute the metamodel does not declare is retained verbatim so a write can
                 // re-emit it, rather than being silently dropped.
@@ -131,7 +131,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectSingleValueReference(poco, "DiagramDescription", href);
+                                        this.CollectSingleValueProxy(poco, "DiagramDescription", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else
@@ -146,7 +146,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                                     var href = xmlReader.GetAttribute("href");
                                     if (!string.IsNullOrEmpty(href))
                                     {
-                                        CollectMultiValueReferences(poco, "SubModelOperations", href);
+                                        this.CollectMultiValueProxy(poco, "SubModelOperations", href, xmlReader);
                                         SkipElement(xmlReader);
                                     }
                                     else

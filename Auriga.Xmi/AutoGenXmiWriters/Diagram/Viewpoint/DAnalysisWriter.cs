@@ -63,8 +63,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Viewpoint
         protected override void WriteBody(XmlWriter xmlWriter, Auriga.Diagram.Viewpoint.IDAnalysis poco, IXmiWriteContext context)
         {
             WriteId(xmlWriter, poco);
-            WriteReferenceListAttribute(xmlWriter, "referencedAnalysis", poco.ReferencedAnalysis, poco, "ReferencedAnalysis", context);
-            WriteReferenceListAttribute(xmlWriter, "selectedViews", poco.SelectedViews, poco, "SelectedViews", context);
+            this.WriteReferenceListAttribute(xmlWriter, "referencedAnalysis", poco.ReferencedAnalysis, poco, "ReferencedAnalysis", context);
+            this.WriteReferenceListAttribute(xmlWriter, "selectedViews", poco.SelectedViews, poco, "SelectedViews", context);
             WriteStringAttribute(xmlWriter, "uid", poco.Uid);
             WriteStringAttribute(xmlWriter, "version", poco.Version);
 
@@ -74,6 +74,8 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiWriters.Viewpoint
             this.WriteContainedElements(xmlWriter, "eAnnotations", poco.EAnnotations, poco, "EAnnotations", context);
             this.WriteContainedElements(xmlWriter, "ownedFeatureExtensions", poco.OwnedFeatureExtensions, poco, "OwnedFeatureExtensions", context);
             this.WriteContainedElements(xmlWriter, "ownedViews", poco.OwnedViews, poco, "OwnedViews", context);
+            this.WriteReferenceListElements(xmlWriter, "referencedAnalysis", poco.ReferencedAnalysis, poco, "ReferencedAnalysis", context);
+            this.WriteReferenceListElements(xmlWriter, "selectedViews", poco.SelectedViews, poco, "SelectedViews", context);
             WriteStringListElements(xmlWriter, "semanticResources", poco.SemanticResources);
             WriteUninterpretedContent(xmlWriter, poco);
         }
