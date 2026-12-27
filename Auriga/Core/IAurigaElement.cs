@@ -71,6 +71,13 @@ namespace Auriga.Core
         IDictionary<string, List<string>> MultiValueReferencePropertyIdentifiers { get; }
 
         /// <summary>
+        /// Gets the references of this element that resolved when it was read, with the element each of them
+        /// resolved to. It is not updated when a property changes: that is how the writer tells a reference
+        /// that was changed or removed from one that never resolved. Empty for an element created in memory.
+        /// </summary>
+        IList<ResolvedReference> ResolvedReferences { get; }
+
+        /// <summary>
         /// Gets the child elements the reader could not interpret, as the verbatim XML it read, in
         /// document order. Populated when an element's type belongs to a package Auriga does not vendor —
         /// an add-on viewpoint, say — or is otherwise not part of the metamodel. The writer re-emits each

@@ -13,6 +13,7 @@ namespace Auriga.Xmi.Tests
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Numerics;
     using System.Text;
     using System.Xml;
@@ -31,6 +32,8 @@ namespace Auriga.Xmi.Tests
     public class XmiElementWriterTestFixture
     {
         private static readonly string[] AbcValues = { "a", "b", "c" };
+
+        private static readonly string[] AbcdIds = { "a", "b", "c", "d" };
 
         private ProbeWriter writer = null!;
 
@@ -176,6 +179,118 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public void Verify_that_a_changed_single_reference_is_written()
+        {
+            var owner = new FakeElement();
+            var original = Resolve(owner, "Ref", "library.capella#a", "library.capella");
+            var other = new FakeElement { Id = "b" };
+            var sameIdElsewhere = new FakeElement { Id = "a", SourceDocument = "other.capella" };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", original, owner, "Ref")), Does.Contain("r=\"library.capella#a\""), "unchanged");
+                Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", other, owner, "Ref")), Does.Contain("r=\"#b\""), "changed");
+                Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", sameIdElsewhere, owner, "Ref")), Does.Contain("r=\"other.capella#a\""), "changed to an element with the same id");
+                Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", null, owner, "Ref")), Does.Not.Contain("r="), "cleared");
+            });
+        }
+
+        [Test]
+        public void Verify_that_an_unchanged_reference_keeps_the_text_that_was_read()
+        {
+            var owner = new FakeElement();
+            var target = Resolve(owner, "Ref", "platform:/resource/Library/library.capella#a", "../Library/library.capella");
+
+            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"platform:/resource/Library/library.capella#a\""));
+        }
+
+        [Test]
+        public void Verify_that_a_reference_follows_a_target_with_a_new_id_or_document()
+        {
+            var owner = new FakeElement();
+            var target = Resolve(owner, "Ref", "a", "doc");
+
+            target.Id = "a2";
+            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"#a2\""));
+
+            target.Id = "a";
+            target.SourceDocument = "fragment.capellafragment";
+            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", target, owner, "Ref")), Does.Contain("r=\"fragment.capellafragment#a\""));
+        }
+
+        [Test]
+        public void Verify_that_a_target_set_on_a_reference_that_never_resolved_is_written()
+        {
+            var owner = new FakeElement();
+            owner.SingleValueReferencePropertyIdentifiers["Ref"] = "missing.capella#a";
+
+            Assert.That(Fragment(w => ProbeWriter.Reference(w, "r", new FakeElement { Id = "b" }, owner, "Ref")), Does.Contain("r=\"#b\""));
+        }
+
+        // a, b and c resolved when they were read; x and y did not, and d is new.
+        [TestCase("a x b y c", "a b c", "#a #x #b #y #c", TestName = "Verify_that_an_unchanged_reference_list_is_written_as_it_was_read")]
+        [TestCase("a x b y c", "a b c d", "#a #x #b #y #c #d", TestName = "Verify_that_a_reference_added_to_a_list_is_written")]
+        [TestCase("a x b y c", "a c", "#a #x #y #c", TestName = "Verify_that_a_reference_removed_from_a_list_is_not_written")]
+        [TestCase("a x b y c", "c a b", "#c #a #x #b #y", TestName = "Verify_that_the_new_order_of_a_reference_list_is_written")]
+        [TestCase("a x b y c", "d", "#x #y #d", TestName = "Verify_that_a_replaced_reference_list_keeps_what_never_resolved")]
+        [TestCase("a x b y c", "", "#x #y", TestName = "Verify_that_a_cleared_reference_list_keeps_what_never_resolved")]
+        [TestCase("x a", "", "#x", TestName = "Verify_that_a_reference_that_never_resolved_stays_at_the_start")]
+        [TestCase("a a b", "a b", "#a #a #b", TestName = "Verify_that_a_repeated_reference_is_written_as_it_was_read")]
+        [TestCase("a a b", "a", "#a", TestName = "Verify_that_a_repeated_reference_is_written_once_when_the_list_is_changed")]
+        public void Verify_that_a_changed_reference_list_is_written(string identifiers, string current, string expected)
+        {
+            var owner = new FakeElement();
+            var elements = AbcdIds.ToDictionary(id => id, id => new FakeElement { Id = id });
+            var tokens = identifiers.Split(' ').ToList();
+
+            owner.MultiValueReferencePropertyIdentifiers["Refs"] = tokens;
+            foreach (var token in tokens.Where(elements.ContainsKey))
+            {
+                owner.ResolvedReferences.Add(new ResolvedReference("Refs", token, elements[token]));
+            }
+
+            var targets = current.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(id => elements[id]).ToList();
+
+            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain($"l=\"{expected}\""));
+        }
+
+        [Test]
+        public void Verify_that_a_cleared_reference_list_is_omitted()
+        {
+            var owner = new FakeElement();
+            owner.MultiValueReferencePropertyIdentifiers["Refs"] = new List<string> { "a" };
+            owner.ResolvedReferences.Add(new ResolvedReference("Refs", "a", new FakeElement { Id = "a" }));
+
+            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", new List<IAurigaElement>(), owner, "Refs")), Does.Not.Contain("l="));
+        }
+
+        [Test]
+        public void Verify_that_references_are_not_repeated_when_it_is_not_known_what_they_resolved_to()
+        {
+            // As it is with an IReferenceResolver that does not fill ResolvedReferences.
+            var owner = new FakeElement();
+            owner.MultiValueReferencePropertyIdentifiers["Refs"] = new List<string> { "a", "b" };
+            var targets = new List<IAurigaElement> { new FakeElement { Id = "a" }, new FakeElement { Id = "c" } };
+
+            Assert.That(Fragment(w => ProbeWriter.ReferenceList(w, "l", targets, owner, "Refs")), Does.Contain("l=\"#a #b #c\""));
+        }
+
+        [Test]
+        public void Verify_that_a_removed_child_of_another_document_leaves_no_proxy()
+        {
+            var owner = new FakeElement();
+            Resolve(owner, "Child", "a.capellafragment#c1", "a.capellafragment");
+            owner.MultiValueReferencePropertyIdentifiers["Children"] = new List<string> { "a.capellafragment#c1" };
+            owner.ResolvedReferences.Add(new ResolvedReference("Children", "a.capellafragment#c1", new FakeElement { Id = "c1" }));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(Fragment(w => this.writer.ContainedElement(w, "child", null, owner, "Child")), Does.Not.Contain("child"));
+                Assert.That(Fragment(w => this.writer.ContainedElements(w, "child", new List<IAurigaElement>(), owner, "Children")), Does.Not.Contain("child"));
+            });
+        }
+
+        [Test]
         public void Verify_that_an_empty_reference_list_is_omitted()
         {
             var owner = new FakeElement();
@@ -263,6 +378,23 @@ namespace Auriga.Xmi.Tests
                 Assert.That(xml, Does.Contain("xsi:type=\"probe:Probe\""));
                 Assert.That(xml, Does.Contain("id=\"e1\""));
             });
+        }
+
+        /// <summary>
+        /// Gives the owner a single-valued reference that resolved when it was read.
+        /// </summary>
+        /// <param name="owner">the element that owns the reference</param>
+        /// <param name="propertyName">the name of the reference property</param>
+        /// <param name="identifier">the identifier that was read</param>
+        /// <param name="document">the document of the target</param>
+        /// <returns>the target</returns>
+        private static FakeElement Resolve(FakeElement owner, string propertyName, string identifier, string document)
+        {
+            var target = new FakeElement { Id = identifier.Substring(identifier.IndexOf('#') + 1), SourceDocument = document };
+            owner.SingleValueReferencePropertyIdentifiers[propertyName] = identifier;
+            owner.ResolvedReferences.Add(new ResolvedReference(propertyName, identifier, target));
+
+            return target;
         }
 
         /// <summary>
@@ -408,6 +540,8 @@ namespace Auriga.Xmi.Tests
             public IDictionary<string, string> SingleValueReferencePropertyIdentifiers { get; } = new Dictionary<string, string>();
 
             public IDictionary<string, List<string>> MultiValueReferencePropertyIdentifiers { get; } = new Dictionary<string, List<string>>();
+
+            public IList<ResolvedReference> ResolvedReferences { get; } = new List<ResolvedReference>();
 
             public IList<string> UninterpretedContent { get; } = new List<string>();
 

@@ -132,6 +132,8 @@ namespace Auriga.Xmi.Core.ReferenceResolver
 
                     throw CreateInvalidContainmentException(element, pair.Key, target, innerException);
                 }
+
+                element.ResolvedReferences.Add(new ResolvedReference(pair.Key, pair.Value, target));
             }
         }
 
@@ -216,6 +218,8 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                         throw CreateInvalidContainmentException(element, reference.Key, target, exception);
                     }
                 }
+
+                element.ResolvedReferences.Add(new ResolvedReference(reference.Key, identifier, target));
             }
         }
 

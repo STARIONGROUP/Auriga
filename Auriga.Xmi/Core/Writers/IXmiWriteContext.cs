@@ -27,5 +27,13 @@ namespace Auriga.Xmi.Core.Writers
         /// is not known. A document above that folder needs it to refer to one inside it.
         /// </summary>
         string? MainDirectory => null;
+
+        /// <summary>
+        /// Gets the path that refers to a document of a library project:
+        /// <c>platform:/resource/&lt;projectName&gt;/&lt;path&gt;</c>.
+        /// </summary>
+        /// <param name="documentName">the name of the document, relative to the model's main file</param>
+        /// <returns>the URL-encoded path, or <c>null</c> when the document is not known to be in another project</returns>
+        string? QueryLibraryPath(string documentName) => null;
     }
 }

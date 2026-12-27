@@ -548,8 +548,8 @@ namespace Auriga.Xmi.Core.Writers
 
         /// <summary>
         /// Writes a single-valued non-containment reference as an <c>#id</c> (or cross-document
-        /// <c>href</c>) attribute. Prefers the resolved target; falls back to the raw identifier collected
-        /// on read for a reference that never resolved.
+        /// <c>href</c>) attribute. An unchanged reference, and one that never resolved, is written as it was
+        /// read.
         /// </summary>
         /// <param name="xmlWriter">the XML writer</param>
         /// <param name="name">the XML attribute name</param>
@@ -559,26 +559,25 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="context">the write context</param>
         protected static void WriteReferenceAttribute(XmlWriter xmlWriter, string name, IAurigaElement? target, IAurigaElement owner, string propertyName, IXmiWriteContext context)
         {
-            // Prefer the reference token collected on read: it is the verbatim original (including a
-            // cross-document path and, for a genuinely external target, the unresolved reference), so
-            // writing it round-trips faithfully. The resolved target is the fallback for an element built
-            // in memory that was never read.
-            if (owner.SingleValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifier))
-            {
-                xmlWriter.WriteAttributeString(name, FormatIdentifier(identifier));
-                return;
-            }
+            var resolved = owner.SingleValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifier)
+                ? QueryResolvedTarget(owner, propertyName, identifier)
+                : null;
 
             if (target != null)
             {
-                xmlWriter.WriteAttributeString(name, Href(target, context));
+                var isUnchanged = identifier != null && (resolved == null || ReferenceEquals(resolved, target)) && RefersTo(identifier, target, context);
+                xmlWriter.WriteAttributeString(name, isUnchanged ? FormatIdentifier(identifier!) : Href(target, context));
+            }
+            else if (identifier != null && resolved == null)
+            {
+                xmlWriter.WriteAttributeString(name, FormatIdentifier(identifier));
             }
         }
 
         /// <summary>
         /// Writes a multi-valued non-containment reference as a whitespace-delimited list of <c>#id</c> (or
-        /// cross-document <c>href</c>) tokens. Prefers the resolved targets; falls back to the raw
-        /// identifiers collected on read when nothing resolved.
+        /// cross-document <c>href</c>) tokens. An unchanged reference, and one that never resolved, is written
+        /// as it was read.
         /// </summary>
         /// <param name="xmlWriter">the XML writer</param>
         /// <param name="name">the XML attribute name</param>
@@ -588,27 +587,11 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="context">the write context</param>
         protected static void WriteReferenceListAttribute(XmlWriter xmlWriter, string name, IEnumerable? targets, IAurigaElement owner, string propertyName, IXmiWriteContext context)
         {
-            var hrefs = new List<string>();
+            var current = targets?.OfType<IAurigaElement>().ToList() ?? new List<IAurigaElement>();
 
-            // Prefer the reference tokens collected on read (the verbatim originals, resolved or not); fall
-            // back to the resolved targets for an element built in memory that was never read.
-            if (owner.MultiValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifiers))
-            {
-                foreach (var identifier in identifiers)
-                {
-                    hrefs.Add(FormatIdentifier(identifier));
-                }
-            }
-            else if (targets != null)
-            {
-                foreach (var candidate in targets)
-                {
-                    if (candidate is IAurigaElement element)
-                    {
-                        hrefs.Add(Href(element, context));
-                    }
-                }
-            }
+            var hrefs = owner.MultiValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifiers)
+                ? MergeReferences(identifiers, current, owner, propertyName, context)
+                : current.ConvertAll(element => Href(element, context));
 
             if (hrefs.Count > 0)
             {
@@ -634,7 +617,8 @@ namespace Auriga.Xmi.Core.Writers
                 return;
             }
 
-            if (owner.SingleValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifier))
+            if (owner.SingleValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifier)
+                && QueryResolvedTarget(owner, propertyName, identifier) == null)
             {
                 WriteProxy(xmlWriter, roleName, FormatIdentifier(identifier));
             }
@@ -642,7 +626,8 @@ namespace Auriga.Xmi.Core.Writers
 
         /// <summary>
         /// Writes a multi-valued containment feature, each child inline when it belongs to the current
-        /// document, otherwise as an <c>href</c> proxy.
+        /// document, otherwise as an <c>href</c> proxy. A child that could not be read, because its document
+        /// is missing for example, keeps its proxy, after the others.
         /// </summary>
         /// <param name="xmlWriter">the XML writer</param>
         /// <param name="roleName">the containment feature's XML name</param>
@@ -652,27 +637,137 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="context">the write context</param>
         protected void WriteContainedElements(XmlWriter xmlWriter, string roleName, IEnumerable? children, IAurigaElement owner, string propertyName, IXmiWriteContext context)
         {
-            var any = false;
+            var current = children?.OfType<IAurigaElement>().ToList() ?? new List<IAurigaElement>();
 
-            if (children != null)
+            foreach (var child in current)
             {
-                foreach (var candidate in children)
+                this.WriteChild(xmlWriter, roleName, child, context);
+            }
+
+            if (owner.MultiValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifiers))
+            {
+                var targets = QueryTargets(identifiers, current, owner, propertyName, context);
+
+                for (var index = 0; index < identifiers.Count; index++)
                 {
-                    if (candidate is IAurigaElement child)
+                    if (targets[index] == null)
                     {
-                        this.WriteChild(xmlWriter, roleName, child, context);
-                        any = true;
+                        WriteProxy(xmlWriter, roleName, FormatIdentifier(identifiers[index]));
                     }
                 }
             }
+        }
 
-            if (!any && owner.MultiValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifiers))
+        /// <summary>
+        /// Determines the references to write for a list that was read from a file: the current targets, in
+        /// their current order, with the references that never resolved in between. Such a reference stays
+        /// behind the target it followed in the file.
+        /// </summary>
+        /// <param name="identifiers">the identifiers that were read</param>
+        /// <param name="current">the current targets</param>
+        /// <param name="owner">the element that owns the references</param>
+        /// <param name="propertyName">the PascalCase reference property name</param>
+        /// <param name="context">the write context</param>
+        /// <returns>the references, as they are written</returns>
+        private static List<string> MergeReferences(List<string> identifiers, List<IAurigaElement> current, IAurigaElement owner, string propertyName, IXmiWriteContext context)
+        {
+            var targets = QueryTargets(identifiers, current, owner, propertyName, context);
+
+            if (targets.OfType<IAurigaElement>().Distinct().SequenceEqual(current)
+                && identifiers.Zip(targets, (identifier, target) => target == null || RefersTo(identifier, target, context)).All(isUnchanged => isUnchanged))
             {
-                foreach (var identifier in identifiers)
+                return identifiers.ConvertAll(FormatIdentifier);
+            }
+
+            var hrefs = new List<string>();
+            var currentTargets = new HashSet<IAurigaElement>(current);
+            var identifierOf = new Dictionary<IAurigaElement, string>();
+            var unresolvedAfter = new Dictionary<IAurigaElement, List<string>>();
+            var unresolved = hrefs;
+
+            for (var index = 0; index < identifiers.Count; index++)
+            {
+                var target = targets[index];
+
+                if (target == null)
                 {
-                    WriteProxy(xmlWriter, roleName, FormatIdentifier(identifier));
+                    unresolved.Add(FormatIdentifier(identifiers[index]));
+                }
+                else if (currentTargets.Contains(target) && !identifierOf.ContainsKey(target))
+                {
+                    identifierOf[target] = identifiers[index];
+                    unresolved = new List<string>();
+                    unresolvedAfter[target] = unresolved;
                 }
             }
+
+            foreach (var target in current)
+            {
+                hrefs.Add(identifierOf.TryGetValue(target, out var identifier) && RefersTo(identifier, target, context)
+                    ? FormatIdentifier(identifier)
+                    : Href(target, context));
+
+                if (unresolvedAfter.Remove(target, out var following))
+                {
+                    hrefs.AddRange(following);
+                }
+            }
+
+            return hrefs;
+        }
+
+        /// <summary>
+        /// Finds the element that each identifier of a list refers to: the one it resolved to when it was
+        /// read or, when that is not known, the current target it matches.
+        /// </summary>
+        /// <param name="identifiers">the identifiers that were read</param>
+        /// <param name="current">the current targets</param>
+        /// <param name="owner">the element that owns the references</param>
+        /// <param name="propertyName">the PascalCase reference property name</param>
+        /// <param name="context">the write context</param>
+        /// <returns>an element for each identifier, or <c>null</c> for one that never resolved</returns>
+        private static List<IAurigaElement?> QueryTargets(List<string> identifiers, List<IAurigaElement> current, IAurigaElement owner, string propertyName, IXmiWriteContext context)
+        {
+            var resolved = new Dictionary<string, IAurigaElement>(StringComparer.Ordinal);
+            foreach (var reference in owner.ResolvedReferences)
+            {
+                if (reference.PropertyName == propertyName)
+                {
+                    resolved[reference.Identifier] = reference.Target;
+                }
+            }
+
+            return identifiers.ConvertAll(identifier => resolved.TryGetValue(identifier, out var target)
+                ? target
+                : current.Find(element => RefersTo(identifier, element, context)));
+        }
+
+        /// <summary>
+        /// Finds the element that the identifier of a single-valued reference resolved to when it was read.
+        /// </summary>
+        /// <param name="owner">the element that owns the reference</param>
+        /// <param name="propertyName">the PascalCase reference property name</param>
+        /// <param name="identifier">the identifier that was read</param>
+        /// <returns>the element, or <c>null</c> when the reference never resolved</returns>
+        private static IAurigaElement? QueryResolvedTarget(IAurigaElement owner, string propertyName, string identifier)
+        {
+            return owner.ResolvedReferences
+                .FirstOrDefault(reference => reference.PropertyName == propertyName && reference.Identifier == identifier)?.Target;
+        }
+
+        /// <summary>
+        /// Determines whether an identifier that was read is still right for an element: the element has the
+        /// same identifier, and is in this document exactly when the identifier has no path.
+        /// </summary>
+        /// <param name="identifier">the identifier that was read</param>
+        /// <param name="element">the element</param>
+        /// <param name="context">the write context</param>
+        /// <returns>true when the identifier can be written for the element</returns>
+        private static bool RefersTo(string identifier, IAurigaElement element, IXmiWriteContext context)
+        {
+            var (documentPath, id) = HrefReference.Parse(identifier);
+
+            return string.Equals(id, element.Id, StringComparison.Ordinal) && (documentPath.Length == 0) == IsSameDocument(element, context);
         }
 
         private void WriteChild(XmlWriter xmlWriter, string roleName, IAurigaElement child, IXmiWriteContext context)
@@ -717,7 +812,11 @@ namespace Auriga.Xmi.Core.Writers
                 return "#" + target.Id;
             }
 
-            return HrefReference.Relativize(context.DocumentName, target.SourceDocument!, context.MainDirectory) + "#" + target.Id;
+            // A reader follows a relative path only inside the project, so a library is referred to by its name.
+            var path = context.QueryLibraryPath(target.SourceDocument!)
+                       ?? HrefReference.Relativize(context.DocumentName, target.SourceDocument!, context.MainDirectory);
+
+            return path + "#" + target.Id;
         }
     }
 }

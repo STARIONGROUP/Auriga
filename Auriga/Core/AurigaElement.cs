@@ -28,6 +28,12 @@ namespace Auriga.Core
         private IAurigaElement? container;
 
         /// <summary>
+        /// The backing field of <see cref="ResolvedReferences"/>, created on first use because many elements
+        /// have no references.
+        /// </summary>
+        private List<ResolvedReference>? resolvedReferences;
+
+        /// <summary>
         /// Gets or sets the <c>xmi:id</c> of the element.
         /// </summary>
         public string? Id { get; set; }
@@ -93,6 +99,13 @@ namespace Auriga.Core
         /// </summary>
         public IDictionary<string, List<string>> MultiValueReferencePropertyIdentifiers { get; }
             = new Dictionary<string, List<string>>();
+
+        /// <summary>
+        /// Gets the references of this element that resolved when it was read, with the element each of them
+        /// resolved to. It is not updated when a property changes: that is how the writer tells a reference
+        /// that was changed or removed from one that never resolved. Empty for an element created in memory.
+        /// </summary>
+        public IList<ResolvedReference> ResolvedReferences => this.resolvedReferences ??= new List<ResolvedReference>();
 
         /// <summary>
         /// Gets the child elements the reader could not interpret, as the verbatim XML it read, in
