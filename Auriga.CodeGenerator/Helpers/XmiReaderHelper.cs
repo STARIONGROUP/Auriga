@@ -343,7 +343,8 @@ namespace Auriga.CodeGenerator.Helpers
             // A child element carrying an href is a cross-document proxy (e.g. into a .capellafragment):
             // it is collected as an unresolved reference rather than instantiated as an empty object.
             // Otherwise an inline containment element is read recursively; a non-containment element
-            // (no href) is an unexpected encoding and is skipped.
+            // (no href) is an unexpected encoding and is skipped, unless the reference is unsettable: then
+            // it can say that the reference is explicitly empty.
             var lines = new List<string>
             {
                 $"case \"{xmlName}\":",
@@ -362,6 +363,11 @@ namespace Auriga.CodeGenerator.Helpers
 
             if (!containment)
             {
+                if (feature.Unsettable && !collection)
+                {
+                    lines.Add($"        CollectExplicitlyEmptyReference(poco, \"{propertyName}\", xmlReader);");
+                }
+
                 lines.Add("        SkipElement(xmlReader);");
             }
             else if (collection)

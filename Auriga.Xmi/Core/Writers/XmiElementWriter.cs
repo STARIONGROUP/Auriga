@@ -583,6 +583,31 @@ namespace Auriga.Xmi.Core.Writers
         }
 
         /// <summary>
+        /// Writes an unsettable single-valued reference of an Eclipse-hosted element as a child element: like
+        /// <see cref="WriteReferenceElement"/>, or with <c>xsi:nil="true"</c> when there is no reference and
+        /// the property is one of the <see cref="IAurigaElement.ExplicitlyEmptyReferences"/>.
+        /// </summary>
+        /// <param name="xmlWriter">the XML writer</param>
+        /// <param name="name">the XML element name</param>
+        /// <param name="target">the resolved reference target, or <c>null</c></param>
+        /// <param name="owner">the element that owns the reference (source of the fallback identifier)</param>
+        /// <param name="propertyName">the PascalCase reference property name</param>
+        /// <param name="context">the write context</param>
+        protected void WriteUnsettableReferenceElement(XmlWriter xmlWriter, string name, IAurigaElement? target, IAurigaElement owner, string propertyName, IXmiWriteContext context)
+        {
+            if (QueryReference(target, owner, propertyName, context) != null)
+            {
+                this.WriteReferenceElement(xmlWriter, name, target, owner, propertyName, context);
+            }
+            else if (owner.ExplicitlyEmptyReferences.Contains(propertyName))
+            {
+                xmlWriter.WriteStartElement(name);
+                xmlWriter.WriteAttributeString("xsi", "nil", XsiNamespace, "true");
+                xmlWriter.WriteEndElement();
+            }
+        }
+
+        /// <summary>
         /// Writes a multi-valued non-containment reference as a whitespace-delimited attribute of
         /// <c>#id</c> references, or <c>type path#id</c> for a target in another document. An Eclipse-hosted
         /// element with a target in another document has child elements instead; see

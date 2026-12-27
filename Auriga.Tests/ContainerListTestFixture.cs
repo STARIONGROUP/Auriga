@@ -474,6 +474,9 @@ namespace Auriga.Tests
             public System.Collections.Generic.IDictionary<string, ReferenceType> ReferenceTypes { get; }
                 = new System.Collections.Generic.Dictionary<string, ReferenceType>();
 
+            public System.Collections.Generic.ISet<string> ExplicitlyEmptyReferences { get; }
+                = new System.Collections.Generic.HashSet<string>();
+
             public System.Collections.Generic.IList<string> UninterpretedContent { get; }
                 = new System.Collections.Generic.List<string>();
 
