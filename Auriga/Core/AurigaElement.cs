@@ -40,6 +40,12 @@ namespace Auriga.Core
         private Dictionary<string, ReferenceType>? referenceTypes;
 
         /// <summary>
+        /// The backing field of <see cref="ExplicitlyEmptyReferences"/>, created on first use because only
+        /// some views of a diagram have one.
+        /// </summary>
+        private HashSet<string>? explicitlyEmptyReferences;
+
+        /// <summary>
         /// Gets or sets the <c>xmi:id</c> of the element.
         /// </summary>
         public string? Id { get; set; }
@@ -120,6 +126,15 @@ namespace Auriga.Core
         /// not loaded. Empty for an element created in memory.
         /// </summary>
         public IDictionary<string, ReferenceType> ReferenceTypes => this.referenceTypes ??= new Dictionary<string, ReferenceType>();
+
+        /// <summary>
+        /// Gets the names of the single-valued reference properties that are explicitly empty, which is not
+        /// the same as not set for an unsettable reference. The only one is <c>Element</c> of a view in a
+        /// diagram: Sirius expects it to be explicitly empty for a note, a text, the attachment of a note, and
+        /// the views inside these. It has no effect while the property has a value, or has a reference that
+        /// could not be resolved: that reference is written. Add the name of the property to create such a view.
+        /// </summary>
+        public ISet<string> ExplicitlyEmptyReferences => this.explicitlyEmptyReferences ??= new HashSet<string>();
 
         /// <summary>
         /// Gets the child elements the reader could not interpret, as the verbatim XML it read, in

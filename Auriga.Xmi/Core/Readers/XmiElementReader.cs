@@ -189,6 +189,21 @@ namespace Auriga.Xmi.Core.Readers
         }
 
         /// <summary>
+        /// Records that a single-valued reference is explicitly empty, when the child element says so with
+        /// <c>xsi:nil="true"</c>.
+        /// </summary>
+        /// <param name="element">the element that owns the reference</param>
+        /// <param name="propertyName">the (PascalCase) name of the reference property</param>
+        /// <param name="xmlReader">the reader positioned on the child element</param>
+        protected static void CollectExplicitlyEmptyReference(IAurigaElement element, string propertyName, XmlReader xmlReader)
+        {
+            if (xmlReader.GetAttribute("nil", XsiNamespace) is "true" or "1")
+            {
+                element.ExplicitlyEmptyReferences.Add(propertyName);
+            }
+        }
+
+        /// <summary>
         /// Gets the list the identifiers of a multi-valued reference are added to. It is not replaced: a
         /// reference may be split across several sibling elements, in addition to any attribute form.
         /// </summary>

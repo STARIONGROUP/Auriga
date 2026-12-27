@@ -265,6 +265,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                                     }
                                     else
                                     {
+                                        CollectExplicitlyEmptyReference(poco, "Element", xmlReader);
                                         SkipElement(xmlReader);
                                     }
 

@@ -631,6 +631,8 @@ namespace Auriga.Xmi.Tests
 
             public IDictionary<string, ReferenceType> ReferenceTypes { get; } = new Dictionary<string, ReferenceType>();
 
+            public ISet<string> ExplicitlyEmptyReferences { get; } = new HashSet<string>();
+
             public IList<string> UninterpretedContent { get; } = new List<string>();
 
             public IList<UninterpretedAttribute> UninterpretedAttributes { get; } = new List<UninterpretedAttribute>();

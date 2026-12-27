@@ -86,6 +86,15 @@ namespace Auriga.Core
         IDictionary<string, ReferenceType> ReferenceTypes { get; }
 
         /// <summary>
+        /// Gets the names of the single-valued reference properties that are explicitly empty, which is not
+        /// the same as not set for an unsettable reference. The only one is <c>Element</c> of a view in a
+        /// diagram: Sirius expects it to be explicitly empty for a note, a text, the attachment of a note, and
+        /// the views inside these. It has no effect while the property has a value, or has a reference that
+        /// could not be resolved: that reference is written. Add the name of the property to create such a view.
+        /// </summary>
+        ISet<string> ExplicitlyEmptyReferences { get; }
+
+        /// <summary>
         /// Gets the child elements the reader could not interpret, as the verbatim XML it read, in
         /// document order. Populated when an element's type belongs to a package Auriga does not vendor —
         /// an add-on viewpoint, say — or is otherwise not part of the metamodel. The writer re-emits each

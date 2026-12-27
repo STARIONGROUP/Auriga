@@ -315,9 +315,11 @@ namespace Auriga.CodeGenerator.Helpers
 
             if (feature is EReference { IsContainment: false })
             {
+                var writeMethod = feature.Unsettable ? "WriteUnsettableReferenceElement" : "WriteReferenceElement";
+
                 return CSharpType.IsCollection(feature)
                     ? $"this.WriteReferenceListElements(xmlWriter, \"{xmlName}\", poco.{propertyName}, poco, \"{propertyName}\", context);"
-                    : $"this.WriteReferenceElement(xmlWriter, \"{xmlName}\", {ReferenceTarget(feature)}, poco, \"{propertyName}\", context);";
+                    : $"this.{writeMethod}(xmlWriter, \"{xmlName}\", {ReferenceTarget(feature)}, poco, \"{propertyName}\", context);";
             }
 
             return CSharpType.IsCollection(feature)
