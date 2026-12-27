@@ -71,6 +71,8 @@ namespace Auriga.Xmi.Tests
             using var archive = ZipTestArchives.ZipDirectory(directory, "sysmodel");
             var fromZip = XmiReaderBuilder.Create().BuildAirdModelLoader().Load(new ZipDocumentSource(archive), "/sysmodel");
 
+            Assert.That(fromDisk.DocumentPath, Is.EqualTo(Path.GetFullPath(Path.Combine(directory, "sysmodel.aird"))), "the file that was found in the folder");
+            Assert.That(fromZip.DocumentPath, Is.EqualTo("/sysmodel/sysmodel.aird"));
             Assert.That(fromDisk.Elements.Values.Select(element => element.SourceDocument).Any(document => document!.EndsWith(".capella", StringComparison.Ordinal)), Is.True, "the semantic model should be co-loaded");
             AssertSameModel(fromZip, fromDisk);
         }
@@ -361,6 +363,26 @@ namespace Auriga.Xmi.Tests
                 Assert.That(source.GetRelativePath("/a", "/a/f/x.capella"), Is.EqualTo("f/x.capella"));
                 Assert.That(source.GetRelativePath("/a/b", "/c/x.capella"), Is.EqualTo("../../c/x.capella"));
                 Assert.That(source.GetRelativePath("/a", "/a"), Is.EqualTo("."));
+            });
+        }
+
+        [TestCase("/p/x.svg", true)]
+        [TestCase("/p/a/../x.svg", true)]
+        [TestCase("/p/..x.svg", true)]
+        [TestCase("/p", false)]
+        [TestCase("/", false)]
+        [TestCase("/p2/x.svg", false)]
+        [TestCase("/p/../x.svg", false)]
+        [TestCase("/p/../../x.svg", false)]
+        public void Verify_that_a_source_tells_whether_a_path_is_inside_a_directory(string path, bool expected)
+        {
+            using var archive = ZipTestArchives.CreateArchive(("p/m.capella", "x"));
+            var root = Path.Combine(Path.GetTempPath(), "auriga");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(((IDocumentSource)new ZipDocumentSource(archive)).Contains("/p", path), Is.EqualTo(expected));
+                Assert.That(((IDocumentSource)FileSystemDocumentSource.Instance).Contains(root + "/p", root + path), Is.EqualTo(expected), "on disk");
             });
         }
 

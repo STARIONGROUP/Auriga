@@ -170,8 +170,9 @@ namespace Auriga.Xmi.Core
         /// <param name="canonicalName">the library document's name relative to the anchor, forward-slashed</param>
         /// <param name="fullPath">the absolute path of the library document on disk</param>
         /// <returns>
-        /// true when the path is a <c>platform:/resource</c> reference to a known project; false for any
-        /// other href form or an unknown project (the reference then stays unresolved, and is reported)
+        /// true when the path is a <c>platform:/resource</c> reference to a document of a known project;
+        /// false for any other href form, an unknown project, or a path that leads out of the project (the
+        /// reference then stays unresolved, and is reported)
         /// </returns>
         public bool TryResolveDocument(string? documentPath, out string canonicalName, out string fullPath)
         {
@@ -189,7 +190,15 @@ namespace Auriga.Xmi.Core
             }
 
             var relative = Uri.UnescapeDataString(projectRelativePath).Replace('\\', '/');
-            fullPath = this.source.GetFullPath(this.source.Combine(this.source.GetFullPath(projectDirectory), relative));
+            var documentFullPath = this.source.GetFullPath(this.source.Combine(this.source.GetFullPath(projectDirectory), relative));
+
+            if (!this.source.Contains(projectDirectory, documentFullPath))
+            {
+                this.logger.LogWarning("The library reference {Path} points outside the project {Project} and is not followed", documentPath, projectName);
+                return false;
+            }
+
+            fullPath = documentFullPath;
             canonicalName = this.Canonicalize(fullPath);
             return true;
         }

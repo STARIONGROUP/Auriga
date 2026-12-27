@@ -258,7 +258,7 @@ namespace Auriga.Xmi.Core.Readers
                 }
             }
 
-            return this.ResolveAndBuild(root, Path.GetFileName(mainPath), loaded.Count);
+            return this.ResolveAndBuild(root, Path.GetFileName(mainPath), loaded.Count, mainPath);
         }
 
         /// <summary>
@@ -280,7 +280,7 @@ namespace Auriga.Xmi.Core.Readers
 
             var root = this.ReadDocument(stream, documentName);
 
-            return this.ResolveAndBuild(root, documentName, 1);
+            return this.ResolveAndBuild(root, documentName, 1, null);
         }
 
         /// <summary>
@@ -416,8 +416,9 @@ namespace Auriga.Xmi.Core.Readers
         /// <param name="root">the root element of the main document</param>
         /// <param name="modelName">the model name used in diagnostics</param>
         /// <param name="documentCount">the number of documents loaded into the graph</param>
+        /// <param name="documentPath">the absolute path of the main document, or <c>null</c> when it was read from a stream</param>
         /// <returns>the read result</returns>
-        private XmiReaderResult ResolveAndBuild(IAurigaElement root, string modelName, int documentCount)
+        private XmiReaderResult ResolveAndBuild(IAurigaElement root, string modelName, int documentCount, string? documentPath)
         {
             var unresolvedReferences = this.referenceResolver.Resolve(this.cache);
 
@@ -428,7 +429,7 @@ namespace Auriga.Xmi.Core.Readers
 
             this.logger.LogInformation("Read {Count} elements from {DocumentCount} document(s) of {Model}", this.cache.Count, documentCount, modelName);
 
-            return new XmiReaderResult(root, this.BuildIndex(), unresolvedReferences);
+            return new XmiReaderResult(root, this.BuildIndex(), unresolvedReferences, documentPath);
         }
 
         /// <summary>

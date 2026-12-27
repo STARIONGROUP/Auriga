@@ -9,6 +9,7 @@
 
 namespace Auriga.Xmi.Sources
 {
+    using System;
     using System.Collections.Generic;
     using System.IO;
 
@@ -67,6 +68,21 @@ namespace Auriga.Xmi.Sources
         /// <param name="path">the absolute path</param>
         /// <returns>true when the directory exists</returns>
         bool DirectoryExists(string path);
+
+        /// <summary>
+        /// Tells whether a path lies inside a directory, at any depth. It is decided from the paths alone,
+        /// without looking for a document there, so it can be asked before an untrusted path is used.
+        /// </summary>
+        /// <param name="directory">the directory</param>
+        /// <param name="path">the path</param>
+        /// <returns>true when the path lies inside the directory</returns>
+        bool Contains(string directory, string path)
+        {
+            // On another drive or a network share, the relative path is an absolute one.
+            var relative = this.GetRelativePath(this.GetFullPath(directory), this.GetFullPath(path));
+
+            return relative != "." && relative != ".." && !relative.StartsWith("../", StringComparison.Ordinal) && !Path.IsPathRooted(relative);
+        }
 
         /// <summary>
         /// Opens the document at an absolute path for reading. The caller disposes the stream.

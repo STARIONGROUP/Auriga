@@ -86,6 +86,28 @@ namespace Auriga.Xmi.Tests
             Assert.That(resolved, Is.False);
         }
 
+        [TestCase("../library-client/client.capella")]
+        [TestCase("sub/../../library-client/client.capella")]
+        [TestCase("%2E%2E/library-client/client.capella")]
+        [TestCase("..\\library-client\\client.capella")]
+        [TestCase("//server/share/x.capella")]
+        [TestCase("/rooted/x.capella")]
+        public void Verify_that_a_path_outside_the_project_is_not_resolved(string path)
+        {
+            var registry = new WorkspaceProjectRegistry();
+            registry.SetAnchorDirectory(this.clientDirectory);
+
+            var resolved = registry.TryResolveDocument("platform:/resource/CapellaLibraryFixture/" + path, out var canonicalName, out var fullPath);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(resolved, Is.False);
+                Assert.That(canonicalName, Is.Empty);
+                Assert.That(fullPath, Is.Empty);
+                Assert.That(registry.TryResolveDocument("platform:/resource/CapellaLibraryFixture/sub/../library.capella", out _, out _), Is.True, "a path that stays inside the project");
+            });
+        }
+
         [Test]
         public void Verify_that_a_non_platform_href_is_not_resolved()
         {
