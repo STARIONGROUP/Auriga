@@ -9,6 +9,7 @@
 
 namespace Auriga.Tools.Tests.Commands
 {
+    using System;
     using System.Collections.Generic;
     using System.CommandLine;
     using System.IO;
@@ -20,6 +21,7 @@ namespace Auriga.Tools.Tests.Commands
     using Auriga.Reporting.Model;
     using Auriga.Tools.Commands;
     using Auriga.Tools.Services;
+    using Auriga.Xmi;
     using Auriga.Xmi.Sources;
 
     using Moq;
@@ -33,6 +35,12 @@ namespace Auriga.Tools.Tests.Commands
     [TestFixture]
     public class ListCommandTestFixture
     {
+        private static readonly Exception[] UnreadableModels =
+        {
+            new InvalidModelException("the element 'a' cannot be contained in itself", "model.capella", "a"),
+            new InsufficientExecutionStackException("the document 'model.capella' nests its elements too deep"),
+        };
+
         private RootCommand root = null!;
 
         private Mock<IDiagramReportGenerator> generator = null!;
@@ -158,6 +166,23 @@ namespace Auriga.Tools.Tests.Commands
             {
                 Assert.That(result, Is.EqualTo(-1));
                 Assert.That(this.console.Output, Does.Contain("That model could not be read.").And.Contain("that is not a Sirius model"));
+            });
+        }
+
+        [TestCaseSource(nameof(UnreadableModels))]
+        public async Task Verify_that_a_model_that_breaks_a_rule_is_reported_as_a_problem(Exception exception)
+        {
+            this.generator
+                .Setup(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()))
+                .Throws(exception);
+
+            var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", this.model, "--no-logo" }), this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("That model could not be read."));
+                Assert.That(this.console.Output, Does.Not.Contain(exception.GetType().Name));
             });
         }
 

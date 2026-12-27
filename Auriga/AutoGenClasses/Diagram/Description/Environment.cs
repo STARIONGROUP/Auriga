@@ -36,15 +36,7 @@ namespace Auriga.Diagram.Viewpoint.Description
         public Auriga.Diagram.Viewpoint.Description.Style.ILabelBorderStyles LabelBorderStyles
         {
             get => this.backingLabelBorderStyles;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingLabelBorderStyles = value;
-            }
+            set => this.SetContainedElement(ref this.backingLabelBorderStyles, value);
         }
 
         /// <summary>
@@ -58,15 +50,7 @@ namespace Auriga.Diagram.Viewpoint.Description
         public Auriga.Diagram.Viewpoint.Description.ISytemColorsPalette SystemColors
         {
             get => this.backingSystemColors;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingSystemColors = value;
-            }
+            set => this.SetContainedElement(ref this.backingSystemColors, value);
         }
 
         /// <summary>

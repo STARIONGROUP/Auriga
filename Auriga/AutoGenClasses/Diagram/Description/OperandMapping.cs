@@ -153,15 +153,7 @@ namespace Auriga.Diagram.Sequence.Description
         public Auriga.Diagram.Diagram.Description.Style.IContainerStyleDescription Style
         {
             get => this.backingStyle;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingStyle = value;
-            }
+            set => this.SetContainedElement(ref this.backingStyle, value);
         }
 
         /// <summary>

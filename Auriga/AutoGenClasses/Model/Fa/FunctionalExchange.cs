@@ -79,15 +79,7 @@ namespace Auriga.Model.Fa
         public Auriga.Model.Modellingcore.IValueSpecification Guard
         {
             get => this.backingGuard;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingGuard = value;
-            }
+            set => this.SetContainedElement(ref this.backingGuard, value);
         }
 
         /// <summary>
@@ -251,15 +243,7 @@ namespace Auriga.Model.Fa
         public Auriga.Model.Modellingcore.IValueSpecification Probability
         {
             get => this.backingProbability;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingProbability = value;
-            }
+            set => this.SetContainedElement(ref this.backingProbability, value);
         }
 
         /// <summary>
@@ -273,15 +257,7 @@ namespace Auriga.Model.Fa
         public Auriga.Model.Modellingcore.IValueSpecification Rate
         {
             get => this.backingRate;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingRate = value;
-            }
+            set => this.SetContainedElement(ref this.backingRate, value);
         }
 
         /// <summary>
@@ -370,15 +346,7 @@ namespace Auriga.Model.Fa
         public Auriga.Model.Modellingcore.IValueSpecification Weight
         {
             get => this.backingWeight;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingWeight = value;
-            }
+            set => this.SetContainedElement(ref this.backingWeight, value);
         }
 
         /// <summary>

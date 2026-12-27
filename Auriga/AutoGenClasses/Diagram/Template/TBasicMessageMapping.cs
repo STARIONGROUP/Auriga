@@ -83,15 +83,7 @@ namespace Auriga.Diagram.Sequence.Template
         public Auriga.Diagram.Sequence.Template.ITMessageStyle Style
         {
             get => this.backingStyle;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingStyle = value;
-            }
+            set => this.SetContainedElement(ref this.backingStyle, value);
         }
 
         /// <summary>

@@ -54,15 +54,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.IBackgroundStyleDescription DefaultBackground
         {
             get => this.backingDefaultBackground;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDefaultBackground = value;
-            }
+            set => this.SetContainedElement(ref this.backingDefaultBackground, value);
         }
 
         /// <summary>
@@ -76,15 +68,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.IForegroundStyleDescription DefaultForeground
         {
             get => this.backingDefaultForeground;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDefaultForeground = value;
-            }
+            set => this.SetContainedElement(ref this.backingDefaultForeground, value);
         }
 
         /// <summary>
@@ -98,15 +82,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.IDeleteLineTool Delete
         {
             get => this.backingDelete;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDelete = value;
-            }
+            set => this.SetContainedElement(ref this.backingDelete, value);
         }
 
         /// <summary>

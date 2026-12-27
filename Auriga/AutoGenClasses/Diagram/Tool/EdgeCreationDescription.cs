@@ -78,15 +78,7 @@ namespace Auriga.Diagram.Diagram.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitEdgeCreationOperation InitialOperation
         {
             get => this.backingInitialOperation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingInitialOperation = value;
-            }
+            set => this.SetContainedElement(ref this.backingInitialOperation, value);
         }
 
         /// <summary>
@@ -120,15 +112,7 @@ namespace Auriga.Diagram.Diagram.Description.Tool
         public Auriga.Diagram.Diagram.Description.Tool.ISourceEdgeCreationVariable SourceVariable
         {
             get => this.backingSourceVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingSourceVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingSourceVariable, value);
         }
 
         /// <summary>
@@ -142,15 +126,7 @@ namespace Auriga.Diagram.Diagram.Description.Tool
         public Auriga.Diagram.Diagram.Description.Tool.ISourceEdgeViewCreationVariable SourceViewVariable
         {
             get => this.backingSourceViewVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingSourceViewVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingSourceViewVariable, value);
         }
 
         /// <summary>
@@ -164,15 +140,7 @@ namespace Auriga.Diagram.Diagram.Description.Tool
         public Auriga.Diagram.Diagram.Description.Tool.ITargetEdgeCreationVariable TargetVariable
         {
             get => this.backingTargetVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingTargetVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingTargetVariable, value);
         }
 
         /// <summary>
@@ -186,15 +154,7 @@ namespace Auriga.Diagram.Diagram.Description.Tool
         public Auriga.Diagram.Diagram.Description.Tool.ITargetEdgeViewCreationVariable TargetViewVariable
         {
             get => this.backingTargetViewVariable;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingTargetViewVariable = value;
-            }
+            set => this.SetContainedElement(ref this.backingTargetViewVariable, value);
         }
 
         /// <summary>

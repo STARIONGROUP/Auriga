@@ -234,15 +234,7 @@ namespace Auriga.Model.Capellacommon
         public Auriga.Model.Modellingcore.IAbstractConstraint StateInvariant
         {
             get => this.backingStateInvariant;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingStateInvariant = value;
-            }
+            set => this.SetContainedElement(ref this.backingStateInvariant, value);
         }
 
         /// <summary>

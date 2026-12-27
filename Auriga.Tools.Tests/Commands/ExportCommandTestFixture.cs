@@ -21,6 +21,7 @@ namespace Auriga.Tools.Tests.Commands
     using Auriga.Reporting.Generators;
     using Auriga.Tools.Commands;
     using Auriga.Tools.Services;
+    using Auriga.Xmi;
     using Auriga.Xmi.Sources;
 
     using Moq;
@@ -35,6 +36,12 @@ namespace Auriga.Tools.Tests.Commands
     [TestFixture]
     public class ExportCommandTestFixture
     {
+        private static readonly Exception[] UnreadableModels =
+        {
+            new InvalidModelException("the element 'a' cannot be contained in itself", "model.capella", "a"),
+            new InsufficientExecutionStackException("the document 'model.capella' nests its elements too deep"),
+        };
+
         private RootCommand root = null!;
 
         private Mock<IDiagramReportGenerator> generator = null!;
@@ -260,6 +267,23 @@ namespace Auriga.Tools.Tests.Commands
                 this.generator.Verify(
                     generator => generator.Generate(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DirectoryInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<IProgress<DiagramReportProgress>>()),
                     Times.Never);
+            });
+        }
+
+        [TestCaseSource(nameof(UnreadableModels))]
+        public async Task Verify_that_a_model_that_breaks_a_rule_is_reported_as_a_problem(Exception exception)
+        {
+            this.generator
+                .Setup(generator => generator.Generate(It.IsAny<FileInfo>(), It.IsAny<DirectoryInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<IProgress<DiagramReportProgress>>()))
+                .Throws(exception);
+
+            var result = await this.handler.InvokeAsync(this.Parse("--no-logo"), this.cancellation.Token);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(result, Is.EqualTo(-1));
+                Assert.That(this.console.Output, Does.Contain("The export could not complete."));
+                Assert.That(this.console.Output, Does.Not.Contain(exception.GetType().Name));
             });
         }
 

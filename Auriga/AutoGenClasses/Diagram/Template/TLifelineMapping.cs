@@ -43,15 +43,7 @@ namespace Auriga.Diagram.Sequence.Template
         public Auriga.Diagram.Diagram.Description.Style.INodeStyleDescription EndOfLifeStyle
         {
             get => this.backingEndOfLifeStyle;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingEndOfLifeStyle = value;
-            }
+            set => this.SetContainedElement(ref this.backingEndOfLifeStyle, value);
         }
 
         /// <summary>
@@ -80,15 +72,7 @@ namespace Auriga.Diagram.Sequence.Template
         public Auriga.Diagram.Diagram.Description.Style.INodeStyleDescription InstanceRoleStyle
         {
             get => this.backingInstanceRoleStyle;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingInstanceRoleStyle = value;
-            }
+            set => this.SetContainedElement(ref this.backingInstanceRoleStyle, value);
         }
 
         /// <summary>
@@ -102,15 +86,7 @@ namespace Auriga.Diagram.Sequence.Template
         public Auriga.Diagram.Sequence.Template.ITLifelineStyle LifelineStyle
         {
             get => this.backingLifelineStyle;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingLifelineStyle = value;
-            }
+            set => this.SetContainedElement(ref this.backingLifelineStyle, value);
         }
 
         /// <summary>

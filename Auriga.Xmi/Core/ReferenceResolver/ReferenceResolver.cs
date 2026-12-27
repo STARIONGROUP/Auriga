@@ -13,6 +13,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
     using System;
     using System.Collections;
     using System.Collections.Generic;
+    using System.Linq;
     using System.Reflection;
 
     using Auriga.Xmi.Core.Cache;
@@ -114,7 +115,23 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                     continue;
                 }
 
-                property.SetValue(element, target);
+                var previousContainer = target.Container;
+
+                try
+                {
+                    property.SetValue(element, target);
+                }
+                catch (TargetInvocationException exception) when (exception.InnerException is InvalidOperationException containmentException)
+                {
+                    throw CreateInvalidContainmentException(element, pair.Key, target, containmentException);
+                }
+
+                if (IsContainedTwice(element, target, previousContainer))
+                {
+                    var innerException = new InvalidOperationException($"The item already belongs to another container or property: {target.Id}.");
+
+                    throw CreateInvalidContainmentException(element, pair.Key, target, innerException);
+                }
             }
         }
 
@@ -190,9 +207,51 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                 // duplicates; skip a target already present so a repeated href does not trip that guard.
                 if (!collection.Contains(target))
                 {
-                    collection.Add(target);
+                    try
+                    {
+                        collection.Add(target);
+                    }
+                    catch (InvalidOperationException exception)
+                    {
+                        throw CreateInvalidContainmentException(element, reference.Key, target, exception);
+                    }
                 }
             }
+        }
+
+        /// <summary>
+        /// Determines whether an element is contained in two places, after a single-valued property is set
+        /// to it. A containment list refuses such an element itself; a single-valued property takes it over.
+        /// </summary>
+        /// <param name="element">the element whose property is set</param>
+        /// <param name="target">the element the property is set to</param>
+        /// <param name="previousContainer">the container of <paramref name="target"/> before that</param>
+        /// <returns>true when <paramref name="target"/> is contained twice</returns>
+        private static bool IsContainedTwice(IAurigaElement element, IAurigaElement target, IAurigaElement? previousContainer)
+        {
+            if (previousContainer == null)
+            {
+                return false;
+            }
+
+            // The container only changes when the property is a containment property.
+            return !ReferenceEquals(previousContainer, target.Container)
+                   || (ReferenceEquals(previousContainer, element) && element.QueryContainedElements().Count(child => ReferenceEquals(child, target)) > 1);
+        }
+
+        /// <summary>
+        /// Creates the exception for an element that refers, as its content, to an element it cannot contain.
+        /// </summary>
+        /// <param name="element">the element that refers to its content</param>
+        /// <param name="propertyName">the containment property</param>
+        /// <param name="target">the element that cannot be contained</param>
+        /// <param name="innerException">the exception that tells which rule is broken</param>
+        /// <returns>the exception to throw</returns>
+        private static InvalidModelException CreateInvalidContainmentException(IAurigaElement element, string propertyName, IAurigaElement target, InvalidOperationException innerException)
+        {
+            var message = $"The {element.GetType().Name} '{element.Id}' in the document '{element.SourceDocument}' cannot contain the {target.GetType().Name} '{target.Id}' as {propertyName}. {innerException.Message}";
+
+            return new InvalidModelException(message, element.SourceDocument, element.Id, innerException);
         }
 
         /// <summary>

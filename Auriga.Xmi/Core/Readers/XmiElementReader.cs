@@ -158,7 +158,7 @@ namespace Auriga.Xmi.Core.Readers
         /// <summary>
         /// Reads the text content of the element at the cursor and returns it, leaving the cursor on that
         /// element's end tag — the same position <see cref="SkipElement"/> leaves it in, so the caller's
-        /// <c>while (xmlReader.Read())</c> loop advances to the next sibling exactly once.
+        /// child-element loop advances to the next sibling exactly once.
         /// </summary>
         /// <remarks>
         /// This is why the read goes through <see cref="XmlReader.ReadSubtree"/> rather than calling
@@ -179,8 +179,9 @@ namespace Auriga.Xmi.Core.Readers
 
         /// <summary>
         /// Captures the element at the cursor and its subtree verbatim onto <paramref name="element"/>'s
-        /// <see cref="IAurigaElement.UninterpretedContent"/>, leaving the cursor on its end tag — the same
-        /// position <see cref="SkipElement"/> leaves it in.
+        /// <see cref="IAurigaElement.UninterpretedContent"/>. Unlike <see cref="SkipElement"/>, this leaves the
+        /// cursor on the node after the element, so the caller has to tell
+        /// <see cref="MoveToNextChildElement"/> that the reader already stands on the next node.
         /// </summary>
         /// <remarks>
         /// This is deliberately separate from <see cref="SkipElement"/>, which is also called for a
@@ -260,6 +261,37 @@ namespace Auriga.Xmi.Core.Readers
             return xmlReader.LocalName != "id"
                    && xmlReader.LocalName != "uid"
                    && !knownAttributes.Contains(xmlReader.LocalName);
+        }
+
+        /// <summary>
+        /// Moves the reader to the next child of the element that is being read, or to the end tag of that
+        /// element when it has no more children.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element, or on the end tag of its previous child</param>
+        /// <param name="depth">the <see cref="XmlReader.Depth"/> of the element that is being read</param>
+        /// <param name="isOnNextNode">
+        /// whether the reader already stands on the node after the previous child, as it does after
+        /// <see cref="CaptureUninterpretedElement"/>; that node is then not skipped. It is set to <c>false</c>
+        /// </param>
+        /// <returns>true when the reader is on a child element, false when there are no more children</returns>
+        protected static bool MoveToNextChildElement(XmlReader xmlReader, int depth, ref bool isOnNextNode)
+        {
+            while (isOnNextNode || xmlReader.Read())
+            {
+                isOnNextNode = false;
+
+                if (xmlReader.Depth <= depth)
+                {
+                    return false;
+                }
+
+                if (xmlReader.NodeType == XmlNodeType.Element)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

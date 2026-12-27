@@ -31,15 +31,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.ICellEditorTool CellEditor
         {
             get => this.backingCellEditor;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCellEditor = value;
-            }
+            set => this.SetContainedElement(ref this.backingCellEditor, value);
         }
 
         /// <summary>
@@ -53,15 +45,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Table.Description.ILabelEditTool DirectEdit
         {
             get => this.backingDirectEdit;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDirectEdit = value;
-            }
+            set => this.SetContainedElement(ref this.backingDirectEdit, value);
         }
 
         /// <summary>

@@ -309,15 +309,7 @@ namespace Auriga.Model.Fa
         public Auriga.Model.Modellingcore.IValueSpecification UpperBound
         {
             get => this.backingUpperBound;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingUpperBound = value;
-            }
+            set => this.SetContainedElement(ref this.backingUpperBound, value);
         }
 
         /// <summary>

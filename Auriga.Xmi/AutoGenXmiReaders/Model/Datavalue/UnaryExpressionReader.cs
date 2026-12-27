@@ -172,13 +172,11 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Information.Datavalue
 
                 if (!xmlReader.IsEmptyElement)
                 {
-                    while (xmlReader.Read())
-                    {
-                        if (xmlReader.NodeType != XmlNodeType.Element)
-                        {
-                            continue;
-                        }
+                    var depth = xmlReader.Depth;
+                    var isOnNextNode = false;
 
+                    while (MoveToNextChildElement(xmlReader, depth, ref isOnNextNode))
+                    {
                         switch (xmlReader.LocalName)
                         {
                             case "abstractType":
@@ -386,6 +384,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Information.Datavalue
                                 // vendor, say — so it is retained verbatim rather than discarded, and the
                                 // writer re-emits it unchanged.
                                 this.CaptureUninterpretedElement(poco, xmlReader);
+                                isOnNextNode = true;
                                 break;
                         }
                     }

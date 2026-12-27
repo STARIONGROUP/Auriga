@@ -21,6 +21,7 @@ namespace Auriga.Tools.Commands
     using Auriga.Reporting.Generators;
     using Auriga.Tools.Presentation;
     using Auriga.Tools.Services;
+    using Auriga.Xmi;
 
     using Spectre.Console;
 
@@ -154,7 +155,7 @@ namespace Auriga.Tools.Commands
 
                     throw;
                 }
-                catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException)
+                catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or InvalidModelException or InsufficientExecutionStackException)
                 {
                     this.ui.Problem("That model could not be read.", exception.Message);
 

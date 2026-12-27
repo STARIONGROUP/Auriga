@@ -15,6 +15,12 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+### mbse.Auriga
+
+- [FIX] an element cannot be contained in itself, directly or through the elements it contains: setting IAurigaElement.Container, adding to a containment list or setting a containment property throws an InvalidOperationException, and the model stays as it was
+- [FIX] an element that is replaced in, or removed from, a single-valued containment property no longer has the former owner as its IAurigaElement.Container
+- [FIX] IAurigaElement.QueryAllContainedElements lists the elements of a model of any depth, and throws an InvalidOperationException when an element is contained in itself
+
 ### mbse.Auriga.Xmi
 
 - [ADD] a Capella project, its fragments, the library projects it references and its .aird can be loaded from a zip archive: ZipDocumentSource opens an archive for the readers, and ICapellaModelLoader.Load, IAirdModelLoader.Load, IXmiReader.Read and CapellaProject.Load take it with the path of the model file, or of the folder that holds it, inside the archive. The result is the same as loading the extracted files from disk, and nothing is written to disk. Opening the archive rejects, with an InvalidDataException, an entry whose path is absolute or resolves outside the archive, two entries at the same path, and entries whose uncompressed sizes add up to more than a limit (1 GiB by default)
@@ -26,6 +32,12 @@ that ship no package, so they are not recorded here.
 - [FIX] security: a platform:/resource reference that leads out of the library project it names, for example to a network share, is no longer followed; it is reported as unresolved
 - [ADD] IDocumentSource.Contains, which tells whether a path lies inside a directory. An existing implementation of the interface does not have to add it
 - [ADD] IXmiWriteContext.MainDirectory, the folder the main model is written to, and a constructor of XmiWriteContext that takes it. An existing implementation of the interface does not have to add it
+- [ADD] InvalidModelException, thrown when a model breaks a rule, with the document and the identifier of the element that breaks it. It stops the read, also when the rule is broken in a fragment or a library
+- [CHG] reading a model in which an element is contained in itself, or in more than one place, throws an InvalidModelException. This was not always noticed, and was an InvalidOperationException when it was
+- [CHG] reading or writing a model that nests its elements too deep for the stack of the current thread throws an InsufficientExecutionStackException
+- [CHG] IXmiReaderFacade.QueryElement and the element readers read from the XmlReader they are given instead of from a reader for the element alone. A custom element reader must stop at the end tag of its element
+- [FIX] the element that follows an element of an unknown type is read. It was left out, so it was also missing when the model was written
+- [FIX] XmiWriter.Write creates or replaces the files after the whole model is converted to XML. A model that cannot be written leaves the existing files as they are; they were cut off
 
 ### mbse.Auriga.Reporting
 
@@ -86,6 +98,7 @@ that ship no package, so they are not recorded here.
 ### mbse.Auriga.Tools
 
 - [ADD] export and list take a .zip archive of a Capella project, with its fragments, library projects and .aird, and read it without extracting it. The main model is looked for from the archive's root; --entry names the .aird, or the project folder that holds it, inside the archive instead. An archive that is not a zip, or holds an entry outside the archive, is reported as a problem
+- [FIX] export and list report a model that breaks a rule, or that nests its elements too deep, as a problem with the model instead of as a crash of the tool
 
 ## [2.1.0] - 2026-12-17
 

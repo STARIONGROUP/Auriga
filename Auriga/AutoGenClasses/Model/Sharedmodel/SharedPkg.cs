@@ -94,15 +94,7 @@ namespace Auriga.Model.Sharedmodel
         public Auriga.Model.Information.IDataPkg OwnedDataPkg
         {
             get => this.backingOwnedDataPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedDataPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedDataPkg, value);
         }
 
         /// <summary>
@@ -136,15 +128,7 @@ namespace Auriga.Model.Sharedmodel
         public Auriga.Model.Sharedmodel.IGenericPkg OwnedGenericPkg
         {
             get => this.backingOwnedGenericPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedGenericPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedGenericPkg, value);
         }
 
         /// <summary>

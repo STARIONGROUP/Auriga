@@ -36,15 +36,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IContainerViewVariable ContainerView
         {
             get => this.backingContainerView;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingContainerView = value;
-            }
+            set => this.SetContainedElement(ref this.backingContainerView, value);
         }
 
         /// <summary>
@@ -63,15 +55,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IElementSelectVariable Element
         {
             get => this.backingElement;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingElement = value;
-            }
+            set => this.SetContainedElement(ref this.backingElement, value);
         }
 
         /// <summary>
@@ -110,15 +94,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitialOperation InitialOperation
         {
             get => this.backingInitialOperation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingInitialOperation = value;
-            }
+            set => this.SetContainedElement(ref this.backingInitialOperation, value);
         }
 
         /// <summary>

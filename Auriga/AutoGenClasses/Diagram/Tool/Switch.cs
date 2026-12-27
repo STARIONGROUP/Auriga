@@ -36,15 +36,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IDefault Default
         {
             get => this.backingDefault;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDefault = value;
-            }
+            set => this.SetContainedElement(ref this.backingDefault, value);
         }
 
         /// <summary>

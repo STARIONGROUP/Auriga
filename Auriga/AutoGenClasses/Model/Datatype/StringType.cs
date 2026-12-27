@@ -144,15 +144,7 @@ namespace Auriga.Model.Information.Datatype
         public Auriga.Model.Information.Datavalue.IAbstractStringValue OwnedDefaultValue
         {
             get => this.backingOwnedDefaultValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedDefaultValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedDefaultValue, value);
         }
 
         /// <summary>
@@ -206,15 +198,7 @@ namespace Auriga.Model.Information.Datatype
         public Auriga.Model.Information.Datavalue.INumericValue OwnedMaxLength
         {
             get => this.backingOwnedMaxLength;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedMaxLength = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedMaxLength, value);
         }
 
         /// <summary>
@@ -238,15 +222,7 @@ namespace Auriga.Model.Information.Datatype
         public Auriga.Model.Information.Datavalue.INumericValue OwnedMinLength
         {
             get => this.backingOwnedMinLength;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedMinLength = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedMinLength, value);
         }
 
         /// <summary>
@@ -260,15 +236,7 @@ namespace Auriga.Model.Information.Datatype
         public Auriga.Model.Information.Datavalue.IAbstractStringValue OwnedNullValue
         {
             get => this.backingOwnedNullValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedNullValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedNullValue, value);
         }
 
         /// <summary>

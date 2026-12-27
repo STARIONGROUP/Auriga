@@ -144,15 +144,7 @@ namespace Auriga.Model.Information.Datavalue
         public Auriga.Model.Information.Datavalue.IDataValue OwnedLeftOperand
         {
             get => this.backingOwnedLeftOperand;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedLeftOperand = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedLeftOperand, value);
         }
 
         /// <summary>
@@ -196,15 +188,7 @@ namespace Auriga.Model.Information.Datavalue
         public Auriga.Model.Information.Datavalue.IDataValue OwnedRightOperand
         {
             get => this.backingOwnedRightOperand;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedRightOperand = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedRightOperand, value);
         }
 
         /// <summary>

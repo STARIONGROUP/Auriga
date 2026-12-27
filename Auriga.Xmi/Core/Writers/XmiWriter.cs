@@ -14,6 +14,7 @@ namespace Auriga.Xmi.Core.Writers
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Runtime.CompilerServices;
     using System.Text;
     using System.Xml;
 
@@ -94,9 +95,25 @@ namespace Auriga.Xmi.Core.Writers
             var mainDirectory = Path.GetDirectoryName(fullMainPath) ?? string.Empty;
             var mainDocument = string.IsNullOrEmpty(rootList[0].SourceDocument) ? Path.GetFileName(fullMainPath) : rootList[0].SourceDocument!;
 
+            // Every document is complete before the first file is created or replaced, so a model that cannot
+            // be written leaves the files that are already there as they are.
+            var documents = new List<KeyValuePair<string, MemoryStream>>();
+
             foreach (var group in GroupByDocument(rootList, mainDocument))
             {
-                this.WriteDocumentGroup(group, mainDocument, fullMainPath, mainDirectory);
+                documents.Add(this.WriteDocumentGroup(group, mainDocument, fullMainPath, mainDirectory));
+            }
+
+            foreach (var document in documents)
+            {
+                var directory = Path.GetDirectoryName(Path.GetFullPath(document.Key));
+                if (!string.IsNullOrEmpty(directory))
+                {
+                    Directory.CreateDirectory(directory);
+                }
+
+                using var file = File.Create(document.Key);
+                document.Value.WriteTo(file);
             }
         }
 
@@ -160,14 +177,15 @@ namespace Auriga.Xmi.Core.Writers
         }
 
         /// <summary>
-        /// Writes one document's elements to its file, wrapped in an <c>xmi:XMI</c> element when it holds
+        /// Writes one document's elements to memory, wrapped in an <c>xmi:XMI</c> element when it holds
         /// more than one root or is a Sirius <c>.aird</c> / <c>.airdfragment</c>.
         /// </summary>
         /// <param name="group">the document name paired with the elements it holds</param>
         /// <param name="mainDocument">the main document's name</param>
         /// <param name="fullMainPath">the absolute path of the main file</param>
         /// <param name="mainDirectory">the directory the main file lives in, which fragments are placed under</param>
-        private void WriteDocumentGroup(KeyValuePair<string, List<IAurigaElement>> group, string mainDocument, string fullMainPath, string mainDirectory)
+        /// <returns>the path of the document's file, with its content</returns>
+        private KeyValuePair<string, MemoryStream> WriteDocumentGroup(KeyValuePair<string, List<IAurigaElement>> group, string mainDocument, string fullMainPath, string mainDirectory)
         {
             var documentName = group.Key;
             var documentRoots = FindDocumentRoots(group.Value, documentName, mainDocument);
@@ -175,13 +193,7 @@ namespace Auriga.Xmi.Core.Writers
                 ? fullMainPath
                 : Path.Combine(mainDirectory, documentName.Replace('/', Path.DirectorySeparatorChar));
 
-            var directory = Path.GetDirectoryName(Path.GetFullPath(path));
-            if (!string.IsNullOrEmpty(directory))
-            {
-                Directory.CreateDirectory(directory);
-            }
-
-            using var stream = File.Create(path);
+            var stream = new MemoryStream();
 
             if (documentRoots.Count > 1 || IsAirdFamilyDocument(documentName))
             {
@@ -191,6 +203,8 @@ namespace Auriga.Xmi.Core.Writers
             {
                 this.WriteDocument(documentRoots[0], stream, documentName, mainDirectory);
             }
+
+            return new KeyValuePair<string, MemoryStream>(path, stream);
         }
 
         /// <summary>
@@ -416,6 +430,8 @@ namespace Auriga.Xmi.Core.Writers
 
         private void CollectNamespaces(IAurigaElement element, string documentName, IDictionary<string, string> namespaces)
         {
+            RuntimeHelpers.EnsureSufficientExecutionStack();
+
             var writer = this.facade.ResolveWriter(element);
             namespaces[writer.NamespacePrefix] = writer.NamespaceUri;
 

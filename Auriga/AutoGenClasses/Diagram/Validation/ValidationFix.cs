@@ -26,15 +26,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Validation
         public Auriga.Diagram.Viewpoint.Description.Tool.IInitialOperation InitialOperation
         {
             get => this.backingInitialOperation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingInitialOperation = value;
-            }
+            set => this.SetContainedElement(ref this.backingInitialOperation, value);
         }
 
         /// <summary>

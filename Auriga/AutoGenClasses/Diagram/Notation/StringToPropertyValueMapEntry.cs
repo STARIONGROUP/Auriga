@@ -31,15 +31,7 @@ namespace Auriga.Diagram.Notation
         public Auriga.Diagram.Notation.IPropertyValue Value
         {
             get => this.backingValue;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingValue = value;
-            }
+            set => this.SetContainedElement(ref this.backingValue, value);
         }
 
         /// <summary>

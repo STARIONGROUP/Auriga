@@ -109,15 +109,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Capellacommon.IAbstractCapabilityPkg OwnedAbstractCapabilityPkg
         {
             get => this.backingOwnedAbstractCapabilityPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedAbstractCapabilityPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedAbstractCapabilityPkg, value);
         }
 
         /// <summary>
@@ -161,15 +153,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Oa.IConceptPkg OwnedConceptPkg
         {
             get => this.backingOwnedConceptPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedConceptPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedConceptPkg, value);
         }
 
         /// <summary>
@@ -193,15 +177,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.IDataPkg OwnedDataPkg
         {
             get => this.backingOwnedDataPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedDataPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedDataPkg, value);
         }
 
         /// <summary>
@@ -215,15 +191,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Oa.IEntityPkg OwnedEntityPkg
         {
             get => this.backingOwnedEntityPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedEntityPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedEntityPkg, value);
         }
 
         /// <summary>
@@ -257,15 +225,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Fa.IFunctionPkg OwnedFunctionPkg
         {
             get => this.backingOwnedFunctionPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedFunctionPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedFunctionPkg, value);
         }
 
         /// <summary>
@@ -299,15 +259,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Cs.IInterfacePkg OwnedInterfacePkg
         {
             get => this.backingOwnedInterfacePkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedInterfacePkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedInterfacePkg, value);
         }
 
         /// <summary>
@@ -361,15 +313,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Oa.IRolePkg OwnedRolePkg
         {
             get => this.backingOwnedRolePkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedRolePkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedRolePkg, value);
         }
 
         /// <summary>

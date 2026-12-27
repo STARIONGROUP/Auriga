@@ -26,15 +26,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Viewpoint.Description.Tool.IModelOperation FirstModelOperation
         {
             get => this.backingFirstModelOperation;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingFirstModelOperation = value;
-            }
+            set => this.SetContainedElement(ref this.backingFirstModelOperation, value);
         }
 
         /// <summary>
@@ -48,15 +40,7 @@ namespace Auriga.Diagram.Table.Description
         public Auriga.Diagram.Viewpoint.Description.Tool.IEditMaskVariables Mask
         {
             get => this.backingMask;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingMask = value;
-            }
+            set => this.SetContainedElement(ref this.backingMask, value);
         }
 
         /// <summary>

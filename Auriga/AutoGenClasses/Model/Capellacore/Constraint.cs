@@ -139,15 +139,7 @@ namespace Auriga.Model.Capellacore
         public Auriga.Model.Modellingcore.IValueSpecification OwnedSpecification
         {
             get => this.backingOwnedSpecification;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedSpecification = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedSpecification, value);
         }
 
         /// <summary>

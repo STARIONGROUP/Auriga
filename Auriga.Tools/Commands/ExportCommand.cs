@@ -23,6 +23,7 @@ namespace Auriga.Tools.Commands
     using Auriga.Reporting.Generators;
     using Auriga.Tools.Presentation;
     using Auriga.Tools.Services;
+    using Auriga.Xmi;
 
     using Spectre.Console;
 
@@ -220,7 +221,7 @@ namespace Auriga.Tools.Commands
 
                     throw;
                 }
-                catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or PlatformNotSupportedException)
+                catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException or PlatformNotSupportedException or InvalidModelException or InsufficientExecutionStackException)
                 {
                     this.ui.Problem("The export could not complete.", exception.Message);
 

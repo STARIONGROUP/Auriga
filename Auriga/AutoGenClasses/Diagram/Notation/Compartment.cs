@@ -49,15 +49,7 @@ namespace Auriga.Diagram.Notation
         public Auriga.Diagram.Notation.ILayoutConstraint LayoutConstraint
         {
             get => this.backingLayoutConstraint;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingLayoutConstraint = value;
-            }
+            set => this.SetContainedElement(ref this.backingLayoutConstraint, value);
         }
 
         /// <summary>

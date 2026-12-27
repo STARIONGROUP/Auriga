@@ -89,15 +89,7 @@ namespace Auriga.Model.Information
         public Auriga.Model.Information.Datavalue.IDataValue OwnedDefaultElement
         {
             get => this.backingOwnedDefaultElement;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedDefaultElement = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedDefaultElement, value);
         }
 
         /// <summary>

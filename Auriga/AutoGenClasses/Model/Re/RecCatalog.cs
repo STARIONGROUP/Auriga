@@ -31,15 +31,7 @@ namespace Auriga.Model.Re
         public Auriga.Model.Re.ICompliancyDefinitionPkg OwnedCompliancyDefinitionPkg
         {
             get => this.backingOwnedCompliancyDefinitionPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedCompliancyDefinitionPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedCompliancyDefinitionPkg, value);
         }
 
         /// <summary>

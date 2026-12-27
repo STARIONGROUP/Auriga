@@ -44,15 +44,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Viewpoint.Description.ICustomization Customization
         {
             get => this.backingCustomization;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingCustomization = value;
-            }
+            set => this.SetContainedElement(ref this.backingCustomization, value);
         }
 
         /// <summary>
@@ -66,15 +58,7 @@ namespace Auriga.Diagram.Diagram.Description
         public Auriga.Diagram.Viewpoint.Description.IDecorationDescriptionsSet DecorationDescriptionsSet
         {
             get => this.backingDecorationDescriptionsSet;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingDecorationDescriptionsSet = value;
-            }
+            set => this.SetContainedElement(ref this.backingDecorationDescriptionsSet, value);
         }
 
         /// <summary>

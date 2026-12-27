@@ -26,15 +26,7 @@ namespace Auriga.Diagram.Viewpoint.Description.Tool
         public Auriga.Diagram.Viewpoint.Description.Tool.IModelOperation FirstModelOperations
         {
             get => this.backingFirstModelOperations;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingFirstModelOperations = value;
-            }
+            set => this.SetContainedElement(ref this.backingFirstModelOperations, value);
         }
 
         /// <summary>

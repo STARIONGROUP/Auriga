@@ -194,15 +194,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Capellacommon.IAbstractCapabilityPkg OwnedAbstractCapabilityPkg
         {
             get => this.backingOwnedAbstractCapabilityPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedAbstractCapabilityPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedAbstractCapabilityPkg, value);
         }
 
         /// <summary>
@@ -266,15 +258,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Information.IDataPkg OwnedDataPkg
         {
             get => this.backingOwnedDataPkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedDataPkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedDataPkg, value);
         }
 
         /// <summary>
@@ -358,15 +342,7 @@ namespace Auriga.Model.Oa
         public Auriga.Model.Cs.IInterfacePkg OwnedInterfacePkg
         {
             get => this.backingOwnedInterfacePkg;
-            set
-            {
-                if (value != null)
-                {
-                    value.Container = this;
-                }
-
-                this.backingOwnedInterfacePkg = value;
-            }
+            set => this.SetContainedElement(ref this.backingOwnedInterfacePkg, value);
         }
 
         /// <summary>

@@ -24,8 +24,7 @@ namespace Auriga.Xmi.Core.Readers
     {
         /// <summary>
         /// Registers a document-level <c>xmlns</c> prefix-to-URI binding so an <c>xsi:type</c> prefix can
-        /// be resolved even deep in the tree, where <see cref="XmlReader.LookupNamespace"/> no longer sees
-        /// the root's declarations because of the nested <see cref="XmlReader.ReadSubtree"/> calls.
+        /// be resolved for every element of the document, whatever reader the element is read with.
         /// </summary>
         /// <param name="prefix">the namespace prefix</param>
         /// <param name="namespaceUri">the namespace URI it is bound to</param>
