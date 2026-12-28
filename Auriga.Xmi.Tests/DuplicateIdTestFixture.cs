@@ -10,12 +10,15 @@
 namespace Auriga.Xmi.Tests
 {
     using System;
+    using System.Collections.Generic;
     using System.IO;
     using System.Linq;
     using System.Text;
 
+    using Auriga.Core;
     using Auriga.Diagram.Notation;
     using Auriga.Model.La;
+    using Auriga.Xmi.Core.Cache;
     using Auriga.Xmi.Core.Readers;
 
     using NUnit.Framework;
@@ -40,6 +43,8 @@ namespace Auriga.Xmi.Tests
             "\n  <ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"x\" name=\"second\"/>\n";
 
         private static readonly string[] ExpectedIds = { "x", "x", "y" };
+
+        private static readonly bool[] ExpectedAdditions = { true, false, false, true };
 
         private string directory = null!;
 
@@ -155,8 +160,164 @@ namespace Auriga.Xmi.Tests
                 Assert.That(result.Elements["x"], Is.SameAs(functions[0]));
                 Assert.That(functions[2].AbstractType, Is.SameAs(functions[0]));
                 Assert.That(loggerFactory.Warnings, Has.Count.EqualTo(2));
-                Assert.That(loggerFactory.Warnings, Has.One.Contains("the ID is already used by another element").And.One.Contains("The references of this element are not resolved"));
+                Assert.That(loggerFactory.Warnings, Has.One.EndsWith("the ID is already used by another element, a LogicalFunction. References to the ID lead to that element."));
                 Assert.That(loggerFactory.Warnings, Has.One.Contains("The ID x is used by more than one element of the document model"));
+            });
+        }
+
+        [TestCase("id=\"x\"", TestName = "Verify_that_the_references_of_the_second_element_with_an_ID_are_resolved")]
+        [TestCase("", TestName = "Verify_that_the_references_of_an_element_without_an_ID_are_resolved")]
+        public void Verify_that_the_references_of_every_element_are_resolved(string id)
+        {
+            var result = Read(
+                Function(
+                    "root",
+                    "<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"x\"/>" +
+                    $"<ownedFunctions xsi:type=\"la:LogicalFunction\" {id} abstractType=\"#y\"/>" +
+                    "<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"y\"/>"),
+                readInvalidModels: true);
+
+            var functions = ((ILogicalFunction)result.Root).OwnedFunctions;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(functions[1].AbstractType, Is.SameAs(functions[2]));
+                Assert.That(functions[1].ResolvedReferences, Has.Count.EqualTo(1));
+                Assert.That(result.UnresolvedReferences, Is.Empty);
+                Assert.That(result.Elements["x"], Is.SameAs(functions[0]));
+            });
+        }
+
+        [TestCase("id=\"x\"", "x")]
+        [TestCase("", "")]
+        public void Verify_that_a_reference_without_a_target_is_reported_for_every_element(string id, string expectedOwner)
+        {
+            var result = Read(
+                Function("root", $"<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"x\"/><ownedFunctions xsi:type=\"la:LogicalFunction\" {id} abstractType=\"#missing\"/>"),
+                readInvalidModels: true);
+
+            var unresolved = result.UnresolvedReferences.Single();
+
+            Assert.That((unresolved.OwningElementId, unresolved.TargetIdentifier), Is.EqualTo((expectedOwner, "missing")));
+        }
+
+        [Test]
+        public void Verify_that_a_fragment_is_read_when_only_the_second_element_with_an_ID_refers_to_it()
+        {
+            this.Save(
+                "model.capella",
+                Function(
+                    "root",
+                    "<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"x\"/>" +
+                    "<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"x\"><ownedFunctions xsi:type=\"la:LogicalFunction\" href=\"a.capellafragment#a\"/></ownedFunctions>"));
+            this.Save("a.capellafragment", Function("a", string.Empty));
+            using var loggerFactory = new WarningLoggerFactory();
+
+            var result = this.ReadFile("model.capella", readInvalidModels: true, loggerFactory);
+
+            var second = ((ILogicalFunction)result.Root).OwnedFunctions[1];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(second.OwnedFunctions.Single().SourceDocument, Is.EqualTo("a.capellafragment"));
+                Assert.That(result.UnresolvedReferences, Is.Empty);
+            });
+        }
+
+        [Test]
+        public void Verify_that_two_elements_with_the_same_ID_cannot_contain_the_same_fragment()
+        {
+            const string Second = "<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"x\"><ownedFunctions xsi:type=\"la:LogicalFunction\" href=\"a.capellafragment#a\"/></ownedFunctions>";
+
+            this.Save("model.capella", Function("root", Second + Second));
+            this.Save("a.capellafragment", Function("a", string.Empty));
+            using var loggerFactory = new WarningLoggerFactory();
+
+            Assert.That(
+                () => this.ReadFile("model.capella", readInvalidModels: true, loggerFactory),
+                Throws.TypeOf<InvalidModelException>().With.Message.Contains("already belongs to another container"));
+        }
+
+        [Test]
+        public void Verify_that_a_reader_forgets_the_elements_of_the_previous_file()
+        {
+            this.Save(
+                "model.capella",
+                Function("root", "<ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"x\"/><ownedFunctions xsi:type=\"la:LogicalFunction\" id=\"x\" abstractType=\"#missing\"/>"));
+            using var loggerFactory = new WarningLoggerFactory();
+            using var scope = CreateScope(readInvalidModels: true, loggerFactory);
+            var reader = scope.Build();
+
+            reader.Read(Path.Combine(this.directory, "model.capella"));
+            var again = reader.Read(Path.Combine(this.directory, "model.capella"));
+
+            Assert.That(again.UnresolvedReferences, Has.Count.EqualTo(1));
+        }
+
+        [Test]
+        public void Verify_that_a_cache_that_only_keeps_the_first_element_can_be_used()
+        {
+            IXmiElementCache cache = new FirstElementCache();
+            var element = new LogicalFunction { Id = "x" };
+
+            cache.TryAdd(element);
+
+            Assert.That(cache.AllElements, Is.EqualTo(new[] { element }));
+        }
+
+        [Test]
+        public void Verify_that_the_cache_keeps_every_element_in_the_order_of_the_file()
+        {
+            var cache = new XmiElementCache();
+            var elements = new[] { new LogicalFunction { Id = "x" }, new LogicalFunction(), new LogicalFunction { Id = "x" }, new LogicalFunction { Id = "y" } };
+
+            var added = elements.Select(cache.TryAdd).ToList();
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(added, Is.EqualTo(ExpectedAdditions));
+                Assert.That(cache.AllElements, Is.EqualTo(elements));
+                Assert.That(cache.Values, Is.EqualTo(new[] { elements[0], elements[3] }));
+                Assert.That(cache.Count, Is.EqualTo(2));
+            });
+
+            cache.Clear();
+
+            Assert.That(cache.AllElements, Is.Empty);
+        }
+
+        [Test]
+        public void Verify_that_the_references_of_the_second_element_with_an_ID_in_a_diagram_are_resolved()
+        {
+            var result = Read(Diagram(
+                "<edges xsi:type=\"notation:Edge\" xmi:id=\"e\" source=\"y\" target=\"y\"/>" +
+                "<edges xsi:type=\"notation:Edge\" xmi:id=\"e\" source=\"y\" target=\"missing\"/>"));
+
+            var diagram = (IDiagram)result.Root;
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(diagram.PersistedEdges[1].Source, Is.SameAs(diagram.PersistedChildren[2]));
+                Assert.That(result.UnresolvedReferences.Single().ToString(), Is.EqualTo("Edge(e).Target -> 'missing'"));
+            });
+        }
+
+        [Test]
+        public void Verify_that_a_diagram_fragment_is_read_when_only_the_second_element_with_an_ID_refers_to_it()
+        {
+            this.Save(
+                "model.aird",
+                Diagram("<children xsi:type=\"notation:Node\" xmi:id=\"x\"><children xsi:type=\"notation:Node\" href=\"a.airdfragment#n\"/></children>"));
+            this.Save("a.airdfragment", $"<notation:Node {Namespaces} xmi:id=\"n\"/>");
+            using var loggerFactory = new WarningLoggerFactory();
+
+            var result = this.ReadFile("model.aird", readInvalidModels: false, loggerFactory);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(((IDiagram)result.Root).PersistedChildren[3].PersistedChildren.Single().Id, Is.EqualTo("n"));
+                Assert.That(result.UnresolvedReferences, Is.Empty);
+                Assert.That(loggerFactory.Warnings, Is.Empty);
             });
         }
 
@@ -262,6 +423,24 @@ namespace Auriga.Xmi.Tests
             var path = Path.Combine(this.directory, name);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, xml);
+        }
+
+        /// <summary>
+        /// A cache that was written before <see cref="IXmiElementCache.AllElements"/> existed.
+        /// </summary>
+        private sealed class FirstElementCache : IXmiElementCache
+        {
+            private readonly Dictionary<string, IAurigaElement> elements = new Dictionary<string, IAurigaElement>();
+
+            public int Count => this.elements.Count;
+
+            public IEnumerable<IAurigaElement> Values => this.elements.Values;
+
+            public bool TryAdd(IAurigaElement element) => this.elements.TryAdd(XmiElementCache.Key(element.SourceDocument, element.Id!), element);
+
+            public bool TryGetValue(string key, out IAurigaElement? element) => this.elements.TryGetValue(key, out element);
+
+            public void Clear() => this.elements.Clear();
         }
     }
 }

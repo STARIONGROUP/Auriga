@@ -24,6 +24,11 @@ namespace Auriga.Xmi.Core.Cache
         private readonly Dictionary<string, IAurigaElement> elements = new Dictionary<string, IAurigaElement>(StringComparer.Ordinal);
 
         /// <summary>
+        /// Every registered element, also one that is not in <see cref="elements"/>.
+        /// </summary>
+        private readonly List<IAurigaElement> allElements = new List<IAurigaElement>();
+
+        /// <summary>
         /// The keys of which <see cref="elements"/> only has the first of several elements.
         /// </summary>
         private readonly HashSet<string> duplicateKeys = new HashSet<string>(StringComparer.Ordinal);
@@ -34,9 +39,17 @@ namespace Auriga.Xmi.Core.Cache
         public int Count => this.elements.Count;
 
         /// <summary>
-        /// Gets every cached <see cref="IAurigaElement"/>.
+        /// Gets every cached <see cref="IAurigaElement"/>. Of the elements that have the same key, it only has
+        /// the first.
         /// </summary>
         public IEnumerable<IAurigaElement> Values => this.elements.Values;
+
+        /// <summary>
+        /// Gets every <see cref="IAurigaElement"/> that was read, in the order in which they were registered:
+        /// the <see cref="Values"/>, and the elements that cannot be looked up because they have no identifier
+        /// or the key of an earlier element.
+        /// </summary>
+        public IEnumerable<IAurigaElement> AllElements => this.allElements;
 
         /// <summary>
         /// Registers the supplied <paramref name="element"/> under its document-scoped key
@@ -44,7 +57,8 @@ namespace Auriga.Xmi.Core.Cache
         /// </summary>
         /// <param name="element">the element to cache</param>
         /// <returns>
-        /// true when the element was added; false when its identifier is null/empty or already present
+        /// true when the element can be looked up; false when its identifier is null/empty or already present,
+        /// and it is only one of the <see cref="AllElements"/>
         /// </returns>
         public bool TryAdd(IAurigaElement element)
         {
@@ -52,6 +66,8 @@ namespace Auriga.Xmi.Core.Cache
             {
                 throw new ArgumentNullException(nameof(element));
             }
+
+            this.allElements.Add(element);
 
             if (string.IsNullOrEmpty(element.Id))
             {
@@ -100,7 +116,7 @@ namespace Auriga.Xmi.Core.Cache
 
         /// <summary>
         /// Determines whether more than one element was registered under the supplied document-scoped key, of
-        /// which only the first is in the cache.
+        /// which only the first can be looked up.
         /// </summary>
         /// <param name="key">the document-scoped key (<c>documentName#id</c>), built with <see cref="Key"/></param>
         /// <returns>true when the key is a duplicate</returns>
@@ -115,6 +131,7 @@ namespace Auriga.Xmi.Core.Cache
         public void Clear()
         {
             this.elements.Clear();
+            this.allElements.Clear();
             this.duplicateKeys.Clear();
         }
     }

@@ -27,16 +27,26 @@ namespace Auriga.Xmi.Core.Cache
         int Count { get; }
 
         /// <summary>
-        /// Gets every cached <see cref="IAurigaElement"/>.
+        /// Gets every cached <see cref="IAurigaElement"/>. Of the elements that have the same key, it only has
+        /// the first.
         /// </summary>
         IEnumerable<IAurigaElement> Values { get; }
+
+        /// <summary>
+        /// Gets every <see cref="IAurigaElement"/> that was read, in the order in which they were registered:
+        /// the <see cref="Values"/>, and the elements that cannot be looked up because they have no identifier
+        /// or the key of an earlier element. The references of all of these are resolved. A cache that does
+        /// not keep the other elements returns the <see cref="Values"/>.
+        /// </summary>
+        IEnumerable<IAurigaElement> AllElements => this.Values;
 
         /// <summary>
         /// Registers the supplied <paramref name="element"/> under its <see cref="IAurigaElement.Id"/>.
         /// </summary>
         /// <param name="element">the element to cache</param>
         /// <returns>
-        /// true when the element was added; false when its identifier is null/empty or already present
+        /// true when the element can be looked up; false when its identifier is null/empty or already present,
+        /// and it is only one of the <see cref="AllElements"/>
         /// </returns>
         bool TryAdd(IAurigaElement element);
 
@@ -51,7 +61,7 @@ namespace Auriga.Xmi.Core.Cache
 
         /// <summary>
         /// Determines whether more than one element was registered under the supplied document-scoped key, of
-        /// which only the first is in the cache.
+        /// which only the first can be looked up.
         /// </summary>
         /// <param name="key">the document-scoped key (<c>documentName#id</c>)</param>
         /// <returns>true when the key is a duplicate; a cache that does not keep track of this returns false</returns>

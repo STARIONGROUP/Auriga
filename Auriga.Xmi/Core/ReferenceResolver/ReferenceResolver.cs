@@ -59,9 +59,10 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         }
 
         /// <summary>
-        /// Resolves every deferred single- and multi-valued reference of every element in the cache,
-        /// returning the references that could not be resolved (dangling references) so the caller can
-        /// report them without the load being aborted by the first one.
+        /// Resolves every deferred single- and multi-valued reference of every element that was read, also of
+        /// one without an identifier or with the identifier of an earlier element, returning the references
+        /// that could not be resolved (dangling references) so the caller can report them without the load
+        /// being aborted by the first one.
         /// </summary>
         /// <param name="cache">the cache holding all instantiated elements</param>
         /// <returns>the dangling references; empty when every reference resolved</returns>
@@ -74,7 +75,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
 
             var pass = new ResolutionPass(cache);
 
-            foreach (var element in cache.Values)
+            foreach (var element in cache.AllElements)
             {
                 this.ResolveSingleValued(pass, element);
                 this.ResolveMultiValued(pass, element);
