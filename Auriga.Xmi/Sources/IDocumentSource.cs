@@ -12,6 +12,8 @@ namespace Auriga.Xmi.Sources
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// Where the readers find the documents of a model: the main document, its fragments, the
@@ -91,6 +93,22 @@ namespace Auriga.Xmi.Sources
         /// <returns>the stream</returns>
         /// <exception cref="FileNotFoundException">thrown when no document exists at the path</exception>
         Stream OpenRead(string path);
+
+        /// <summary>
+        /// Opens the document at an absolute path for asynchronous reading. The caller disposes the stream.
+        /// An implementation that does not have this method opens the document with <see cref="OpenRead"/>;
+        /// whether reading it then blocks a thread depends on the stream.
+        /// </summary>
+        /// <param name="path">the absolute path</param>
+        /// <param name="cancellationToken">the token that cancels the opening</param>
+        /// <returns>a task that completes with the stream</returns>
+        /// <exception cref="FileNotFoundException">thrown when no document exists at the path</exception>
+        Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(this.OpenRead(path));
+        }
 
         /// <summary>
         /// Gets the absolute paths of the documents directly in a directory.

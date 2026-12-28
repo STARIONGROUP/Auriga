@@ -9,11 +9,13 @@
 
 namespace Auriga.Xmi
 {
-    using Auriga.Core;
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
 
+    using Auriga.Core;
     using Auriga.Xmi.Core.Readers;
     using Auriga.Xmi.Core.ReferenceResolver;
     using Auriga.Xmi.Sources;
@@ -135,6 +137,41 @@ namespace Auriga.Xmi
             }
 
             return new CapellaProject(scope.BuildCapellaModelLoader().Load(source, path));
+        }
+
+        /// <summary>
+        /// Loads the Capella project at <paramref name="path"/> and wraps it, as
+        /// <see cref="Load(string, ILoggerFactory)"/> does, asynchronously.
+        /// </summary>
+        /// <param name="path">the semantic model file path, or the project directory path</param>
+        /// <param name="loggerFactory">the logger factory the loader and reader log through, or <c>null</c></param>
+        /// <param name="cancellationToken">the token that cancels the load</param>
+        /// <returns>a task that completes with the wrapped, fully resolved project</returns>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        public static Task<CapellaProject> LoadAsync(string path, ILoggerFactory? loggerFactory = null, CancellationToken cancellationToken = default)
+        {
+            return LoadAsync(FileSystemDocumentSource.Instance, path, loggerFactory, cancellationToken);
+        }
+
+        /// <summary>
+        /// Loads a Capella project from a document source and wraps it, as
+        /// <see cref="Load(IDocumentSource, string, ILoggerFactory)"/> does, asynchronously.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the semantic model file path, or the project directory path, in the source</param>
+        /// <param name="loggerFactory">the logger factory, or <c>null</c> to disable logging</param>
+        /// <param name="cancellationToken">the token that cancels the load</param>
+        /// <returns>a task that completes with the wrapped project</returns>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        public static async Task<CapellaProject> LoadAsync(IDocumentSource source, string path, ILoggerFactory? loggerFactory = null, CancellationToken cancellationToken = default)
+        {
+            using var scope = XmiReaderBuilder.Create();
+            if (loggerFactory != null)
+            {
+                scope.WithLogger(loggerFactory);
+            }
+
+            return new CapellaProject(await scope.BuildCapellaModelLoader().LoadAsync(source, path, cancellationToken).ConfigureAwait(false));
         }
 
         /// <summary>

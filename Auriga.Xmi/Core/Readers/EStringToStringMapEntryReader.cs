@@ -10,6 +10,8 @@
 namespace Auriga.Xmi.Core.Readers
 {
     using System;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml;
 
     using Auriga.Core;
@@ -24,7 +26,7 @@ namespace Auriga.Xmi.Core.Readers
     /// no vendored metamodel package, so every generated reader facade routes its type key here
     /// instead of to a generated per-type reader.
     /// </summary>
-    public sealed class EStringToStringMapEntryReader : XmiElementReader
+    public sealed class EStringToStringMapEntryReader : XmiElementReader, IXmiElementReader<IEStringToStringMapEntry>, IXmiElementAsyncReader
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="EStringToStringMapEntryReader"/> class.
@@ -50,20 +52,7 @@ namespace Auriga.Xmi.Core.Readers
         /// <returns>the populated <see cref="IEStringToStringMapEntry"/></returns>
         public IEStringToStringMapEntry Read(XmlReader xmlReader, string documentName, string namespaceUri)
         {
-            if (xmlReader == null)
-            {
-                throw new ArgumentNullException(nameof(xmlReader));
-            }
-
-            if (string.IsNullOrEmpty(documentName))
-            {
-                throw new ArgumentException("The document name is required.", nameof(documentName));
-            }
-
-            if (string.IsNullOrEmpty(namespaceUri))
-            {
-                throw new ArgumentException("The namespace URI is required.", nameof(namespaceUri));
-            }
+            CheckReadArguments(xmlReader, documentName, namespaceUri);
 
             var poco = new EStringToStringMapEntry();
 
@@ -71,22 +60,7 @@ namespace Auriga.Xmi.Core.Readers
 
             if (xmlReader.MoveToContent() == XmlNodeType.Element)
             {
-                this.Logger.LogTrace("reading EStringToStringMapEntry at line:position {LineNumber}:{LinePosition}", xmlLineInfo?.LineNumber, xmlLineInfo?.LinePosition);
-
-                if (!string.IsNullOrEmpty(xmlReader.NamespaceURI))
-                {
-                    namespaceUri = xmlReader.NamespaceURI;
-                }
-
-                poco.XsiType = xmlReader.GetAttribute("type", XsiNamespace);
-                poco.XmiNamespaceUri = namespaceUri;
-
-                poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
-                poco.SourceDocument = documentName;
-                poco.Key = xmlReader.GetAttribute("key");
-                poco.Value = xmlReader.GetAttribute("value");
-
-                this.RegisterElement(poco, xmlLineInfo);
+                namespaceUri = this.ReadStartTag(poco, xmlReader, documentName, namespaceUri, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -111,6 +85,82 @@ namespace Auriga.Xmi.Core.Readers
             }
 
             return poco;
+        }
+
+        /// <summary>
+        /// Reads an <c>EStringToStringMapEntry</c> as <see cref="Read"/> does, asynchronously.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element, created with <see cref="XmlReaderSettings.Async"/></param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the populated <see cref="IEStringToStringMapEntry"/></returns>
+        public async Task<IAurigaElement> ReadAsync(XmlReader xmlReader, string documentName, string namespaceUri, CancellationToken cancellationToken = default)
+        {
+            CheckReadArguments(xmlReader, documentName, namespaceUri);
+
+            var poco = new EStringToStringMapEntry();
+
+            var xmlLineInfo = xmlReader as IXmlLineInfo;
+
+            if (await xmlReader.MoveToContentAsync().ConfigureAwait(false) == XmlNodeType.Element)
+            {
+                namespaceUri = this.ReadStartTag(poco, xmlReader, documentName, namespaceUri, xmlLineInfo);
+
+                if (!xmlReader.IsEmptyElement)
+                {
+                    var depth = xmlReader.Depth;
+
+                    while (await MoveToNextChildElementAsync(xmlReader, depth, isOnNextNode: false, cancellationToken).ConfigureAwait(false))
+                    {
+                        if (this.XmiReaderSettings.UseStrictReading)
+                        {
+                            throw new NotSupportedException($"EStringToStringMapEntryReader: {xmlReader.LocalName} at line:position {xmlLineInfo?.LineNumber}:{xmlLineInfo?.LinePosition}");
+                        }
+
+                        this.Logger.LogWarning("Not supported by EStringToStringMapEntryReader: the '{LocalName}' element at line:position {LineNumber}:{LinePosition} is not part of the metamodel and was skipped", xmlReader.LocalName, xmlLineInfo?.LineNumber ?? -1, xmlLineInfo?.LinePosition ?? -1);
+                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                    }
+                }
+            }
+            else
+            {
+                this.Logger.LogWarning("Expected an element to read EStringToStringMapEntry but found {NodeType} at line {Line}:{Position}", xmlReader.NodeType, xmlLineInfo?.LineNumber ?? -1, xmlLineInfo?.LinePosition ?? -1);
+            }
+
+            return poco;
+        }
+
+        /// <summary>
+        /// Reads what the start tag of the element at the cursor holds, its identity and its attributes, and
+        /// registers the element.
+        /// </summary>
+        /// <param name="poco">the element that is being read</param>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="xmlLineInfo">the line info of the element being read, when available</param>
+        /// <returns>the namespace URI in scope for the children of the element</returns>
+        private string ReadStartTag(EStringToStringMapEntry poco, XmlReader xmlReader, string documentName, string namespaceUri, IXmlLineInfo? xmlLineInfo)
+        {
+            this.Logger.LogTrace("reading EStringToStringMapEntry at line:position {LineNumber}:{LinePosition}", xmlLineInfo?.LineNumber, xmlLineInfo?.LinePosition);
+
+            if (!string.IsNullOrEmpty(xmlReader.NamespaceURI))
+            {
+                namespaceUri = xmlReader.NamespaceURI;
+            }
+
+            poco.XsiType = xmlReader.GetAttribute("type", XsiNamespace);
+            poco.XmiNamespaceUri = namespaceUri;
+
+            poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
+            poco.SourceDocument = documentName;
+            poco.Key = xmlReader.GetAttribute("key");
+            poco.Value = xmlReader.GetAttribute("value");
+
+            this.RegisterElement(poco, xmlLineInfo);
+
+            return namespaceUri;
         }
     }
 }

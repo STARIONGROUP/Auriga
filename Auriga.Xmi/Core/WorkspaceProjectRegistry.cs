@@ -12,6 +12,8 @@ namespace Auriga.Xmi.Core
     using System;
     using System.Collections.Generic;
     using System.IO;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml.Linq;
 
     using Auriga.Xmi.Sources;
@@ -230,14 +232,22 @@ namespace Auriga.Xmi.Core
         /// <returns>true when a project with the name is known</returns>
         private bool TryGetProjectDirectory(string projectName, out string projectDirectory)
         {
-            var registered = this.source is FileSystemDocumentSource ? this.explicitProjectsOnDisk : this.explicitProjects;
-            if (registered.TryGetValue(projectName, out projectDirectory))
+            if (this.QueryRegisteredProjects().TryGetValue(projectName, out projectDirectory))
             {
                 return true;
             }
 
             this.EnsureSiblingsScanned();
             return this.scannedProjects.TryGetValue(projectName, out projectDirectory);
+        }
+
+        /// <summary>
+        /// Gets the projects that were registered, with the folders that apply to the current source.
+        /// </summary>
+        /// <returns>the folders by declared project name</returns>
+        private Dictionary<string, string> QueryRegisteredProjects()
+        {
+            return this.source is FileSystemDocumentSource ? this.explicitProjectsOnDisk : this.explicitProjects;
         }
 
         /// <summary>
@@ -271,31 +281,69 @@ namespace Auriga.Xmi.Core
 
             this.scanned = true;
 
+            foreach (var directory in this.FindSiblingDirectories())
+            {
+                this.ScanSiblingProject(directory);
+            }
+        }
+
+        /// <summary>
+        /// Tells whether resolving a reference needs a scan of the sibling folders that was not done yet: it
+        /// points into another project, and that project is not registered.
+        /// </summary>
+        /// <param name="reference">the reference, as it was collected</param>
+        /// <returns>true when <see cref="ScanSiblingsAsync"/> has to come first in an asynchronous read</returns>
+        internal bool NeedsSiblingScan(string reference)
+        {
+            return !this.scanned
+                && HrefReference.TryParsePlatformResource(HrefReference.Parse(reference).DocumentPath, out var projectName, out _)
+                && !this.QueryRegisteredProjects().ContainsKey(projectName);
+        }
+
+        /// <summary>
+        /// Scans the sibling folders of the anchor as the first lookup of a library reference otherwise does,
+        /// but asynchronously. A scan that is cancelled is done again the next time.
+        /// </summary>
+        /// <param name="cancellationToken">the token that cancels the scan</param>
+        /// <returns>a task that completes when the folders are scanned</returns>
+        internal async Task ScanSiblingsAsync(CancellationToken cancellationToken)
+        {
+            this.scannedProjects.Clear();
+
+            foreach (var directory in this.FindSiblingDirectories())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                await this.ScanSiblingProjectAsync(directory, cancellationToken).ConfigureAwait(false);
+            }
+
+            this.scanned = true;
+        }
+
+        /// <summary>
+        /// Gets the folders beside the anchor.
+        /// </summary>
+        /// <returns>the folders; none when there is no anchor, or they cannot be listed</returns>
+        private IEnumerable<string> FindSiblingDirectories()
+        {
             if (string.IsNullOrEmpty(this.anchorDirectory))
             {
-                return;
+                return Array.Empty<string>();
             }
 
             var workspaceRoot = this.source.GetDirectoryName(this.anchorDirectory);
             if (string.IsNullOrEmpty(workspaceRoot) || !this.source.DirectoryExists(workspaceRoot!))
             {
-                return;
+                return Array.Empty<string>();
             }
 
-            IEnumerable<string> siblingDirectories;
             try
             {
-                siblingDirectories = this.source.EnumerateDirectories(workspaceRoot!);
+                return this.source.EnumerateDirectories(workspaceRoot!);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
                 this.logger.LogWarning(exception, "Could not enumerate workspace projects under {Workspace}", workspaceRoot);
-                return;
-            }
-
-            foreach (var directory in siblingDirectories)
-            {
-                this.ScanSiblingProject(directory);
+                return Array.Empty<string>();
             }
         }
 
@@ -313,17 +361,52 @@ namespace Auriga.Xmi.Core
                 return;
             }
 
-            string? declaredName;
             try
             {
                 using var stream = this.source.OpenRead(descriptor);
-                declaredName = XDocument.Load(stream).Root?.Element("name")?.Value.Trim();
+                this.AddScannedProject(directory, XDocument.Load(stream));
             }
             catch (Exception exception) when (exception is IOException or System.Xml.XmlException)
             {
                 this.logger.LogWarning(exception, "Could not read the project descriptor {Descriptor}", descriptor);
+            }
+        }
+
+        /// <summary>
+        /// Reads the declared name from a sibling folder's <c>.project</c> file as
+        /// <see cref="ScanSiblingProject"/> does, asynchronously.
+        /// </summary>
+        /// <param name="directory">the sibling folder to inspect</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes when the folder is inspected</returns>
+        private async Task ScanSiblingProjectAsync(string directory, CancellationToken cancellationToken)
+        {
+            var descriptor = this.source.Combine(directory, ProjectDescriptionFileName);
+            if (!this.source.FileExists(descriptor))
+            {
                 return;
             }
+
+            try
+            {
+                var stream = await this.source.OpenReadAsync(descriptor, cancellationToken).ConfigureAwait(false);
+                await using var closeStream = stream.ConfigureAwait(false);
+                this.AddScannedProject(directory, await XDocument.LoadAsync(stream, LoadOptions.None, cancellationToken).ConfigureAwait(false));
+            }
+            catch (Exception exception) when (exception is IOException or System.Xml.XmlException)
+            {
+                this.logger.LogWarning(exception, "Could not read the project descriptor {Descriptor}", descriptor);
+            }
+        }
+
+        /// <summary>
+        /// Records the folder of a sibling project under the name its descriptor declares.
+        /// </summary>
+        /// <param name="directory">the folder of the project</param>
+        /// <param name="descriptor">its <c>.project</c> file</param>
+        private void AddScannedProject(string directory, XDocument descriptor)
+        {
+            var declaredName = descriptor.Root?.Element("name")?.Value.Trim();
 
             if (string.IsNullOrEmpty(declaredName))
             {

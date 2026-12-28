@@ -34,6 +34,22 @@ namespace Auriga.CodeGenerator.Helpers
         private const string XsiNamespace = "http://www.w3.org/2001/XMLSchema-instance";
 
         /// <summary>
+        /// The calls that move the reader on in the generated <c>Read</c> method.
+        /// </summary>
+        private static readonly ReadCalls SynchronousReads = new(
+            "SkipElement(xmlReader)",
+            "ReadElementText(xmlReader)",
+            "this.Facade.QueryElement(xmlReader, documentName, namespaceUri)");
+
+        /// <summary>
+        /// The calls that move the reader on in the generated <c>ReadAsync</c> method.
+        /// </summary>
+        private static readonly ReadCalls AsynchronousReads = new(
+            "await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false)",
+            "await ReadElementTextAsync(xmlReader, cancellationToken).ConfigureAwait(false)",
+            "await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false)");
+
+        /// <summary>
         /// Registers the <see cref="XmiReaderHelper"/> helpers with the supplied HandleBars context.
         /// </summary>
         /// <param name="handlebars">the HandleBars context</param>
@@ -58,7 +74,10 @@ namespace Auriga.CodeGenerator.Helpers
                 writer.WriteSafeString(AttributeRead((EStructuralFeature)arguments[0]!)));
 
             handlebars.RegisterHelper("ElementCase", (writer, _, arguments) =>
-                writer.WriteSafeString(ElementCase((EStructuralFeature)arguments[0]!)));
+                writer.WriteSafeString(ElementCase((EStructuralFeature)arguments[0]!, SynchronousReads)));
+
+            handlebars.RegisterHelper("ElementCaseAsync", (writer, _, arguments) =>
+                writer.WriteSafeString(ElementCase((EStructuralFeature)arguments[0]!, AsynchronousReads)));
 
             handlebars.RegisterHelper("FacadeEntry", (writer, _, arguments) =>
                 writer.WriteSafeString(FacadeEntry((EClass)arguments[0]!)));
@@ -115,7 +134,7 @@ namespace Auriga.CodeGenerator.Helpers
         {
             var key = $"{eClass.EPackage.Name}:{eClass.Name}";
             var readerType = ReaderNamespace(eClass) + "." + ReaderClassName(eClass);
-            return $"[\"{key}\"] = (xmlReader, documentName, namespaceUri) => new {readerType}(this.cache, this, this.settings, this.loggerFactory).Read(xmlReader, documentName, namespaceUri),";
+            return $"[\"{key}\"] = () => new {readerType}(this.cache, this, this.settings, this.loggerFactory),";
         }
 
         private static string RegistryEntry(EPackage package)
@@ -193,7 +212,7 @@ namespace Auriga.CodeGenerator.Helpers
         /// The indentation (in spaces) at which an attribute-read statement is injected in the reader
         /// template — the first line is indented by the template, the rest by <see cref="Block"/>.
         /// </summary>
-        private const int AttributeIndent = 16;
+        private const int AttributeIndent = 12;
 
         /// <summary>
         /// The indentation (in spaces) at which a <c>switch</c> element-case is injected.
@@ -355,7 +374,7 @@ namespace Auriga.CodeGenerator.Helpers
             return $"this.HandleInvalidValue(poco, \"{xmlName}\", {text}, \"{expectedType}\", {lineInfo});";
         }
 
-        private static string ElementCase(EStructuralFeature feature)
+        private static string ElementCase(EStructuralFeature feature, ReadCalls calls)
         {
             var propertyName = MemberName(feature);
             var xmlName = XmlNames.XmlName(feature);
@@ -364,7 +383,7 @@ namespace Auriga.CodeGenerator.Helpers
 
             if (IsMultiValuedSimpleAttribute(feature))
             {
-                return SimpleAttributeElementCase(feature, propertyName, xmlName);
+                return SimpleAttributeElementCase(feature, propertyName, xmlName, calls);
             }
 
             var elementType = containment ? CSharpType.ContainmentElementType(feature) : CSharpType.BaseType(feature.EType);
@@ -388,7 +407,7 @@ namespace Auriga.CodeGenerator.Helpers
                     (true, false) => $"        this.CollectMultiValueProxy(poco, \"{propertyName}\", href, xmlReader);",
                     _ => $"        this.CollectSingleValueProxy(poco, \"{propertyName}\", href, xmlReader);",
                 },
-                "        SkipElement(xmlReader);",
+                $"        {calls.SkipElement};",
                 "    }",
                 "    else",
                 "    {",
@@ -401,15 +420,15 @@ namespace Auriga.CodeGenerator.Helpers
                     lines.Add($"        CollectExplicitlyEmptyReference(poco, \"{propertyName}\", xmlReader);");
                 }
 
-                lines.Add("        SkipElement(xmlReader);");
+                lines.Add($"        {calls.SkipElement};");
             }
             else if (collection)
             {
-                lines.Add($"        poco.{propertyName}.Add(({elementType})this.Facade.QueryElement(xmlReader, documentName, namespaceUri));");
+                lines.Add($"        poco.{propertyName}.Add(({elementType}){calls.QueryElement});");
             }
             else
             {
-                lines.Add($"        poco.{propertyName} = ({elementType})this.Facade.QueryElement(xmlReader, documentName, namespaceUri);");
+                lines.Add($"        poco.{propertyName} = ({elementType}){calls.QueryElement};");
             }
 
             lines.Add("    }");
@@ -455,7 +474,7 @@ namespace Auriga.CodeGenerator.Helpers
         /// property cannot hold, so it is ignored. The text is read through <c>ReadElementText</c> so the cursor is left on
         /// the end tag, letting the enclosing loop reach the next sibling occurrence.
         /// </summary>
-        private static string SimpleAttributeElementCase(EStructuralFeature feature, string propertyName, string xmlName)
+        private static string SimpleAttributeElementCase(EStructuralFeature feature, string propertyName, string xmlName, ReadCalls calls)
         {
             if (feature.EType is EEnum eEnum)
             {
@@ -465,7 +484,7 @@ namespace Auriga.CodeGenerator.Helpers
                     "{",
                     "    var place = new ElementLineInfo(xmlLineInfo);",
                     "    var isNil = IsNil(xmlReader);",
-                    "    var text = ReadElementText(xmlReader);",
+                    $"    var text = {calls.ReadElementText};",
                     $"    if ({TryParse(eEnum)}(text.AsSpan(), out var parsed))",
                     "    {",
                     $"        poco.{propertyName}.Add(parsed);",
@@ -485,7 +504,7 @@ namespace Auriga.CodeGenerator.Helpers
                     ElementCaseIndent,
                     $"case \"{xmlName}\":",
                     "{",
-                    $"    poco.{propertyName}.Add(ReadElementText(xmlReader));",
+                    $"    poco.{propertyName}.Add({calls.ReadElementText});",
                     string.Empty,
                     "    break;",
                     "}");
@@ -499,7 +518,7 @@ namespace Auriga.CodeGenerator.Helpers
                 "{",
                 "    var place = new ElementLineInfo(xmlLineInfo);",
                 "    var isNil = IsNil(xmlReader);",
-                "    var text = ReadElementText(xmlReader);",
+                $"    var text = {calls.ReadElementText};",
                 $"    if ({PrimitiveParse(baseType, "text")})",
                 "    {",
                 $"        poco.{propertyName}.Add(parsed);",
@@ -570,5 +589,14 @@ namespace Auriga.CodeGenerator.Helpers
         {
             return ReservedMembers.Contains(CSharpNaming.Capitalize(feature.Name));
         }
+
+        /// <summary>
+        /// The expressions a generated method uses to read a child element. They are all that differs
+        /// between the synchronous and the asynchronous handling of a child element.
+        /// </summary>
+        /// <param name="SkipElement">skips the child element</param>
+        /// <param name="ReadElementText">reads the text of the child element</param>
+        /// <param name="QueryElement">reads the child element as a contained element</param>
+        private sealed record ReadCalls(string SkipElement, string ReadElementText, string QueryElement);
     }
 }

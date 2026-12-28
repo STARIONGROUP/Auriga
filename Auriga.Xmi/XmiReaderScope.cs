@@ -9,6 +9,8 @@
 
 namespace Auriga.Xmi
 {
+    using System;
+
     using Autofac;
 
     using Auriga.Xmi.Core;
@@ -38,10 +40,10 @@ namespace Auriga.Xmi
     {
         /// <summary>
         /// The container built lazily from <see cref="ContainerBuilder"/> on the first
-        /// <see cref="BeginScope"/> call; further fluent registrations are rejected by Autofac after
-        /// this point.
+        /// <see cref="BeginScope"/> call, by one thread when several make that call; further fluent
+        /// registrations are rejected by Autofac after this point.
         /// </summary>
-        private IContainer? container;
+        private readonly Lazy<IContainer> container;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="XmiReaderScope"/> class, declaring the default
@@ -55,6 +57,8 @@ namespace Auriga.Xmi
         /// </summary>
         internal XmiReaderScope()
         {
+            this.container = new Lazy<IContainer>(() => this.ContainerBuilder.Build());
+
             // Overridable defaults (the last registration for a service wins in Autofac).
             this.ContainerBuilder.RegisterType<XmiReaderSettings>().As<IXmiReaderSettings>().InstancePerLifetimeScope();
             this.ContainerBuilder.RegisterInstance(NullLoggerFactory.Instance).As<ILoggerFactory>().ExternallyOwned();
@@ -158,9 +162,7 @@ namespace Auriga.Xmi
         /// <returns>a new child lifetime scope to resolve a service from</returns>
         internal ILifetimeScope BeginScope()
         {
-            this.container ??= this.ContainerBuilder.Build();
-
-            return this.container.BeginLifetimeScope();
+            return this.container.Value.BeginLifetimeScope();
         }
 
         /// <summary>
@@ -169,7 +171,10 @@ namespace Auriga.Xmi
         /// </summary>
         public void Dispose()
         {
-            this.container?.Dispose();
+            if (this.container.IsValueCreated)
+            {
+                this.container.Value.Dispose();
+            }
         }
     }
 }

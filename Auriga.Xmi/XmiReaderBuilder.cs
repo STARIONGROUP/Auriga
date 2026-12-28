@@ -64,6 +64,17 @@ namespace Auriga.Xmi
             var settings = new XmiReaderSettings();
             configure(settings);
 
+            return scope.WithSettings(settings);
+        }
+
+        /// <summary>
+        /// Registers the settings of the readers on the scope, replacing the default settings.
+        /// </summary>
+        /// <param name="scope">the scope to register the settings on</param>
+        /// <param name="settings">the settings</param>
+        /// <returns>the same scope, for chaining</returns>
+        internal static XmiReaderScope WithSettings(this XmiReaderScope scope, IXmiReaderSettings settings)
+        {
             scope.ContainerBuilder.RegisterInstance(settings).As<IXmiReaderSettings>().ExternallyOwned();
             return scope;
         }

@@ -303,7 +303,13 @@ namespace Auriga.Xmi.Tests
 
         private static string? LoadRootId(System.IO.Compression.ZipArchive archive)
         {
-            return XmiReaderBuilder.Create().BuildCapellaModelLoader().Load(new ZipDocumentSource(archive), "/").Root.Id;
+            var source = new ZipDocumentSource(archive);
+            var rootId = XmiReaderBuilder.Create().BuildCapellaModelLoader().Load(source, "/").Root.Id;
+            var asyncResult = XmiReaderBuilder.Create().BuildCapellaModelLoader().LoadAsync(new AsyncOnlyDocumentSource(source), "/").GetAwaiter().GetResult();
+
+            Assert.That(asyncResult.Root.Id, Is.EqualTo(rootId), "the asynchronous load finds the same main model");
+
+            return rootId;
         }
 
         private static string Model(string kind, string id, string content = "")

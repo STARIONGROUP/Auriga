@@ -11,6 +11,8 @@ namespace Auriga.Samples
 {
     using System.IO;
     using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     using Auriga.Reporting.Drawing;
     using Auriga.Reporting.Generators;
@@ -60,6 +62,19 @@ namespace Auriga.Samples
             // 4) Write the (possibly modified) model back to disk — the fragment layout is preserved.
             var writer = XmiWriterBuilder.Create().Build();
             writer.Write(project.Project!, "out/In-Flight Entertainment System.capella");
+        }
+
+        /// <summary>
+        /// Loads a project asynchronously, with a loader from a factory.
+        /// </summary>
+        /// <param name="cancellationToken">stops the read when it is cancelled</param>
+        /// <returns>a task that is completed when the project is loaded</returns>
+        public static async Task LoadAsynchronously(CancellationToken cancellationToken)
+        {
+            using var factory = new XmiReaderFactory();
+
+            // Cancelling the token stops the read with an OperationCanceledException.
+            var model = await factory.CreateCapellaModelLoader().LoadAsync("In-Flight Entertainment System", cancellationToken);
         }
 
         /// <summary>
