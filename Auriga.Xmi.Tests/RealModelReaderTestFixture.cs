@@ -21,8 +21,8 @@ namespace Auriga.Xmi.Tests
 
     /// <summary>
     /// Exercises the <see cref="XmiReader"/> against the real, non-trivial Capella models in
-    /// <c>TestData</c> (the coffee-machine demo, the In-Flight Entertainment System, and the fragmented
-    /// system model). These stress the reader far beyond the minimal fixture: every identified element
+    /// <c>TestData</c> (the coffee-machine demo, the In-Flight Entertainment System, the Hubble Space
+    /// Telescope, and the fragmented system model). These stress the reader far beyond the minimal fixture: every identified element
     /// must load into a typed object and the vast majority of intra-file cross-references must resolve.
     /// </summary>
     [TestFixture]
@@ -31,6 +31,7 @@ namespace Auriga.Xmi.Tests
         [Test]
         [TestCase("coffee-machine-demo.capella")]
         [TestCase("in-flight-entertainment-system.capella")]
+        [TestCase("hubble-space-telescope/HUBBLE Space Telescope.capella")]
         public void Verify_that_every_element_of_a_single_file_model_is_read(string fileName)
         {
             var path = ModelPath(fileName);
@@ -50,6 +51,7 @@ namespace Auriga.Xmi.Tests
         [Test]
         [TestCase("coffee-machine-demo.capella")]
         [TestCase("in-flight-entertainment-system.capella")]
+        [TestCase("hubble-space-telescope/HUBBLE Space Telescope.capella")]
         public void Verify_that_intra_file_references_resolve(string fileName)
         {
             var result = XmiReaderBuilder.Create().Build().Read(ModelPath(fileName));

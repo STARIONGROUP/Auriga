@@ -23,7 +23,7 @@ namespace Auriga.Reporting.Tests
     /// Exports every diagram of every readable fixture model to SVG and to PNG beside it, through
     /// the one call a consumer makes — <see cref="IDiagramReportGenerator.Generate"/> — so this
     /// fixture is both the visual acceptance check and the end-to-end test of the generator over
-    /// four real models. The output lands under <c>diagram-exports/&lt;model&gt;/</c> in the test
+    /// five real models. The output lands under <c>diagram-exports/&lt;model&gt;/</c> in the test
     /// work directory, one folder per model and one pair of files per diagram named after the
     /// diagram's Capella name, so the rendered diagrams can be compared side-by-side with the same
     /// diagrams opened in Capella. The PNG is what makes that check quick: it opens in any viewer
@@ -50,6 +50,7 @@ namespace Auriga.Reporting.Tests
         [TestCase("Crowd_Surveillance_System_in_DARC.aird", "crowd-surveillance-system-in-darc")]
         [TestCase("In-Flight Entertainment System.aird", "in-flight-entertainment-system")]
         [TestCase("fragmented-sysmodel/sysmodel.aird", "fragmented-sysmodel")]
+        [TestCase("hubble-space-telescope/HUBBLE Space Telescope.aird", "hubble-space-telescope")]
         public void Verify_that_every_diagram_of_the_model_exports_to_svg_and_png(string airdFile, string modelFolder)
         {
             var aird = new FileInfo(Path.Combine(TestContext.CurrentContext.TestDirectory, "TestData", airdFile));

@@ -106,8 +106,9 @@ THIRD-PARTY SAMPLE MODELS (TEST FIXTURES)
 The TestData directory contains Capella sample models redistributed as test
 fixtures. These are NOT covered by the Apache License above; each remains under
 the license listed below, a copy of which is included in the corresponding
-fixture directory. Per-fixture provenance, including upstream commit or release
-tags, is recorded in TestData/README.md. The minimal/ and library-workspace/
+fixture directory. The exception is item 12, whose source states no license.
+Per-fixture provenance, including upstream commit or release tags, is recorded
+in TestData/README.md. The minimal/ and library-workspace/
 fixtures are not third-party content: they were authored for this repository
 and are Apache-2.0 like the rest of it.
 
@@ -162,6 +163,15 @@ included in any distributed Auriga package.
            REUSE sidecars)
     SPDX-License-Identifier: Apache-2.0
     License text: TestData/coffee-machine/LICENSE-Apache-2.0.txt
+
+12. HUBBLE Space Telescope sample model
+    Source: https://github.com/DROUINRemy/hubble-capella-sample
+            (commit 184c3de)
+    Author: Remy Drouin
+    Files: TestData/hubble-space-telescope
+    License: none stated. The model is publicly available in the source
+             repository, which has no license. See
+             TestData/hubble-space-telescope/ATTRIBUTION.txt
 
 Copyright of these fixtures remains with the respective authors or their
 employers; consult the source repositories listed above for authorship

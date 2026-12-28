@@ -133,6 +133,7 @@ namespace Auriga.Xmi.Tests.Diagram
         {
             "coffee-machine-demo.aird",
             "Crowd_Surveillance_System_in_DARC.aird",
+            "HUBBLE Space Telescope.aird",
             "In-Flight Entertainment System.aird",
             "Level Crossing Traffic Control.aird",
             "sysmodel.aird",

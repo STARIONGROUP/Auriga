@@ -2,7 +2,7 @@
 
 **Issue:** [#4](https://github.com/STARIONGROUP/Auriga/issues/4)
 
-Capella model fixtures for reader, writer, and round-trip tests. Layout follows the EcoreNetto/uml4net `TestData` convention: one directory per fixture, each with its license text and the provenance recorded here.
+Capella model fixtures for reader, writer, and round-trip tests. Layout follows the EcoreNetto/uml4net `TestData` convention: one directory per fixture, each with its license text and the provenance recorded here. The one fixture without a license is [`hubble-space-telescope/`](hubble-space-telescope), see below.
 
 Each obtained fixture is committed as the **complete Capella project set**: semantic files (`.capella`/`.melodymodeller`, `.capellafragment`), the `.aird`/`.airdfragment` representation files, the `.afm`/`.project` sidecars, and any referenced image resources. The `.aird`/`.airdfragment` diagram files are read into the Sirius object model (issue #64) and written back with a semantic round-trip regression (issue #60), and are also kept so the fixtures open unmodified in the Capella tool. Note that the Level Crossing Traffic Control `.aird` is ~37 MB and the In-Flight Entertainment System `.aird` ~20 MB; the Level Crossing `.aird` carries an illegal raw `U+001A` control character, so the `.aird` round-trip suite skips it as un-parseable XML.
 
@@ -18,6 +18,7 @@ Each obtained fixture is committed as the **complete Capella project set**: sema
 | [`aida-single-model/`](aida-single-model) | 7.0.0 nsURIs | **CC BY-SA 4.0** | IRT Saint Exupéry AIDA study case, monolithic; the only fixture loading the **Requirements**, **CapellaRequirements** and **Basic Requirement** viewpoints at once; largest `.aird` here (~81 MB) |
 | [`aida-split-models/`](aida-split-models) | 7.0.0 nsURIs | **CC BY-SA 4.0** | Same study case split into six independent projects (extended-enterprise context); one project's `.project` name differs from its folder name |
 | [`capella-library-chain/`](capella-library-chain) | 7.0.0 nsURIs; the library it references 5.0.0 | EPL-2.0 | Capella test models: a **library** that references another library through a `libraries:LibraryReference`; the project-header fixture |
+| [`hubble-space-telescope/`](hubble-space-telescope) | 7.0.0 nsURIs | **None stated** | Publicly available sample by Rémy Drouin; small model with 27 diagrams across four of the Arcadia layers |
 
 ## minimal/
 
@@ -116,3 +117,10 @@ Two library projects from the Capella test suite, [eclipse-capella/capella](http
 - `sysmodelLibrary_Sub/` — a `capellamodeller:Library` whose `ModelInformation` carries one `LibraryReference`, written the way Capella writes it: `library="libraries:ModelInformation ../sysmodelLibrary_Super/sysmodelLibrary_Super.capella#ce38da41-…"` with `accessPolicy="readAndWrite"`. It is the fixture of a library, and of a model that references a library.
 - `sysmodelLibrary_Super/` — the referenced library. Its model is the legacy `sysmodelLibrary_Super.melodymodeller` (5.0.0 nsURIs, with a `Capella_Version_1.4.0` comment); its `sysmodelLibrary_Super.capella` is an empty `xmi:XMI` document, so the reference above does not resolve to an element. That is how the upstream test suite ships it.
 
+## hubble-space-telescope/
+
+The HUBBLE Space Telescope sample model by **Rémy Drouin**, from [DROUINRemy/hubble-capella-sample](https://github.com/DROUINRemy/hubble-capella-sample) (commit `184c3de`), for issue [#120](https://github.com/STARIONGROUP/Auriga/issues/120).
+
+**The model is publicly available, but its repository states no license.** The Apache-2.0 license of Auriga does not apply to it, and the copyright remains with the author. It is included unmodified, as a test fixture only; see [`ATTRIBUTION.txt`](hubble-space-telescope/ATTRIBUTION.txt).
+
+Three files: `HUBBLE Space Telescope.capella` (0.2 MB), `.aird` (1.7 MB) and `.afm`. The upstream repository has no `.project` file, so Capella cannot import the folder as an existing project. The model uses only the core Capella viewpoint, has no fragments or libraries, and holds 27 diagrams.

@@ -71,6 +71,14 @@
             <Link>TestData\fragmented-sysmodel\fragments\%(Filename)%(Extension)</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
+        <None Include="..\TestData\hubble-space-telescope\HUBBLE Space Telescope.capella">
+            <Link>TestData\hubble-space-telescope\HUBBLE Space Telescope.capella</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Include="..\TestData\hubble-space-telescope\HUBBLE Space Telescope.aird">
+            <Link>TestData\hubble-space-telescope\HUBBLE Space Telescope.aird</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
         <None Include="..\TestData\aida-single-model\AIDA.capella">
             <Link>TestData\aida-single-model\AIDA.capella</Link>
             <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

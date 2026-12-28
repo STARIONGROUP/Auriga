@@ -1,0 +1,16 @@
+HUBBLE Space Telescope Capella sample model
+
+Author:  Rémy Drouin
+Source:  https://github.com/DROUINRemy/hubble-capella-sample
+         commit 184c3dec5f9eda94aed4ea52a7eeaa4efbf1d692 (2024-11-21)
+Files:   HUBBLE Space Telescope.afm
+         HUBBLE Space Telescope.aird
+         HUBBLE Space Telescope.capella
+
+The model is publicly available in the repository above, which states no license. Auriga grants no
+rights to it: the Apache License of this repository does not apply to these files, and the copyright
+remains with the author. It is included, unmodified, as a test fixture only, and is not part of any
+Auriga package.
+
+If you are the author and want the model to be credited differently, licensed or removed, please open
+an issue at https://github.com/STARIONGROUP/Auriga/issues.
