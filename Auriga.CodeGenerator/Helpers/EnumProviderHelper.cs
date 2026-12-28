@@ -134,7 +134,7 @@ namespace Auriga.CodeGenerator.Helpers
         /// <returns>the text</returns>
         private static string SerializedLiteral(EEnumLiteral literal)
         {
-            return string.IsNullOrEmpty(literal.Literal) ? literal.Name : literal.Literal!;
+            return string.IsNullOrEmpty(literal.Literal) ? literal.Name : literal.Literal;
         }
 
         /// <summary>
