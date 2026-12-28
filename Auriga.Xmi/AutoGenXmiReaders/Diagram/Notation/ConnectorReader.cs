@@ -117,16 +117,30 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("avoidObstructions");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.AvoidObstructions = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.AvoidObstructions = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "avoidObstructions", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("closestDistance");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ClosestDistance = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.ClosestDistance = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "closestDistance", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectSingleValueReference(poco, "Element", xmlReader.GetAttribute("element"), xmlReader);
@@ -140,7 +154,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("JumpLinkStatus", "jumpLinkStatus", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "JumpLinkStatus", "jumpLinkStatus", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -154,36 +168,64 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("JumpLinkType", "jumpLinkType", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "JumpLinkType", "jumpLinkType", raw, xmlLineInfo);
                         }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("jumpLinksReverse");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.JumpLinksReverse = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.JumpLinksReverse = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "jumpLinksReverse", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("lineColor");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.LineColor = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.LineColor = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "lineColor", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("lineWidth");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.LineWidth = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.LineWidth = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "lineWidth", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("roundedBendpointsRadius");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.RoundedBendpointsRadius = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.RoundedBendpointsRadius = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "roundedBendpointsRadius", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
@@ -196,7 +238,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("Routing", "routing", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "Routing", "routing", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -210,7 +252,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("Smoothness", "smoothness", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "Smoothness", "smoothness", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -219,9 +261,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 poco.Type = xmlReader.GetAttribute("type");
                 {
                     var raw = xmlReader.GetAttribute("visible");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Visible = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Visible = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visible", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -229,7 +278,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

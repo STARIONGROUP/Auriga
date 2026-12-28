@@ -38,8 +38,13 @@ that ship no package, so they are not recorded here.
 - [FIX] security: a platform:/resource reference that leads out of the library project it names, for example to a network share, is no longer followed; it is reported as unresolved
 - [ADD] IDocumentSource.Contains, which tells whether a path lies inside a directory. An existing implementation of the interface does not have to add it
 - [ADD] IXmiWriteContext.MainDirectory, the folder the main model is written to, and a constructor of XmiWriteContext that takes it. An existing implementation of the interface does not have to add it
-- [ADD] InvalidModelException, thrown when a model breaks a rule, with the document and the identifier of the element that breaks it. It stops the read, also when the rule is broken in a fragment or a library
+- [ADD] InvalidModelException, thrown when a model breaks a rule, with the document and the identifier of the element that breaks it, and its line and position when they are known. It stops the read, also when the rule is broken in a fragment or a library
 - [CHG] reading a model in which an element is contained in itself, or in more than one place, throws an InvalidModelException. This was not always noticed, and was an InvalidOperationException when it was
+- [CHG] reading a model with an invalid boolean, number, date or enumeration value throws an InvalidModelException that names the document, the line, the element, the property and the value. Before, the value was ignored: without a message, or with a warning for an enumeration. With UseStrictReading, an unknown enumeration value threw a NotSupportedException. An empty value in an attribute is still ignored
+- [CHG] reading a Capella model file, fragment or library in which two elements have the same ID throws an InvalidModelException. Before, references to that ID led to the first element without a message. The same ID in two files is allowed, and so are the duplicates that Capella writes in diagram files; a reference to one of those logs a warning
+- [ADD] IXmiReaderSettings.ReadInvalidModels, to read a model with invalid values or duplicate IDs anyway, with a warning for each. Of the elements with the same ID, only the references of the first are resolved, and a fragment that only the others refer to is not read. It is off by default. An existing implementation of the interface does not have to add it
+- [ADD] IXmiElementCache.IsDuplicate, which tells whether more than one element was registered under a key. An existing implementation of the interface does not have to add it
+- [CHG] a custom element reader calls RegisterElement instead of Cache.TryAdd, which checks for a duplicate ID, and HandleInvalidValue for a value it cannot convert. HandleUnknownEnumLiteral also takes the element
 - [CHG] reading or writing a model that nests its elements too deep for the stack of the current thread throws an InsufficientExecutionStackException
 - [CHG] IXmiReaderFacade.QueryElement and the element readers read from the XmlReader they are given instead of from a reader for the element alone. A custom element reader must stop at the end tag of its element
 - [FIX] the element that follows an element of an unknown type is read. It was left out, so it was also missing when the model was written
@@ -60,6 +65,10 @@ that ship no package, so they are not recorded here.
 - [ADD] IXmiWriteContext.QueryWriter, the writer of an element of any metamodel, which knows the type to write for a reference to it. An existing implementation of the interface does not have to add it
 - [FIX] XmiWriter.Write creates or replaces the files after the whole model is converted to XML. A model that cannot be written leaves the existing files as they are; they were cut off
 
+### mbse.Auriga.Extensions
+
+- [FIX] LayoutDirectionProvider reads and writes topToBottom and bottomToTop, the values Sirius uses for the direction of a CompositeLayout. It expected and wrote TopToBottom and BottomToTop
+
 ### mbse.Auriga.Reporting
 
 - [ADD] IDiagramReportGenerator.Generate and Query take an IDocumentSource, such as a ZipDocumentSource, with the path of the .aird, or of the folder that holds the project, inside it, so diagrams are rendered and listed from a zip archive without extracting it. A project's own workspace images are read from the source too
@@ -67,6 +76,7 @@ that ship no package, so they are not recorded here.
 - [FIX] security: an SVG image of a project cannot load another file or open a web address when a diagram is exported to PNG or JPEG. This also applies to an SVG that is given to IRasterExporter directly; images embedded as data: URIs are still drawn
 - [ADD] ReportingBuilder.UsingProjectImages and WorkspaceImageRegistry take an IDocumentSource, to serve a project's own images from a zip archive. The source must stay open while the diagrams are built and exported
 - [CHG] IDiagramReportGenerator gains the Generate and Query overloads that take an IDocumentSource; a class that implements it must add them
+- [CHG] IDiagramReportGenerator.Generate and Query throw an InvalidModelException for a model with an invalid value, or a Capella model file with two elements that have the same ID. Such a model was read before
 - [FIX] an exchange that is horizontal or vertical in Capella is rendered horizontal or vertical: an orthogonal edge follows its whole persisted route, its two ends included, instead of slanting towards the anchor or attaching at a corner of the box
 - [FIX] the elements inside a container are rendered at the same distance from its border as in Capella; they were 5 pixels too far left and 6 too high for every level of nesting
 - [FIX] a state or mode is rendered at the size it has in Capella, with its title above its regions, a line between them, and each region over the full width; the box collapsed to a few pixels and its region covered the title. A functional chain shown inside another one shows its title above its contents too
@@ -120,6 +130,7 @@ that ship no package, so they are not recorded here.
 
 - [ADD] export and list take a .zip archive of a Capella project, with its fragments, library projects and .aird, and read it without extracting it. The main model is looked for from the archive's root; --entry names the .aird, or the project folder that holds it, inside the archive instead. An archive that is not a zip, or holds an entry outside the archive, is reported as a problem
 - [FIX] export and list report a model that breaks a rule, or that nests its elements too deep, as a problem with the model
+- [CHG] export and list report a model with an invalid value, or a Capella model file with two elements that have the same ID, as a problem with the model. Such a model was exported before, with a value or a reference that differs from the file
 
 ## [2.1.0] - 2026-12-17
 

@@ -19,8 +19,10 @@ namespace Auriga.Xmi.Core.Readers
     /// Sirius <c>.aird</c> diagram model — into a fully-typed and reference-resolved Auriga object graph.
     /// </summary>
     /// <remarks>
-    /// A read stops with an <see cref="InvalidModelException"/> when the model breaks a rule, such as an
-    /// element that contains itself, and with an <see cref="System.InsufficientExecutionStackException"/> when
+    /// A read stops with an <see cref="InvalidModelException"/> when the model breaks a rule: an element that
+    /// contains itself or is in more than one place, a value that is not valid, or two elements of a Capella
+    /// model file with the same ID. <see cref="IXmiReaderSettings.ReadInvalidModels"/> allows the last two. It
+    /// also stops with an <see cref="System.InsufficientExecutionStackException"/> when
     /// a document nests its elements too deep for the stack of the current thread. Both also apply to the
     /// fragments and libraries; a fragment that cannot be read for another reason is logged and left out.
     /// </remarks>

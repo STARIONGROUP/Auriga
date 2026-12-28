@@ -106,18 +106,32 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("collapsed");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Collapsed = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Collapsed = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "collapsed", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectSingleValueReference(poco, "Element", xmlReader.GetAttribute("element"), xmlReader);
                 poco.Type = xmlReader.GetAttribute("type");
                 {
                     var raw = xmlReader.GetAttribute("visible");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Visible = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Visible = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visible", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -125,7 +139,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

@@ -116,9 +116,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                 poco.Name = xmlReader.GetAttribute("name");
                 {
                     var raw = xmlReader.GetAttribute("oblique");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Oblique = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Oblique = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "oblique", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectMultiValueReferences(poco, "Outputs", xmlReader.GetAttribute("outputs"), xmlReader);
@@ -131,9 +138,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                 poco.TargetFinderExpression = xmlReader.GetAttribute("targetFinderExpression");
                 {
                     var raw = xmlReader.GetAttribute("useDomainElement");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.UseDomainElement = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.UseDomainElement = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "useDomainElement", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -141,7 +155,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

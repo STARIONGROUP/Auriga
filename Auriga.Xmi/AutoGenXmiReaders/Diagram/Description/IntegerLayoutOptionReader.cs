@@ -110,14 +110,21 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                     }
                     else
                     {
-                        this.HandleUnknownEnumLiteral("LayoutOptionTarget", "targets", token, xmlLineInfo);
+                        this.HandleUnknownEnumLiteral(poco, "LayoutOptionTarget", "targets", token, xmlLineInfo);
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("value");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Value = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.Value = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "value", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -125,7 +132,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -138,14 +145,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                         {
                             case "targets":
                                 {
+                                    var place = new ElementLineInfo(xmlLineInfo);
+                                    var isNil = IsNil(xmlReader);
                                     var text = ReadElementText(xmlReader);
                                     if (Auriga.Extensions.LayoutOptionTargetProvider.TryParse(text.AsSpan(), out var parsed))
                                     {
                                         poco.Targets.Add(parsed);
                                     }
-                                    else
+                                    else if (!isNil)
                                     {
-                                        this.HandleUnknownEnumLiteral("LayoutOptionTarget", "targets", text, xmlLineInfo);
+                                        this.HandleUnknownEnumLiteral(poco, "LayoutOptionTarget", "targets", text, place);
                                     }
 
                                     break;

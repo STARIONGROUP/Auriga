@@ -125,23 +125,44 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Fa
                 this.CollectMultiValueReferences(poco, "InExchangeLinks", xmlReader.GetAttribute("inExchangeLinks"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("isControlOperator");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.IsControlOperator = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.IsControlOperator = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "isControlOperator", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("isReadOnly");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.IsReadOnly = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.IsReadOnly = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "isReadOnly", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("isSingleExecution");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.IsSingleExecution = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.IsSingleExecution = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "isSingleExecution", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Name = xmlReader.GetAttribute("name");
@@ -154,16 +175,30 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Fa
                 poco.Summary = xmlReader.GetAttribute("summary");
                 {
                     var raw = xmlReader.GetAttribute("visibleInDoc");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.VisibleInDoc = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.VisibleInDoc = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visibleInDoc", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("visibleInLM");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.VisibleInLM = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.VisibleInLM = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visibleInLM", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -171,7 +206,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Fa
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

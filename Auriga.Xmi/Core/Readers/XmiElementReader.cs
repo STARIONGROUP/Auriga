@@ -17,6 +17,7 @@ namespace Auriga.Xmi.Core.Readers
     using System.Security;
     using System.Xml;
 
+    using Auriga.Model.Emde;
     using Auriga.Xmi.Core.Cache;
 
     using Microsoft.Extensions.Logging;
@@ -221,7 +222,7 @@ namespace Auriga.Xmi.Core.Readers
         /// <param name="xmlReader">the reader positioned on the child element</param>
         protected static void CollectExplicitlyEmptyReference(IAurigaElement element, string propertyName, XmlReader xmlReader)
         {
-            if (xmlReader.GetAttribute("nil", XsiNamespace) is "true" or "1")
+            if (IsNil(xmlReader))
             {
                 element.ExplicitlyEmptyReferences.Add(propertyName);
             }
@@ -305,25 +306,104 @@ namespace Auriga.Xmi.Core.Readers
         }
 
         /// <summary>
-        /// Reports an enumeration literal the generated provider did not recognize. The metamodel declares
-        /// the full set of literals, so an unrecognized one means the document was written against a
-        /// different metamodel version or by a tool Auriga does not model — worth surfacing rather than
-        /// silently leaving the property at its default, which is what the previous case-insensitive
-        /// <c>Enum.TryParse</c> did.
+        /// Registers an element that was read in the <see cref="Cache"/>, so that references to its ID can be
+        /// resolved, and checks that no other element of the document has that ID.
         /// </summary>
-        /// <param name="enumName">the Ecore name of the enumeration</param>
-        /// <param name="featureName">the XML name of the feature carrying the value</param>
-        /// <param name="value">the unrecognized literal</param>
+        /// <remarks>
+        /// The rule only applies to the elements of a Capella model. Diagram files that Capella writes
+        /// have styles and anchors with the same ID, so those are normal.
+        /// </remarks>
+        /// <param name="element">the element, with its ID and its document</param>
         /// <param name="xmlLineInfo">the line info of the element being read, when available</param>
-        /// <exception cref="NotSupportedException">thrown when reading strictly</exception>
-        protected void HandleUnknownEnumLiteral(string enumName, string featureName, string? value, IXmlLineInfo? xmlLineInfo)
+        /// <exception cref="InvalidModelException">
+        /// thrown when the ID is a duplicate, unless <see cref="IXmiReaderSettings.ReadInvalidModels"/> is set
+        /// </exception>
+        protected void RegisterElement(IAurigaElement element, IXmlLineInfo? xmlLineInfo)
         {
-            if (this.XmiReaderSettings.UseStrictReading)
+            if (this.Cache.TryAdd(element) || string.IsNullOrEmpty(element.Id) || element is not IElement)
             {
-                throw new NotSupportedException($"'{value}' is not a valid {enumName} literal for '{featureName}' at line:position {xmlLineInfo?.LineNumber}:{xmlLineInfo?.LinePosition}");
+                return;
             }
 
-            this.Logger.LogWarning("'{Value}' is not a valid {EnumName} literal for the '{FeatureName}' feature at line:position {LineNumber}:{LinePosition} and was ignored", value, enumName, featureName, xmlLineInfo?.LineNumber ?? -1, xmlLineInfo?.LinePosition ?? -1);
+            this.Cache.TryGetValue(XmiElementCache.Key(element.SourceDocument, element.Id), out var first);
+
+            this.HandleBrokenRule(
+                element,
+                xmlLineInfo,
+                $"the ID is already used by another element, a {first?.GetType().Name}.",
+                " References to the ID lead to that element. The references of this element are not resolved, and a fragment that only this element refers to is not read.");
+        }
+
+        /// <summary>
+        /// Handles a value that is not valid for the type of its property.
+        /// </summary>
+        /// <param name="element">the element that has the value</param>
+        /// <param name="featureName">the XML name of the property</param>
+        /// <param name="value">the value</param>
+        /// <param name="expectedType">the type of the property, as it is named in the message</param>
+        /// <param name="xmlLineInfo">the line info of the element that holds the value, when available</param>
+        /// <exception cref="InvalidModelException">
+        /// thrown unless <see cref="IXmiReaderSettings.ReadInvalidModels"/> is set
+        /// </exception>
+        protected void HandleInvalidValue(IAurigaElement element, string featureName, string? value, string expectedType, IXmlLineInfo? xmlLineInfo)
+        {
+            this.HandleBrokenRule(element, xmlLineInfo, $"the value '{value}' of '{featureName}' is not a valid {expectedType}.");
+        }
+
+        /// <summary>
+        /// Handles a value that is not one of the literals of an enumeration. The metamodel declares all of
+        /// them, so the file is wrong, or it was written with another version of the metamodel.
+        /// </summary>
+        /// <param name="element">the element that has the value</param>
+        /// <param name="enumName">the Ecore name of the enumeration</param>
+        /// <param name="featureName">the XML name of the property</param>
+        /// <param name="value">the unknown literal</param>
+        /// <param name="xmlLineInfo">the line info of the element that holds the value, when available</param>
+        /// <exception cref="InvalidModelException">
+        /// thrown unless <see cref="IXmiReaderSettings.ReadInvalidModels"/> is set
+        /// </exception>
+        protected void HandleUnknownEnumLiteral(IAurigaElement element, string enumName, string featureName, string? value, IXmlLineInfo? xmlLineInfo)
+        {
+            this.HandleBrokenRule(element, xmlLineInfo, $"the value '{value}' of '{featureName}' is not a valid {enumName}. A newer version of Capella can have values that this version of Auriga does not know.");
+        }
+
+        /// <summary>
+        /// Stops the read at an element that breaks a rule, or logs a warning when invalid models are read.
+        /// </summary>
+        /// <param name="element">the element that breaks the rule</param>
+        /// <param name="xmlLineInfo">the line info of the element being read, when available</param>
+        /// <param name="problem">what is wrong with the element</param>
+        /// <param name="consequence">what the warning adds about how the element is read</param>
+        /// <exception cref="InvalidModelException">
+        /// thrown unless <see cref="IXmiReaderSettings.ReadInvalidModels"/> is set
+        /// </exception>
+        private void HandleBrokenRule(IAurigaElement element, IXmlLineInfo? xmlLineInfo, string problem, string consequence = "")
+        {
+            var hasLineInfo = xmlLineInfo != null && xmlLineInfo.HasLineInfo();
+            var place = hasLineInfo ? $" at line {xmlLineInfo!.LineNumber}, position {xmlLineInfo.LinePosition}" : string.Empty;
+            var message = $"The {element.GetType().Name} '{element.Id}' in the document '{element.SourceDocument}' is not valid{place}: {problem}";
+
+            if (!this.XmiReaderSettings.ReadInvalidModels)
+            {
+                throw new InvalidModelException(
+                    message,
+                    element.SourceDocument,
+                    element.Id,
+                    lineNumber: hasLineInfo ? xmlLineInfo!.LineNumber : (int?)null,
+                    linePosition: hasLineInfo ? xmlLineInfo!.LinePosition : (int?)null);
+            }
+
+            this.Logger.LogWarning("{Problem}{Consequence}", message, consequence);
+        }
+
+        /// <summary>
+        /// Determines whether the element at the cursor is explicitly empty: <c>xsi:nil="true"</c>.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        /// <returns>true when the element says that it is empty</returns>
+        protected static bool IsNil(XmlReader xmlReader)
+        {
+            return xmlReader.GetAttribute("nil", XsiNamespace) is "true" or "1";
         }
 
         /// <summary>

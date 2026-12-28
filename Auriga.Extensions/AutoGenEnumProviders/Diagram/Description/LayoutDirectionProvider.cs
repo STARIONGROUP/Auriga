@@ -63,7 +63,7 @@ namespace Auriga.Extensions
         /// </remarks>
         public static bool TryParse(ReadOnlySpan<char> value, out Auriga.Diagram.Diagram.Description.LayoutDirection result)
         {
-            if (value.Length == 11 && value.Equals("TopToBottom".AsSpan(), StringComparison.Ordinal))
+            if (value.Length == 11 && value.Equals("topToBottom".AsSpan(), StringComparison.Ordinal))
             {
                 result = Auriga.Diagram.Diagram.Description.LayoutDirection.TopToBottom;
                 return true;
@@ -75,7 +75,7 @@ namespace Auriga.Extensions
                 return true;
             }
 
-            if (value.Length == 11 && value.Equals("BottomToTop".AsSpan(), StringComparison.Ordinal))
+            if (value.Length == 11 && value.Equals("bottomToTop".AsSpan(), StringComparison.Ordinal))
             {
                 result = Auriga.Diagram.Diagram.Description.LayoutDirection.BottomToTop;
                 return true;
@@ -101,9 +101,9 @@ namespace Auriga.Extensions
         {
             return value switch
             {
-                Auriga.Diagram.Diagram.Description.LayoutDirection.TopToBottom => "TopToBottom",
+                Auriga.Diagram.Diagram.Description.LayoutDirection.TopToBottom => "topToBottom",
                 Auriga.Diagram.Diagram.Description.LayoutDirection.LeftToRight => "LeftToRight",
-                Auriga.Diagram.Diagram.Description.LayoutDirection.BottomToTop => "BottomToTop",
+                Auriga.Diagram.Diagram.Description.LayoutDirection.BottomToTop => "bottomToTop",
 
                 _ => throw new ArgumentOutOfRangeException(nameof(value)),
             };

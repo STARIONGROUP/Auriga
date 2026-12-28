@@ -109,9 +109,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                 this.CollectSingleValueReference(poco, "ImportedMapping", xmlReader.GetAttribute("importedMapping"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("inheritsAncestorFilters");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.InheritsAncestorFilters = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.InheritsAncestorFilters = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "inheritsAncestorFilters", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Label = xmlReader.GetAttribute("label");
@@ -121,7 +128,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

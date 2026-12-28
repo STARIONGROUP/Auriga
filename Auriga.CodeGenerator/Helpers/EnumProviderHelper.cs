@@ -19,7 +19,7 @@ namespace Auriga.CodeGenerator.Helpers
 
     /// <summary>
     /// The HandleBars helpers that render the generated enumeration providers — the per-enum conversion
-    /// between an <c>EEnum</c>'s Ecore literal names and the generated C# enumeration members.
+    /// between an <c>EEnum</c>'s Ecore literals and the generated C# enumeration members.
     ///
     /// <para>The C# member names are capitalized to be legal, conventional identifiers, so they do not
     /// always reproduce the Ecore literal (Sirius declares <c>italic</c>, generated as <c>Italic</c>). EMF
@@ -86,10 +86,11 @@ namespace Auriga.CodeGenerator.Helpers
 
             foreach (var literal in eEnum.ELiterals)
             {
+                var text = SerializedLiteral(literal);
                 var block = new StringBuilder();
                 block
-                    .Append(indent).Append("if (value.Length == ").Append(literal.Name.Length)
-                    .Append(" && value.Equals(\"").Append(literal.Name).Append("\".AsSpan(), StringComparison.Ordinal))").AppendLine()
+                    .Append(indent).Append("if (value.Length == ").Append(text.Length)
+                    .Append(" && value.Equals(\"").Append(text).Append("\".AsSpan(), StringComparison.Ordinal))").AppendLine()
                     .Append(indent).AppendLine("{")
                     .Append(indent).Append("    result = ").Append(qualifiedType).Append('.').Append(LiteralMemberName(literal)).AppendLine(";")
                     .Append(indent).AppendLine("    return true;")
@@ -105,7 +106,7 @@ namespace Auriga.CodeGenerator.Helpers
 
         /// <summary>
         /// The arms of the generated <c>ToLiteralString</c> switch: one per literal, mapping the C# member
-        /// back to its Ecore name.
+        /// back to its Ecore literal.
         /// </summary>
         /// <param name="eEnum">the enumeration</param>
         /// <returns>the generated switch arms</returns>
@@ -119,10 +120,21 @@ namespace Auriga.CodeGenerator.Helpers
             {
                 builder
                     .Append(indent).Append(qualifiedType).Append('.').Append(LiteralMemberName(literal))
-                    .Append(" => \"").Append(literal.Name).AppendLine("\",");
+                    .Append(" => \"").Append(SerializedLiteral(literal)).AppendLine("\",");
             }
 
             return builder.ToString();
+        }
+
+        /// <summary>
+        /// The text of an enumeration literal in a file: its <c>literal</c> in the Ecore, which is the same as
+        /// its <c>name</c> when the Ecore does not give one.
+        /// </summary>
+        /// <param name="literal">the enumeration literal</param>
+        /// <returns>the text</returns>
+        private static string SerializedLiteral(EEnumLiteral literal)
+        {
+            return string.IsNullOrEmpty(literal.Literal) ? literal.Name : literal.Literal;
         }
 
         /// <summary>

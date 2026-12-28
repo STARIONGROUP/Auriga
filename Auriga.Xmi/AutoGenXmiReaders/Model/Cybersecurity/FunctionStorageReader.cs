@@ -118,9 +118,16 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cybersecurity
                 this.CollectMultiValueReferences(poco, "AppliedPropertyValues", xmlReader.GetAttribute("appliedPropertyValues"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("dataStorage");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.DataStorage = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.DataStorage = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "dataStorage", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Description = xmlReader.GetAttribute("description");
@@ -129,9 +136,16 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cybersecurity
                 poco.Name = xmlReader.GetAttribute("name");
                 {
                     var raw = xmlReader.GetAttribute("remanentData");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.RemanentData = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.RemanentData = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "remanentData", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Review = xmlReader.GetAttribute("review");
@@ -140,16 +154,30 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cybersecurity
                 poco.Summary = xmlReader.GetAttribute("summary");
                 {
                     var raw = xmlReader.GetAttribute("visibleInDoc");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.VisibleInDoc = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.VisibleInDoc = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visibleInDoc", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("visibleInLM");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.VisibleInLM = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.VisibleInLM = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visibleInLM", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -157,7 +185,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Cybersecurity
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

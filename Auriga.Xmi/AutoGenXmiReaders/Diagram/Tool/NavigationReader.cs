@@ -104,9 +104,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("createIfNotExistent");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.CreateIfNotExistent = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.CreateIfNotExistent = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "createIfNotExistent", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectSingleValueReference(poco, "DiagramDescription", xmlReader.GetAttribute("diagramDescription"), xmlReader);
@@ -115,7 +122,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Tool
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

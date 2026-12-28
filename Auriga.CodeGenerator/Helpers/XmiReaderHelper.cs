@@ -160,7 +160,7 @@ namespace Auriga.CodeGenerator.Helpers
         {
             return feature is not EReference
                    && CSharpType.IsCollection(feature)
-                   && (feature.EType is EEnum || SimpleElementParse(feature) != null);
+                   && (feature.EType is EEnum || IsReadableElement(feature));
         }
 
         /// <summary>
@@ -227,27 +227,16 @@ namespace Auriga.CodeGenerator.Helpers
                         "    }",
                         "    else",
                         "    {",
-                        $"        this.HandleUnknownEnumLiteral(\"{attributeEnum.Name}\", \"{xmlName}\", token, xmlLineInfo);",
+                        $"        this.HandleUnknownEnumLiteral(poco, \"{attributeEnum.Name}\", \"{xmlName}\", token, xmlLineInfo);",
                         "    }",
                         "}");
                 }
 
-                return Block(
-                    AttributeIndent,
-                    "{",
-                    $"    var raw = xmlReader.GetAttribute(\"{xmlName}\");",
-                    "    if (!string.IsNullOrEmpty(raw))",
-                    "    {",
-                    $"        if ({TryParse(attributeEnum)}(raw.AsSpan(), out var parsed))",
-                    "        {",
-                    $"            poco.{propertyName} = parsed;",
-                    "        }",
-                    "        else",
-                    "        {",
-                    $"            this.HandleUnknownEnumLiteral(\"{attributeEnum.Name}\", \"{xmlName}\", raw, xmlLineInfo);",
-                    "        }",
-                    "    }",
-                    "}");
+                return ScalarParseBlock(
+                    propertyName,
+                    xmlName,
+                    $"{TryParse(attributeEnum)}(raw.AsSpan(), out var parsed)",
+                    $"this.HandleUnknownEnumLiteral(poco, \"{attributeEnum.Name}\", \"{xmlName}\", raw, xmlLineInfo);");
             }
 
             // A multi-valued primitive attribute is a whitespace-delimited list; only string lists occur in
@@ -274,30 +263,15 @@ namespace Auriga.CodeGenerator.Helpers
         {
             var baseType = CSharpType.BaseType(feature.EType);
 
+            if (PrimitiveParse(baseType, "raw") is { } tryParse)
+            {
+                return ScalarParseBlock(propertyName, xmlName, tryParse, InvalidValue(baseType, xmlName, "raw", "xmlLineInfo"));
+            }
+
             switch (baseType)
             {
                 case "string":
                     return $"poco.{propertyName} = xmlReader.GetAttribute(\"{xmlName}\");";
-                case "bool":
-                    return ScalarParseBlock(propertyName, xmlName, "bool.TryParse(raw, out var parsed)");
-                case "sbyte":
-                    return ScalarParseBlock(propertyName, xmlName, "sbyte.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed)");
-                case "short":
-                    return ScalarParseBlock(propertyName, xmlName, "short.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed)");
-                case "int":
-                    return ScalarParseBlock(propertyName, xmlName, "int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed)");
-                case "long":
-                    return ScalarParseBlock(propertyName, xmlName, "long.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed)");
-                case "float":
-                    return ScalarParseBlock(propertyName, xmlName, "float.TryParse(raw, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsed)");
-                case "double":
-                    return ScalarParseBlock(propertyName, xmlName, "double.TryParse(raw, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsed)");
-                case "decimal":
-                    return ScalarParseBlock(propertyName, xmlName, "decimal.TryParse(raw, System.Globalization.NumberStyles.Number, System.Globalization.CultureInfo.InvariantCulture, out var parsed)");
-                case "BigInteger":
-                    return ScalarParseBlock(propertyName, xmlName, "System.Numerics.BigInteger.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed)");
-                case "DateTime":
-                    return ScalarParseBlock(propertyName, xmlName, "System.DateTime.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed)");
                 case "char":
                     return Block(
                         AttributeIndent,
@@ -313,17 +287,72 @@ namespace Auriga.CodeGenerator.Helpers
             }
         }
 
-        private static string ScalarParseBlock(string propertyName, string xmlName, string tryParse)
+        /// <summary>
+        /// The block that reads a single-valued attribute: an attribute that is absent or empty is ignored,
+        /// and a value that cannot be parsed is passed to the handler.
+        /// </summary>
+        private static string ScalarParseBlock(string propertyName, string xmlName, string tryParse, string handleInvalidValue)
         {
             return Block(
                 AttributeIndent,
                 "{",
                 $"    var raw = xmlReader.GetAttribute(\"{xmlName}\");",
-                $"    if (!string.IsNullOrEmpty(raw) && {tryParse})",
+                "    if (!string.IsNullOrEmpty(raw))",
                 "    {",
-                $"        poco.{propertyName} = parsed;",
+                $"        if ({tryParse})",
+                "        {",
+                $"            poco.{propertyName} = parsed;",
+                "        }",
+                "        else",
+                "        {",
+                $"            {handleInvalidValue}",
+                "        }",
                 "    }",
                 "}");
+        }
+
+        /// <summary>
+        /// The <c>TryParse</c> expression that converts text to a boolean, a number or a date, or <c>null</c>
+        /// for another type.
+        /// </summary>
+        /// <param name="baseType">the C# type</param>
+        /// <param name="text">the expression that holds the text</param>
+        /// <returns>the expression, which binds <c>parsed</c></returns>
+        private static string? PrimitiveParse(string baseType, string text)
+        {
+            const string Styles = "System.Globalization.NumberStyles";
+            const string Invariant = "System.Globalization.CultureInfo.InvariantCulture";
+
+            return baseType switch
+            {
+                "bool" => $"bool.TryParse({text}, out var parsed)",
+                "sbyte" or "short" or "int" or "long" => $"{baseType}.TryParse({text}, {Styles}.Integer, {Invariant}, out var parsed)",
+                "float" or "double" => $"{baseType}.TryParse({text}, {Styles}.Float, {Invariant}, out var parsed)",
+                "decimal" => $"decimal.TryParse({text}, {Styles}.Number, {Invariant}, out var parsed)",
+                "BigInteger" => $"System.Numerics.BigInteger.TryParse({text}, {Styles}.Integer, {Invariant}, out var parsed)",
+                "DateTime" => $"System.DateTime.TryParse({text}, {Invariant}, System.Globalization.DateTimeStyles.None, out var parsed)",
+                _ => null,
+            };
+        }
+
+        /// <summary>
+        /// The statement that handles text which <see cref="PrimitiveParse"/> cannot convert.
+        /// </summary>
+        private static string InvalidValue(string baseType, string xmlName, string text, string lineInfo)
+        {
+            var expectedType = baseType switch
+            {
+                "bool" => "boolean",
+                "sbyte" => "8-bit integer",
+                "short" => "16-bit integer",
+                "int" => "32-bit integer",
+                "long" => "64-bit integer",
+                "BigInteger" => "integer",
+                "DateTime" => "date",
+                _ => "number",
+            };
+
+            return $"this.HandleInvalidValue(poco, \"{xmlName}\", {text}, \"{expectedType}\", {lineInfo});";
         }
 
         private static string ElementCase(EStructuralFeature feature)
@@ -422,7 +451,8 @@ namespace Auriga.CodeGenerator.Helpers
         /// <summary>
         /// The child-element case for a multi-valued simple attribute: each occurrence contributes one
         /// value, read from the element's text content. There is no <c>href</c> branch — a simple attribute
-        /// is never a proxy — and the text is read through <c>ReadElementText</c> so the cursor is left on
+        /// is never a proxy. EMF writes an empty value in the list as an element with <c>xsi:nil</c>, which the
+        /// property cannot hold, so it is ignored. The text is read through <c>ReadElementText</c> so the cursor is left on
         /// the end tag, letting the enclosing loop reach the next sibling occurrence.
         /// </summary>
         private static string SimpleAttributeElementCase(EStructuralFeature feature, string propertyName, string xmlName)
@@ -433,14 +463,16 @@ namespace Auriga.CodeGenerator.Helpers
                     ElementCaseIndent,
                     $"case \"{xmlName}\":",
                     "{",
+                    "    var place = new ElementLineInfo(xmlLineInfo);",
+                    "    var isNil = IsNil(xmlReader);",
                     "    var text = ReadElementText(xmlReader);",
                     $"    if ({TryParse(eEnum)}(text.AsSpan(), out var parsed))",
                     "    {",
                     $"        poco.{propertyName}.Add(parsed);",
                     "    }",
-                    "    else",
+                    "    else if (!isNil)",
                     "    {",
-                    $"        this.HandleUnknownEnumLiteral(\"{eEnum.Name}\", \"{xmlName}\", text, xmlLineInfo);",
+                    $"        this.HandleUnknownEnumLiteral(poco, \"{eEnum.Name}\", \"{xmlName}\", text, place);",
                     "    }",
                     string.Empty,
                     "    break;",
@@ -459,13 +491,22 @@ namespace Auriga.CodeGenerator.Helpers
                     "}");
             }
 
+            var baseType = CSharpType.BaseType(feature.EType);
+
             return Block(
                 ElementCaseIndent,
                 $"case \"{xmlName}\":",
                 "{",
-                $"    if ({SimpleElementParse(feature)})",
+                "    var place = new ElementLineInfo(xmlLineInfo);",
+                "    var isNil = IsNil(xmlReader);",
+                "    var text = ReadElementText(xmlReader);",
+                $"    if ({PrimitiveParse(baseType, "text")})",
                 "    {",
                 $"        poco.{propertyName}.Add(parsed);",
+                "    }",
+                "    else if (!isNil)",
+                "    {",
+                $"        {InvalidValue(baseType, xmlName, "text", "place")}",
                 "    }",
                 string.Empty,
                 "    break;",
@@ -473,31 +514,15 @@ namespace Auriga.CodeGenerator.Helpers
         }
 
         /// <summary>
-        /// The <c>TryParse</c> expression that converts a multi-valued simple attribute's element text into
-        /// its primitive type, or <c>null</c> when the generator does not support the type. The text is
-        /// always read through <c>ReadElementText</c> so the cursor lands on the end tag.
+        /// Whether the values of a multi-valued simple attribute can be read from child elements.
         /// </summary>
         /// <param name="feature">the structural feature</param>
-        /// <returns>the parse expression binding <c>parsed</c>, or <c>null</c> when unsupported</returns>
-        private static string? SimpleElementParse(EStructuralFeature feature)
+        /// <returns>true for a string and for the types <see cref="PrimitiveParse"/> converts</returns>
+        private static bool IsReadableElement(EStructuralFeature feature)
         {
-            const string Text = "ReadElementText(xmlReader)";
-            const string Invariant = "System.Globalization.CultureInfo.InvariantCulture";
+            var baseType = CSharpType.BaseType(feature.EType);
 
-            return CSharpType.BaseType(feature.EType) switch
-            {
-                "string" => $"!string.IsNullOrEmpty({Text})",
-                "bool" => $"bool.TryParse({Text}, out var parsed)",
-                "sbyte" => $"sbyte.TryParse({Text}, System.Globalization.NumberStyles.Integer, {Invariant}, out var parsed)",
-                "short" => $"short.TryParse({Text}, System.Globalization.NumberStyles.Integer, {Invariant}, out var parsed)",
-                "int" => $"int.TryParse({Text}, System.Globalization.NumberStyles.Integer, {Invariant}, out var parsed)",
-                "long" => $"long.TryParse({Text}, System.Globalization.NumberStyles.Integer, {Invariant}, out var parsed)",
-                "float" => $"float.TryParse({Text}, System.Globalization.NumberStyles.Float, {Invariant}, out var parsed)",
-                "double" => $"double.TryParse({Text}, System.Globalization.NumberStyles.Float, {Invariant}, out var parsed)",
-                "decimal" => $"decimal.TryParse({Text}, System.Globalization.NumberStyles.Number, {Invariant}, out var parsed)",
-                "BigInteger" => $"System.Numerics.BigInteger.TryParse({Text}, System.Globalization.NumberStyles.Integer, {Invariant}, out var parsed)",
-                _ => null,
-            };
+            return baseType == "string" || PrimitiveParse(baseType, "text") != null;
         }
 
         /// <summary>

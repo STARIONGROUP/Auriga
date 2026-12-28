@@ -130,15 +130,22 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("ContainerLayout", "childrenPresentation", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "ContainerLayout", "childrenPresentation", raw, xmlLineInfo);
                         }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("createElements");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.CreateElements = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.CreateElements = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "createElements", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectSingleValueReference(poco, "DeletionDescription", xmlReader.GetAttribute("deletionDescription"), xmlReader);
@@ -160,9 +167,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                 poco.SemanticElements = xmlReader.GetAttribute("semanticElements");
                 {
                     var raw = xmlReader.GetAttribute("synchronizationLock");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.SynchronizationLock = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.SynchronizationLock = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "synchronizationLock", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -170,7 +184,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

@@ -127,7 +127,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("AlignmentKind", "alignment", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "AlignmentKind", "alignment", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -142,7 +142,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("LineStyle", "borderLineStyle", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "LineStyle", "borderLineStyle", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -155,14 +155,21 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                     }
                     else
                     {
-                        this.HandleUnknownEnumLiteral("Side", "forbiddenSides", token, xmlLineInfo);
+                        this.HandleUnknownEnumLiteral(poco, "Side", "forbiddenSides", token, xmlLineInfo);
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("hideLabelByDefault");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.HideLabelByDefault = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.HideLabelByDefault = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "hideLabelByDefault", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.IconPath = xmlReader.GetAttribute("iconPath");
@@ -176,7 +183,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("LabelAlignment", "labelAlignment", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "LabelAlignment", "labelAlignment", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -190,7 +197,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                     }
                     else
                     {
-                        this.HandleUnknownEnumLiteral("FontFormat", "labelFormat", token, xmlLineInfo);
+                        this.HandleUnknownEnumLiteral(poco, "FontFormat", "labelFormat", token, xmlLineInfo);
                     }
                 }
                 {
@@ -203,15 +210,22 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("LabelPosition", "labelPosition", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "LabelPosition", "labelPosition", raw, xmlLineInfo);
                         }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("labelSize");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.LabelSize = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.LabelSize = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "labelSize", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
@@ -224,15 +238,22 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("ResizeKind", "resizeKind", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "ResizeKind", "resizeKind", raw, xmlLineInfo);
                         }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("showIcon");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ShowIcon = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.ShowIcon = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "showIcon", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.SizeComputationExpression = xmlReader.GetAttribute("sizeComputationExpression");
@@ -242,7 +263,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -270,14 +291,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                 }
                             case "forbiddenSides":
                                 {
+                                    var place = new ElementLineInfo(xmlLineInfo);
+                                    var isNil = IsNil(xmlReader);
                                     var text = ReadElementText(xmlReader);
                                     if (Auriga.Extensions.SideProvider.TryParse(text.AsSpan(), out var parsed))
                                     {
                                         poco.ForbiddenSides.Add(parsed);
                                     }
-                                    else
+                                    else if (!isNil)
                                     {
-                                        this.HandleUnknownEnumLiteral("Side", "forbiddenSides", text, xmlLineInfo);
+                                        this.HandleUnknownEnumLiteral(poco, "Side", "forbiddenSides", text, place);
                                     }
 
                                     break;
@@ -299,14 +322,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                                 }
                             case "labelFormat":
                                 {
+                                    var place = new ElementLineInfo(xmlLineInfo);
+                                    var isNil = IsNil(xmlReader);
                                     var text = ReadElementText(xmlReader);
                                     if (Auriga.Extensions.FontFormatProvider.TryParse(text.AsSpan(), out var parsed))
                                     {
                                         poco.LabelFormat.Add(parsed);
                                     }
-                                    else
+                                    else if (!isNil)
                                     {
-                                        this.HandleUnknownEnumLiteral("FontFormat", "labelFormat", text, xmlLineInfo);
+                                        this.HandleUnknownEnumLiteral(poco, "FontFormat", "labelFormat", text, place);
                                     }
 
                                     break;

@@ -103,9 +103,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("showTitle");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ShowTitle = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.ShowTitle = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "showTitle", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -113,7 +120,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

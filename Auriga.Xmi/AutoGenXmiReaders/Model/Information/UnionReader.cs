@@ -121,9 +121,16 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Information
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("abstract");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Abstract = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Abstract = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "abstract", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectMultiValueReferences(poco, "AppliedPropertyValueGroups", xmlReader.GetAttribute("appliedPropertyValueGroups"), xmlReader);
@@ -134,16 +141,30 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Information
                 this.CollectMultiValueReferences(poco, "Features", xmlReader.GetAttribute("features"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("final");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Final = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Final = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "final", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("isPrimitive");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.IsPrimitive = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.IsPrimitive = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "isPrimitive", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectMultiValueReferences(poco, "KeyParts", xmlReader.GetAttribute("keyParts"), xmlReader);
@@ -157,7 +178,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Information
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("UnionKind", "kind", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "UnionKind", "kind", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -176,22 +197,36 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Information
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("VisibilityKind", "visibility", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "VisibilityKind", "visibility", raw, xmlLineInfo);
                         }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("visibleInDoc");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.VisibleInDoc = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.VisibleInDoc = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visibleInDoc", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("visibleInLM");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.VisibleInLM = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.VisibleInLM = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visibleInLM", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -199,7 +234,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Information
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

@@ -118,15 +118,22 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("LineStyle", "borderLineStyle", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "LineStyle", "borderLineStyle", raw, xmlLineInfo);
                         }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("borderSize");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.BorderSize = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.BorderSize = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "borderSize", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 poco.BorderSizeComputationExpression = xmlReader.GetAttribute("borderSizeComputationExpression");
@@ -141,7 +148,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

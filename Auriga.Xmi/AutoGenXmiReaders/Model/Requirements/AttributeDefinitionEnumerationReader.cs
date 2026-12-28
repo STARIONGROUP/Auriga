@@ -108,9 +108,16 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                 this.CollectSingleValueReference(poco, "DefinitionType", xmlReader.GetAttribute("definitionType"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("multiValued");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.MultiValued = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.MultiValued = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "multiValued", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.ReqIFDescription = xmlReader.GetAttribute("ReqIFDescription");
@@ -121,7 +128,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

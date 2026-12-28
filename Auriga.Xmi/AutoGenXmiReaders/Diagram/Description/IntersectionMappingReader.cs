@@ -131,9 +131,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                 poco.SemanticElements = xmlReader.GetAttribute("semanticElements");
                 {
                     var raw = xmlReader.GetAttribute("useDomainClass");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.UseDomainClass = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.UseDomainClass = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "useDomainClass", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -141,7 +148,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

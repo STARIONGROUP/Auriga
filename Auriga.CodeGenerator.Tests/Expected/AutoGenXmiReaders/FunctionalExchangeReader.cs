@@ -131,16 +131,30 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Fa
                 this.CollectSingleValueReference(poco, "Interrupts", xmlReader.GetAttribute("interrupts"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("isMulticast");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.IsMulticast = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.IsMulticast = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "isMulticast", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("isMultireceive");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.IsMultireceive = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.IsMultireceive = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "isMultireceive", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
@@ -153,7 +167,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Fa
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("RateKind", "kindOfRate", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "RateKind", "kindOfRate", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -169,16 +183,30 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Fa
                 this.CollectSingleValueReference(poco, "Transformation", xmlReader.GetAttribute("transformation"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("visibleInDoc");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.VisibleInDoc = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.VisibleInDoc = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visibleInDoc", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("visibleInLM");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.VisibleInLM = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.VisibleInLM = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visibleInLM", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -186,7 +214,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Fa
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

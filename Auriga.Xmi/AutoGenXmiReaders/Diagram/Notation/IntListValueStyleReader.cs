@@ -109,7 +109,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -122,9 +122,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         {
                             case "intListValue":
                                 {
-                                    if (int.TryParse(ReadElementText(xmlReader), System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                                    var place = new ElementLineInfo(xmlLineInfo);
+                                    var isNil = IsNil(xmlReader);
+                                    var text = ReadElementText(xmlReader);
+                                    if (int.TryParse(text, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
                                     {
                                         poco.IntListValue.Add(parsed);
+                                    }
+                                    else if (!isNil)
+                                    {
+                                        this.HandleInvalidValue(poco, "intListValue", text, "32-bit integer", place);
                                     }
 
                                     break;

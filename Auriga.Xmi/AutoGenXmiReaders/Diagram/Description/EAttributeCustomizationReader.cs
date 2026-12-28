@@ -107,9 +107,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                 this.CollectMultiValueReferences(poco, "AppliedOn", xmlReader.GetAttribute("appliedOn"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("applyOnAll");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ApplyOnAll = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.ApplyOnAll = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "applyOnAll", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.AttributeName = xmlReader.GetAttribute("attributeName");
@@ -119,7 +126,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

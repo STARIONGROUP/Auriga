@@ -107,9 +107,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table
                 this.CollectSingleValueReference(poco, "Description", xmlReader.GetAttribute("description"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("headerColumnWidth");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.HeaderColumnWidth = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.HeaderColumnWidth = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "headerColumnWidth", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectSingleValueReference(poco, "Target", xmlReader.GetAttribute("target"), xmlReader);
@@ -119,7 +126,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

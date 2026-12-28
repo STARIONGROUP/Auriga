@@ -24,6 +24,11 @@ namespace Auriga.Xmi.Core.Cache
         private readonly Dictionary<string, IAurigaElement> elements = new Dictionary<string, IAurigaElement>(StringComparer.Ordinal);
 
         /// <summary>
+        /// The keys of which <see cref="elements"/> only has the first of several elements.
+        /// </summary>
+        private readonly HashSet<string> duplicateKeys = new HashSet<string>(StringComparer.Ordinal);
+
+        /// <summary>
         /// Gets the number of elements in the cache.
         /// </summary>
         public int Count => this.elements.Count;
@@ -53,7 +58,15 @@ namespace Auriga.Xmi.Core.Cache
                 return false;
             }
 
-            return this.elements.TryAdd(Key(element.SourceDocument, element.Id), element);
+            var key = Key(element.SourceDocument, element.Id);
+
+            if (this.elements.TryAdd(key, element))
+            {
+                return true;
+            }
+
+            this.duplicateKeys.Add(key);
+            return false;
         }
 
         /// <summary>
@@ -86,11 +99,23 @@ namespace Auriga.Xmi.Core.Cache
         }
 
         /// <summary>
+        /// Determines whether more than one element was registered under the supplied document-scoped key, of
+        /// which only the first is in the cache.
+        /// </summary>
+        /// <param name="key">the document-scoped key (<c>documentName#id</c>), built with <see cref="Key"/></param>
+        /// <returns>true when the key is a duplicate</returns>
+        public bool IsDuplicate(string key)
+        {
+            return this.duplicateKeys.Contains(key);
+        }
+
+        /// <summary>
         /// Removes every element from the cache.
         /// </summary>
         public void Clear()
         {
             this.elements.Clear();
+            this.duplicateKeys.Clear();
         }
     }
 }

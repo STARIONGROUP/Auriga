@@ -109,45 +109,87 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("bold");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Bold = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Bold = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "bold", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("fontColor");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.FontColor = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.FontColor = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "fontColor", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("fontHeight");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.FontHeight = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.FontHeight = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "fontHeight", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 poco.FontName = xmlReader.GetAttribute("fontName");
                 {
                     var raw = xmlReader.GetAttribute("italic");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Italic = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Italic = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "italic", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("strikeThrough");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.StrikeThrough = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.StrikeThrough = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "strikeThrough", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("underline");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Underline = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Underline = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "underline", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -155,7 +197,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

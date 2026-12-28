@@ -113,7 +113,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("Alignment", "value", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "Alignment", "value", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -122,7 +122,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

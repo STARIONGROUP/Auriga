@@ -86,7 +86,7 @@ namespace Auriga.Xmi.Core.Readers
                 poco.Key = xmlReader.GetAttribute("key");
                 poco.Value = xmlReader.GetAttribute("value");
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

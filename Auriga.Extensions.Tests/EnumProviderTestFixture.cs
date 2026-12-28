@@ -11,6 +11,7 @@ namespace Auriga.Extensions.Tests
 {
     using System;
 
+    using Auriga.Diagram.Diagram.Description;
     using Auriga.Diagram.Viewpoint;
     using Auriga.Extensions;
     using Auriga.Model.Pa;
@@ -36,6 +37,19 @@ namespace Auriga.Extensions.Tests
                 Assert.That(FontFormatProvider.ToLiteralString(FontFormat.Strike_through), Is.EqualTo("strike_through"));
 
                 Assert.That(PhysicalComponentNatureProvider.ToLiteralString(PhysicalComponentNature.NODE), Is.EqualTo("NODE"), "Capella's literals are upper-case and unchanged");
+            });
+        }
+
+        [TestCase(LayoutDirection.TopToBottom, "topToBottom")]
+        [TestCase(LayoutDirection.LeftToRight, "LeftToRight")]
+        [TestCase(LayoutDirection.BottomToTop, "bottomToTop")]
+        public void Verify_that_the_literal_is_used_when_the_Ecore_gives_it_another_name(LayoutDirection value, string literal)
+        {
+            Assert.Multiple(() =>
+            {
+                Assert.That(LayoutDirectionProvider.ToLiteralString(value), Is.EqualTo(literal));
+                Assert.That(LayoutDirectionProvider.TryParse(literal.AsSpan(), out var parsed), Is.True);
+                Assert.That(parsed, Is.EqualTo(value));
             });
         }
 
