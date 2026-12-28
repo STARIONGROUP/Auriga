@@ -105,23 +105,44 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("blue");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Blue = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.Blue = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "blue", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("green");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Green = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.Green = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "green", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("red");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Red = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.Red = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "red", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -129,7 +150,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

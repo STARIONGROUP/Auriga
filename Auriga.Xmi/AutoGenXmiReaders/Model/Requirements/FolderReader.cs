@@ -114,9 +114,16 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                 poco.ReqIFDescription = xmlReader.GetAttribute("ReqIFDescription");
                 {
                     var raw = xmlReader.GetAttribute("ReqIFForeignID");
-                    if (!string.IsNullOrEmpty(raw) && System.Numerics.BigInteger.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ReqIFForeignID = parsed;
+                        if (System.Numerics.BigInteger.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.ReqIFForeignID = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "ReqIFForeignID", raw, "integer", xmlLineInfo);
+                        }
                     }
                 }
                 poco.ReqIFIdentifier = xmlReader.GetAttribute("ReqIFIdentifier");
@@ -131,7 +138,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

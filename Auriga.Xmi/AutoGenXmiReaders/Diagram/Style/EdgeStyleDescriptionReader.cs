@@ -122,7 +122,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("CenteringStyle", "endsCentering", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "CenteringStyle", "endsCentering", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -136,7 +136,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("FoldingStyle", "foldingStyle", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "FoldingStyle", "foldingStyle", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -150,7 +150,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("LineStyle", "lineStyle", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "LineStyle", "lineStyle", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -164,7 +164,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("EdgeRouting", "routingStyle", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "EdgeRouting", "routingStyle", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -179,7 +179,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("EdgeArrows", "sourceArrow", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "EdgeArrows", "sourceArrow", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -194,7 +194,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("EdgeArrows", "targetArrow", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "EdgeArrows", "targetArrow", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -203,7 +203,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description.Style
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

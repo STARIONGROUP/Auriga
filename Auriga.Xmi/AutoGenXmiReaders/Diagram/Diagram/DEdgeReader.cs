@@ -130,7 +130,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                     }
                     else
                     {
-                        this.HandleUnknownEnumLiteral("ArrangeConstraint", "arrangeConstraints", token, xmlLineInfo);
+                        this.HandleUnknownEnumLiteral(poco, "ArrangeConstraint", "arrangeConstraints", token, xmlLineInfo);
                     }
                 }
                 poco.BeginLabel = xmlReader.GetAttribute("beginLabel");
@@ -138,16 +138,30 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 this.CollectMultiValueReferences(poco, "IncomingEdges", xmlReader.GetAttribute("incomingEdges"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("isFold");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.IsFold = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.IsFold = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "isFold", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("isMockEdge");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.IsMockEdge = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.IsMockEdge = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "isMockEdge", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Name = xmlReader.GetAttribute("name");
@@ -165,16 +179,23 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("EdgeRouting", "routingStyle", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "EdgeRouting", "routingStyle", raw, xmlLineInfo);
                         }
                     }
                 }
                 this.CollectMultiValueReferences(poco, "SemanticElements", xmlReader.GetAttribute("semanticElements"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("size");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Size = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.Size = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "size", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectSingleValueReference(poco, "SourceNode", xmlReader.GetAttribute("sourceNode"), xmlReader);
@@ -184,9 +205,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 poco.Uid = xmlReader.GetAttribute("uid");
                 {
                     var raw = xmlReader.GetAttribute("visible");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Visible = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Visible = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visible", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -194,7 +222,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -222,14 +250,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                                 }
                             case "arrangeConstraints":
                                 {
+                                    var place = new ElementLineInfo(xmlLineInfo);
+                                    var isNil = IsNil(xmlReader);
                                     var text = ReadElementText(xmlReader);
                                     if (Auriga.Extensions.ArrangeConstraintProvider.TryParse(text.AsSpan(), out var parsed))
                                     {
                                         poco.ArrangeConstraints.Add(parsed);
                                     }
-                                    else
+                                    else if (!isNil)
                                     {
-                                        this.HandleUnknownEnumLiteral("ArrangeConstraint", "arrangeConstraints", text, xmlLineInfo);
+                                        this.HandleUnknownEnumLiteral(poco, "ArrangeConstraint", "arrangeConstraints", text, place);
                                     }
 
                                     break;

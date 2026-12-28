@@ -107,9 +107,16 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                 poco.DefinitionProxy = xmlReader.GetAttribute("definitionProxy");
                 {
                     var raw = xmlReader.GetAttribute("value");
-                    if (!string.IsNullOrEmpty(raw) && System.DateTime.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Value = parsed;
+                        if (System.DateTime.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var parsed))
+                        {
+                            poco.Value = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "value", raw, "date", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -117,7 +124,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Requirements
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

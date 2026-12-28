@@ -109,7 +109,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -122,9 +122,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         {
                             case "booleanListValue":
                                 {
-                                    if (bool.TryParse(ReadElementText(xmlReader), out var parsed))
+                                    var place = new ElementLineInfo(xmlLineInfo);
+                                    var isNil = IsNil(xmlReader);
+                                    var text = ReadElementText(xmlReader);
+                                    if (bool.TryParse(text, out var parsed))
                                     {
                                         poco.BooleanListValue.Add(parsed);
+                                    }
+                                    else if (!isNil)
+                                    {
+                                        this.HandleInvalidValue(poco, "booleanListValue", text, "boolean", place);
                                     }
 
                                     break;

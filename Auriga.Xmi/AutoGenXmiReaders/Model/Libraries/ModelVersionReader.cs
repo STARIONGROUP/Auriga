@@ -105,23 +105,44 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Libraries
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("lastModifiedFileStamp");
-                    if (!string.IsNullOrEmpty(raw) && long.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.LastModifiedFileStamp = parsed;
+                        if (long.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.LastModifiedFileStamp = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "lastModifiedFileStamp", raw, "64-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("majorVersionNumber");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.MajorVersionNumber = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.MajorVersionNumber = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "majorVersionNumber", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("minorVersionNumber");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.MinorVersionNumber = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.MinorVersionNumber = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "minorVersionNumber", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -129,7 +150,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Libraries
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

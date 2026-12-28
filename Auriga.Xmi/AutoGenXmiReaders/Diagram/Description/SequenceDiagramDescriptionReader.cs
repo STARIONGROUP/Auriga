@@ -128,9 +128,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                 this.CollectMultiValueReferences(poco, "DropDescriptions", xmlReader.GetAttribute("dropDescriptions"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("enablePopupBars");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.EnablePopupBars = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.EnablePopupBars = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "enablePopupBars", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.EndUserDocumentation = xmlReader.GetAttribute("endUserDocumentation");
@@ -138,9 +145,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                 this.CollectSingleValueReference(poco, "Init", xmlReader.GetAttribute("init"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("initialisation");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Initialisation = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Initialisation = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "initialisation", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.InstanceRolesOrdering = xmlReader.GetAttribute("instanceRolesOrdering");
@@ -154,9 +168,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                 poco.RootExpression = xmlReader.GetAttribute("rootExpression");
                 {
                     var raw = xmlReader.GetAttribute("showOnStartup");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ShowOnStartup = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.ShowOnStartup = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "showOnStartup", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.TitleExpression = xmlReader.GetAttribute("titleExpression");
@@ -165,7 +186,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

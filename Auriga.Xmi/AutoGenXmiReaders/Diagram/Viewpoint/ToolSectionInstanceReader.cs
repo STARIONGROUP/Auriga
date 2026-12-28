@@ -107,25 +107,46 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                 poco.SourceDocument = documentName;
                 {
                     var raw = xmlReader.GetAttribute("enabled");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Enabled = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Enabled = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "enabled", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("filtered");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Filtered = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Filtered = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "filtered", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectSingleValueReference(poco, "Section", xmlReader.GetAttribute("section"), xmlReader);
                 this.CollectSingleValueReference(poco, "ToolEntry", xmlReader.GetAttribute("toolEntry"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("visible");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Visible = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Visible = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visible", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -133,7 +154,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

@@ -33,32 +33,43 @@ namespace Auriga.Xmi.Tests
 
         private static MemoryStream Document() => new MemoryStream(Encoding.UTF8.GetBytes(Xml));
 
-        [Test]
-        public void Verify_that_an_unknown_literal_leaves_the_default_under_lenient_reading()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Verify_that_an_unknown_literal_stops_the_read(bool useStrictReading)
         {
             using var stream = Document();
 
-            var result = XmiReaderBuilder.Create().Build().Read(stream, "unknown-enum");
-            var component = (Auriga.Model.Pa.IPhysicalComponent)result.Root;
+            var reader = XmiReaderBuilder.Create().UsingSettings(settings => settings.UseStrictReading = useStrictReading).Build();
+
+            Assert.That(
+                () => reader.Read(stream, "unknown-enum"),
+                Throws.TypeOf<InvalidModelException>().With.Message.Contains("NOT_A_NATURE").And.Message.Contains("newer version of Capella"));
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Verify_that_an_unknown_literal_leaves_the_default_when_invalid_models_are_read(bool useStrictReading)
+        {
+            using var stream = Document();
+            using var loggerFactory = new WarningLoggerFactory();
+
+            var reader = XmiReaderBuilder.Create()
+                .UsingSettings(settings =>
+                {
+                    settings.UseStrictReading = useStrictReading;
+                    settings.ReadInvalidModels = true;
+                })
+                .WithLogger(loggerFactory)
+                .Build();
+
+            var component = (Auriga.Model.Pa.IPhysicalComponent)reader.Read(stream, "unknown-enum").Root;
 
             Assert.Multiple(() =>
             {
                 Assert.That(component.Id, Is.EqualTo("pc-1"), "the rest of the element is still read");
                 Assert.That(component.Nature, Is.Null, "the feature is left unset rather than guessed at");
+                Assert.That(loggerFactory.Warnings, Has.One.Contains("NOT_A_NATURE"));
             });
-        }
-
-        [Test]
-        public void Verify_that_an_unknown_literal_is_rejected_under_strict_reading()
-        {
-            using var stream = Document();
-
-            var reader = XmiReaderBuilder.Create().UsingSettings(settings => settings.UseStrictReading = true).Build();
-
-            Assert.That(
-                () => reader.Read(stream, "unknown-enum"),
-                Throws.InstanceOf<NotSupportedException>().With.Message.Contains("NOT_A_NATURE"),
-                "strict reading surfaces the unrecognized literal instead of defaulting");
         }
 
         [Test]

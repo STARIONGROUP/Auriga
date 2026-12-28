@@ -107,9 +107,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Ordering
                 this.CollectSingleValueReference(poco, "SemanticEvent", xmlReader.GetAttribute("semanticEvent"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("start");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Start = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Start = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "start", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -117,7 +124,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Ordering
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

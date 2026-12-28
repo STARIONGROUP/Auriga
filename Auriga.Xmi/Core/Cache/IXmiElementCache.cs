@@ -50,6 +50,14 @@ namespace Auriga.Xmi.Core.Cache
         bool TryGetValue(string key, out IAurigaElement? element);
 
         /// <summary>
+        /// Determines whether more than one element was registered under the supplied document-scoped key, of
+        /// which only the first is in the cache.
+        /// </summary>
+        /// <param name="key">the document-scoped key (<c>documentName#id</c>)</param>
+        /// <returns>true when the key is a duplicate; a cache that does not keep track of this returns false</returns>
+        bool IsDuplicate(string key) => false;
+
+        /// <summary>
         /// Removes every element from the cache.
         /// </summary>
         void Clear();

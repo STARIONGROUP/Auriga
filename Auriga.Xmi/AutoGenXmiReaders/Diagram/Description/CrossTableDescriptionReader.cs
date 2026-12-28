@@ -120,16 +120,30 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                 poco.EndUserDocumentation = xmlReader.GetAttribute("endUserDocumentation");
                 {
                     var raw = xmlReader.GetAttribute("initialHeaderColumnWidth");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.InitialHeaderColumnWidth = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.InitialHeaderColumnWidth = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "initialHeaderColumnWidth", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("initialisation");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Initialisation = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Initialisation = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "initialisation", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Label = xmlReader.GetAttribute("label");
@@ -142,9 +156,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                 this.CollectMultiValueReferences(poco, "ReusedRepresentationNavigationDescriptions", xmlReader.GetAttribute("reusedRepresentationNavigationDescriptions"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("showOnStartup");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ShowOnStartup = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.ShowOnStartup = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "showOnStartup", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.TitleExpression = xmlReader.GetAttribute("titleExpression");
@@ -153,7 +174,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Table.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

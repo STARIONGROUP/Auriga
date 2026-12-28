@@ -113,16 +113,23 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("LayoutDirection", "direction", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "LayoutDirection", "direction", raw, xmlLineInfo);
                         }
                     }
                 }
                 poco.Documentation = xmlReader.GetAttribute("documentation");
                 {
                     var raw = xmlReader.GetAttribute("padding");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Padding = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.Padding = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "padding", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -130,7 +137,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

@@ -89,7 +89,7 @@ namespace Auriga.Xmi.Core.Readers
                 poco.SourceDocument = documentName;
                 poco.Source = xmlReader.GetAttribute("source");
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

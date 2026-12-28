@@ -122,45 +122,80 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("MeasurementUnit", "measurementUnit", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "MeasurementUnit", "measurementUnit", raw, xmlLineInfo);
                         }
                     }
                 }
                 poco.Name = xmlReader.GetAttribute("name");
                 {
                     var raw = xmlReader.GetAttribute("pageHeight");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.PageHeight = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.PageHeight = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "pageHeight", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("pageWidth");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.PageWidth = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.PageWidth = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "pageWidth", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("pageX");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.PageX = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.PageX = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "pageX", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("pageY");
-                    if (!string.IsNullOrEmpty(raw) && int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.PageY = parsed;
+                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                        {
+                            poco.PageY = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "pageY", raw, "32-bit integer", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Type = xmlReader.GetAttribute("type");
                 {
                     var raw = xmlReader.GetAttribute("visible");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Visible = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Visible = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visible", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -168,7 +203,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

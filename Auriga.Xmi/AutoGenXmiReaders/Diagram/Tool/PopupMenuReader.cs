@@ -111,16 +111,30 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                 poco.ElementsToSelect = xmlReader.GetAttribute("elementsToSelect");
                 {
                     var raw = xmlReader.GetAttribute("forceRefresh");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ForceRefresh = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.ForceRefresh = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "forceRefresh", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 {
                     var raw = xmlReader.GetAttribute("inverseSelectionOrder");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.InverseSelectionOrder = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.InverseSelectionOrder = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "inverseSelectionOrder", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Label = xmlReader.GetAttribute("label");
@@ -131,7 +145,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

@@ -113,9 +113,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                 this.CollectMultiValueReferences(poco, "Outputs", xmlReader.GetAttribute("outputs"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("recursive");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Recursive = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Recursive = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "recursive", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.SemanticCandidatesExpression = xmlReader.GetAttribute("semanticCandidatesExpression");
@@ -125,7 +132,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Sequence.Template
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

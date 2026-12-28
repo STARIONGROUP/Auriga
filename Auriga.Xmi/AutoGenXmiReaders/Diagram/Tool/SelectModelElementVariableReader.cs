@@ -113,18 +113,32 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                 poco.Message = xmlReader.GetAttribute("message");
                 {
                     var raw = xmlReader.GetAttribute("multiple");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Multiple = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Multiple = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "multiple", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Name = xmlReader.GetAttribute("name");
                 poco.RootExpression = xmlReader.GetAttribute("rootExpression");
                 {
                     var raw = xmlReader.GetAttribute("tree");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Tree = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Tree = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "tree", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.UserDocumentation = xmlReader.GetAttribute("userDocumentation");
@@ -133,7 +147,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Viewpoint.Description.Tool
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

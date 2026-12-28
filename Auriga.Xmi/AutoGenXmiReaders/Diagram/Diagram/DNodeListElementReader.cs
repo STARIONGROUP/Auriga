@@ -120,7 +120,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                     }
                     else
                     {
-                        this.HandleUnknownEnumLiteral("ArrangeConstraint", "arrangeConstraints", token, xmlLineInfo);
+                        this.HandleUnknownEnumLiteral(poco, "ArrangeConstraint", "arrangeConstraints", token, xmlLineInfo);
                     }
                 }
                 this.CollectMultiValueReferences(poco, "CandidatesMapping", xmlReader.GetAttribute("candidatesMapping"), xmlReader);
@@ -133,9 +133,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 poco.Uid = xmlReader.GetAttribute("uid");
                 {
                     var raw = xmlReader.GetAttribute("visible");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Visible = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Visible = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "visible", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
 
@@ -143,7 +150,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -171,14 +178,16 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram
                                 }
                             case "arrangeConstraints":
                                 {
+                                    var place = new ElementLineInfo(xmlLineInfo);
+                                    var isNil = IsNil(xmlReader);
                                     var text = ReadElementText(xmlReader);
                                     if (Auriga.Extensions.ArrangeConstraintProvider.TryParse(text.AsSpan(), out var parsed))
                                     {
                                         poco.ArrangeConstraints.Add(parsed);
                                     }
-                                    else
+                                    else if (!isNil)
                                     {
-                                        this.HandleUnknownEnumLiteral("ArrangeConstraint", "arrangeConstraints", text, xmlLineInfo);
+                                        this.HandleUnknownEnumLiteral(poco, "ArrangeConstraint", "arrangeConstraints", text, place);
                                     }
 
                                     break;

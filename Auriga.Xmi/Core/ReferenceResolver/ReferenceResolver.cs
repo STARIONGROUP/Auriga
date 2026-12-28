@@ -72,15 +72,44 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                 throw new ArgumentNullException(nameof(cache));
             }
 
-            var unresolved = new List<UnresolvedReference>();
+            var pass = new ResolutionPass(cache);
 
             foreach (var element in cache.Values)
             {
-                this.ResolveSingleValued(cache, element, unresolved);
-                this.ResolveMultiValued(cache, element, unresolved);
+                this.ResolveSingleValued(pass, element);
+                this.ResolveMultiValued(pass, element);
             }
 
-            return unresolved;
+            return pass.Unresolved;
+        }
+
+        /// <summary>
+        /// Looks up the target of a reference. A reference whose id is unknown is logged and added to the
+        /// dangling references. The first reference to an id that more than one element has is logged too,
+        /// because it can lead to the wrong one.
+        /// </summary>
+        /// <param name="pass">the state of the current resolution</param>
+        /// <param name="element">the element that owns the reference</param>
+        /// <param name="propertyName">the reference property</param>
+        /// <param name="identifier">the collected <c>#id</c> token</param>
+        /// <returns>the target, or <c>null</c> when it is not found</returns>
+        private IAurigaElement? QueryTarget(ResolutionPass pass, IAurigaElement element, string propertyName, string identifier)
+        {
+            var key = this.ResolveKey(element, identifier);
+
+            if (!pass.Cache.TryGetValue(key, out var target) || target == null)
+            {
+                this.logger.LogWarning("Unresolved reference {Property}={Id} on {Type}", propertyName, identifier, element.GetType().Name);
+                pass.Unresolved.Add(new UnresolvedReference(element.Id ?? string.Empty, element.GetType().Name, propertyName, identifier));
+                return null;
+            }
+
+            if (pass.Cache.IsDuplicate(key) && pass.ReportedDuplicates.Add(key))
+            {
+                this.logger.LogWarning("The ID {Id} is used by more than one element of the document {Document}. References to it, such as {Property} on {Type}, lead to the first one", target.Id, target.SourceDocument, propertyName, element.GetType().Name);
+            }
+
+            return target;
         }
 
         /// <summary>
@@ -88,17 +117,15 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         /// resolving the <c>#id</c> against the cache. A reference whose id is unknown, whose property is
         /// missing or read-only, or whose target is not assignable to the property, is logged and skipped.
         /// </summary>
-        /// <param name="cache">the cache holding all instantiated elements</param>
+        /// <param name="pass">the state of the current resolution</param>
         /// <param name="element">the element whose single-valued references are resolved</param>
-        /// <param name="unresolved">the collection to which dangling references are appended</param>
-        private void ResolveSingleValued(IXmiElementCache cache, IAurigaElement element, ICollection<UnresolvedReference> unresolved)
+        private void ResolveSingleValued(ResolutionPass pass, IAurigaElement element)
         {
             foreach (var pair in element.SingleValueReferencePropertyIdentifiers)
             {
-                if (!cache.TryGetValue(this.ResolveKey(element, pair.Value), out var target) || target == null)
+                var target = this.QueryTarget(pass, element, pair.Key, pair.Value);
+                if (target == null)
                 {
-                    this.logger.LogWarning("Unresolved reference {Property}={Id} on {Type}", pair.Key, pair.Value, element.GetType().Name);
-                    unresolved.Add(new UnresolvedReference(element.Id ?? string.Empty, element.GetType().Name, pair.Key, pair.Value));
                     continue;
                 }
 
@@ -144,10 +171,9 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         /// or not an addable collection, whose id is unknown, or whose target is not assignable to the
         /// collection's element type, is logged and skipped.
         /// </summary>
-        /// <param name="cache">the cache holding all instantiated elements</param>
+        /// <param name="pass">the state of the current resolution</param>
         /// <param name="element">the element whose multi-valued references are resolved</param>
-        /// <param name="unresolved">the collection to which dangling references are appended</param>
-        private void ResolveMultiValued(IXmiElementCache cache, IAurigaElement element, ICollection<UnresolvedReference> unresolved)
+        private void ResolveMultiValued(ResolutionPass pass, IAurigaElement element)
         {
             foreach (var pair in element.MultiValueReferencePropertyIdentifiers)
             {
@@ -168,7 +194,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                     ? property.PropertyType.GetGenericArguments()[0]
                     : typeof(object);
 
-                this.AppendReferences(cache, element, pair, collection, elementType, unresolved);
+                this.AppendReferences(pass, element, pair, collection, elementType);
             }
         }
 
@@ -178,19 +204,17 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         /// otherwise at the end. A reference whose id is unknown, or whose target is not assignable
         /// to the collection's element type, is logged and skipped.
         /// </summary>
-        /// <param name="cache">the cache holding all instantiated elements</param>
+        /// <param name="pass">the state of the current resolution</param>
         /// <param name="element">the element that owns the reference</param>
         /// <param name="reference">the property name paired with its collected <c>#id</c> tokens</param>
         /// <param name="collection">the collection property the targets are appended to</param>
         /// <param name="elementType">the collection's element type, which a target must be assignable to</param>
-        /// <param name="unresolved">the collection to which dangling references are appended</param>
         private void AppendReferences(
-            IXmiElementCache cache,
+            ResolutionPass pass,
             IAurigaElement element,
             KeyValuePair<string, List<string>> reference,
             IList collection,
-            Type elementType,
-            ICollection<UnresolvedReference> unresolved)
+            Type elementType)
         {
             var predecessors = QueryPredecessors(element, reference);
             IAurigaElement? lastInserted = null;
@@ -205,10 +229,9 @@ namespace Auriga.Xmi.Core.ReferenceResolver
                     lastInserted = null;
                 }
 
-                if (!cache.TryGetValue(this.ResolveKey(element, identifier), out var target) || target == null)
+                var target = this.QueryTarget(pass, element, reference.Key, identifier);
+                if (target == null)
                 {
-                    this.logger.LogWarning("Unresolved reference {Property}={Id} on {Type}", reference.Key, identifier, element.GetType().Name);
-                    unresolved.Add(new UnresolvedReference(element.Id ?? string.Empty, element.GetType().Name, reference.Key, identifier));
                     continue;
                 }
 
@@ -374,6 +397,36 @@ namespace Auriga.Xmi.Core.ReferenceResolver
             }
 
             return XmiElementCache.Key(document, id);
+        }
+
+        /// <summary>
+        /// The state of one resolution of the references of all elements.
+        /// </summary>
+        private sealed class ResolutionPass
+        {
+            /// <summary>
+            /// Initializes a new instance of the <see cref="ResolutionPass"/> class.
+            /// </summary>
+            /// <param name="cache">the cache holding all instantiated elements</param>
+            public ResolutionPass(IXmiElementCache cache)
+            {
+                this.Cache = cache;
+            }
+
+            /// <summary>
+            /// Gets the cache holding all instantiated elements.
+            /// </summary>
+            public IXmiElementCache Cache { get; }
+
+            /// <summary>
+            /// Gets the dangling references that were found.
+            /// </summary>
+            public List<UnresolvedReference> Unresolved { get; } = new List<UnresolvedReference>();
+
+            /// <summary>
+            /// Gets the keys of the duplicate ids for which a warning was logged.
+            /// </summary>
+            public HashSet<string> ReportedDuplicates { get; } = new HashSet<string>(StringComparer.Ordinal);
         }
     }
 }

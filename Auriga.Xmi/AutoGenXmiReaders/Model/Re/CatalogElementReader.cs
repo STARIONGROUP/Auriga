@@ -128,7 +128,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Re
                         }
                         else
                         {
-                            this.HandleUnknownEnumLiteral("CatalogElementKind", "kind", raw, xmlLineInfo);
+                            this.HandleUnknownEnumLiteral(poco, "CatalogElementKind", "kind", raw, xmlLineInfo);
                         }
                     }
                 }
@@ -137,9 +137,16 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Re
                 poco.Purpose = xmlReader.GetAttribute("purpose");
                 {
                     var raw = xmlReader.GetAttribute("readOnly");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.ReadOnly = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.ReadOnly = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "readOnly", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 poco.Suffix = xmlReader.GetAttribute("suffix");
@@ -153,7 +160,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Re
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {

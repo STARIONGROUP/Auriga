@@ -109,9 +109,16 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Re
                 this.CollectSingleValueReference(poco, "Source", xmlReader.GetAttribute("source"), xmlReader);
                 {
                     var raw = xmlReader.GetAttribute("suffixed");
-                    if (!string.IsNullOrEmpty(raw) && bool.TryParse(raw, out var parsed))
+                    if (!string.IsNullOrEmpty(raw))
                     {
-                        poco.Suffixed = parsed;
+                        if (bool.TryParse(raw, out var parsed))
+                        {
+                            poco.Suffixed = parsed;
+                        }
+                        else
+                        {
+                            this.HandleInvalidValue(poco, "suffixed", raw, "boolean", xmlLineInfo);
+                        }
                     }
                 }
                 this.CollectSingleValueReference(poco, "Target", xmlReader.GetAttribute("target"), xmlReader);
@@ -124,7 +131,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Re
                 // re-emit it, rather than being silently dropped.
                 CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
 
-                this.Cache.TryAdd(poco);
+                this.RegisterElement(poco, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
