@@ -33,13 +33,20 @@ namespace Auriga.Core
         IAurigaElement? Container { get; set; }
 
         /// <summary>
-        /// Gets or sets the document the element was read from, relative to the model's main file — the
-        /// main <c>.capella</c>/<c>.melodymodeller</c> or a <c>.capellafragment</c>. This makes the origin
-        /// of every element queryable in a model split across fragment files, and is what a
-        /// fragment-preserving write uses to route each element back to its file. <c>null</c> until set by
-        /// the reader.
+        /// Gets or sets the document that holds the element, relative to the model's main file — the main
+        /// <c>.capella</c>/<c>.melodymodeller</c> or a <c>.capellafragment</c>. The reader sets it, and the
+        /// writer writes the element to that file. <c>null</c> for an element that is in the document of its
+        /// container, see <see cref="QueryDocument"/>: one that was created in memory, or that was removed from
+        /// its container, which includes moving it. The root of a fragment keeps its own document then.
         /// </summary>
         string? SourceDocument { get; set; }
+
+        /// <summary>
+        /// Gets the document the element was read from, also when it was moved to another one since. The
+        /// identifiers of its references that were read are relative to this document. <c>null</c> for an
+        /// element that was created in memory.
+        /// </summary>
+        string? OriginalDocument => this.SourceDocument;
 
         /// <summary>
         /// Gets or sets the <c>xsi:type</c> the element was read from, verbatim (e.g.
@@ -121,6 +128,24 @@ namespace Auriga.Core
         /// re-emits each one after the modeled attributes.
         /// </summary>
         IList<UninterpretedAttribute> UninterpretedAttributes { get; }
+
+        /// <summary>
+        /// Gets the document the element is in: its <see cref="SourceDocument"/> or, when it has none, that of
+        /// the closest container that has one.
+        /// </summary>
+        /// <returns>the document, or <c>null</c> when neither the element nor its containers have one</returns>
+        string? QueryDocument()
+        {
+            for (IAurigaElement? current = this; current != null; current = current.Container)
+            {
+                if (!string.IsNullOrEmpty(current.SourceDocument))
+                {
+                    return current.SourceDocument;
+                }
+            }
+
+            return null;
+        }
 
         /// <summary>
         /// Gets the elements directly contained by this element (the analogue of EMF's <c>eContents()</c>) —

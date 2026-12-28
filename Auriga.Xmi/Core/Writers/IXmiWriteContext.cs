@@ -25,6 +25,12 @@ namespace Auriga.Xmi.Core.Writers
         string DocumentName { get; }
 
         /// <summary>
+        /// Gets the name of the model's main document, or <c>null</c> when it is not known. It holds the
+        /// elements for which neither they nor their containers have a document.
+        /// </summary>
+        string? MainDocument => null;
+
+        /// <summary>
         /// Gets the absolute path of the folder the model's main file is written to, or <c>null</c> when it
         /// is not known. A document above that folder needs it to refer to one inside it.
         /// </summary>

@@ -675,7 +675,7 @@ namespace Auriga.Xmi.Core.Writers
             if (owner.SingleValueReferencePropertyIdentifiers.TryGetValue(propertyName, out var identifier)
                 && QueryResolvedTarget(owner, propertyName, identifier) == null)
             {
-                this.WriteProxy(xmlWriter, roleName, new Reference(identifier, null), owner, context);
+                this.WriteProxy(xmlWriter, roleName, CreateUnresolvedReference(identifier, owner, context), owner, context);
             }
         }
 
@@ -734,7 +734,7 @@ namespace Auriga.Xmi.Core.Writers
         {
             foreach (var identifier in identifiers)
             {
-                this.WriteProxy(xmlWriter, roleName, new Reference(identifier, null), owner, context);
+                this.WriteProxy(xmlWriter, roleName, CreateUnresolvedReference(identifier, owner, context), owner, context);
             }
         }
 
@@ -812,11 +812,11 @@ namespace Auriga.Xmi.Core.Writers
 
             if (target != null)
             {
-                var isUnchanged = identifier != null && (resolved == null || ReferenceEquals(resolved, target)) && RefersTo(identifier, target, context);
+                var isUnchanged = identifier != null && (resolved == null || ReferenceEquals(resolved, target)) && RefersTo(identifier, target, owner, context);
                 return new Reference(isUnchanged ? identifier! : QueryIdentifier(target, context), target);
             }
 
-            return identifier != null && resolved == null ? new Reference(identifier, null) : (Reference?)null;
+            return identifier != null && resolved == null ? CreateUnresolvedReference(identifier, owner, context) : (Reference?)null;
         }
 
         /// <summary>
@@ -851,10 +851,9 @@ namespace Auriga.Xmi.Core.Writers
         {
             var targets = QueryTargets(identifiers, current, owner, propertyName, context);
 
-            if (targets.OfType<IAurigaElement>().Distinct().SequenceEqual(current)
-                && identifiers.Zip(targets, (identifier, target) => target == null || RefersTo(identifier, target, context)).All(isUnchanged => isUnchanged))
+            if (IsUnchanged(identifiers, targets, current, owner, context))
             {
-                return identifiers.Zip(targets, (identifier, target) => new Reference(identifier, target)).ToList();
+                return KeepReferences(identifiers, targets, owner, context);
             }
 
             var references = new List<Reference>();
@@ -869,7 +868,7 @@ namespace Auriga.Xmi.Core.Writers
 
                 if (target == null)
                 {
-                    unresolved.Add(new Reference(identifiers[index], null));
+                    unresolved.Add(CreateUnresolvedReference(identifiers[index], owner, context));
                 }
                 else if (currentTargets.Contains(target) && !identifierOf.ContainsKey(target))
                 {
@@ -881,7 +880,7 @@ namespace Auriga.Xmi.Core.Writers
 
             foreach (var target in current)
             {
-                references.Add(identifierOf.TryGetValue(target, out var identifier) && RefersTo(identifier, target, context)
+                references.Add(identifierOf.TryGetValue(target, out var identifier) && RefersTo(identifier, target, owner, context)
                     ? new Reference(identifier, target)
                     : new Reference(QueryIdentifier(target, context), target));
 
@@ -892,6 +891,35 @@ namespace Auriga.Xmi.Core.Writers
             }
 
             return references;
+        }
+
+        /// <summary>
+        /// Queries whether a list that was read from a file still has the targets it was read with, in the
+        /// same order, and each identifier still refers to its target.
+        /// </summary>
+        /// <param name="identifiers">the identifiers that were read</param>
+        /// <param name="targets">the element for each identifier, or <c>null</c> for one that never resolved</param>
+        /// <param name="current">the current targets</param>
+        /// <param name="owner">the element that owns the references</param>
+        /// <param name="context">the write context</param>
+        /// <returns><c>true</c> when the identifiers can be written as they were read</returns>
+        private static bool IsUnchanged(List<string> identifiers, List<IAurigaElement?> targets, List<IAurigaElement> current, IAurigaElement owner, IXmiWriteContext context)
+        {
+            return targets.OfType<IAurigaElement>().Distinct().SequenceEqual(current)
+                && identifiers.Zip(targets, (identifier, target) => target == null || RefersTo(identifier, target, owner, context)).All(isUnchanged => isUnchanged);
+        }
+
+        /// <summary>
+        /// Creates the references for a list that is unchanged since it was read.
+        /// </summary>
+        /// <param name="identifiers">the identifiers that were read</param>
+        /// <param name="targets">the element for each identifier, or <c>null</c> for one that never resolved</param>
+        /// <param name="owner">the element that owns the references</param>
+        /// <param name="context">the write context</param>
+        /// <returns>the references, as they are written</returns>
+        private static List<Reference> KeepReferences(List<string> identifiers, List<IAurigaElement?> targets, IAurigaElement owner, IXmiWriteContext context)
+        {
+            return identifiers.Zip(targets, (identifier, target) => target == null ? CreateUnresolvedReference(identifier, owner, context) : new Reference(identifier, target)).ToList();
         }
 
         /// <summary>
@@ -917,7 +945,7 @@ namespace Auriga.Xmi.Core.Writers
 
             return identifiers.ConvertAll(identifier => resolved.TryGetValue(identifier, out var target)
                 ? target
-                : current.Find(element => RefersTo(identifier, element, context)));
+                : current.Find(element => Matches(identifier, element, owner, context)));
         }
 
         /// <summary>
@@ -934,23 +962,83 @@ namespace Auriga.Xmi.Core.Writers
         }
 
         /// <summary>
-        /// Determines whether an identifier that was read is still right for an element: the element has the
-        /// same identifier, and is in this document exactly when the identifier has no path.
+        /// Determines whether an identifier that never resolved stood for an element that was added in code: the
+        /// element has the same identifier, and came from the document of the owner exactly when the identifier
+        /// has no path.
         /// </summary>
         /// <param name="identifier">the identifier that was read</param>
         /// <param name="element">the element</param>
+        /// <param name="owner">the element that owns the reference</param>
+        /// <param name="context">the write context</param>
+        /// <returns>true when the identifier stood for the element</returns>
+        private static bool Matches(string identifier, IAurigaElement element, IAurigaElement owner, IXmiWriteContext context)
+        {
+            var (documentPath, id) = HrefReference.Parse(identifier);
+            var elementDocument = element.OriginalDocument ?? QueryDocument(element, context);
+            var ownerDocument = owner.OriginalDocument ?? context.DocumentName;
+
+            return string.Equals(id, element.Id, StringComparison.Ordinal) && (documentPath.Length == 0) == (elementDocument == ownerDocument);
+        }
+
+        /// <summary>
+        /// Determines whether an identifier that was read is still right for an element: the element has the
+        /// same identifier, and is in this document exactly when the identifier has no path. A path is only
+        /// right while both elements are in the document they were read from.
+        /// </summary>
+        /// <param name="identifier">the identifier that was read</param>
+        /// <param name="element">the element</param>
+        /// <param name="owner">the element that owns the reference</param>
         /// <param name="context">the write context</param>
         /// <returns>true when the identifier can be written for the element</returns>
-        private static bool RefersTo(string identifier, IAurigaElement element, IXmiWriteContext context)
+        private static bool RefersTo(string identifier, IAurigaElement element, IAurigaElement owner, IXmiWriteContext context)
         {
             var (documentPath, id) = HrefReference.Parse(identifier);
 
-            return string.Equals(id, element.Id, StringComparison.Ordinal) && (documentPath.Length == 0) == IsSameDocument(element, context);
+            return string.Equals(id, element.Id, StringComparison.Ordinal)
+                   && (documentPath.Length == 0) == IsSameDocument(element, context)
+                   && (documentPath.Length == 0 || (!IsMovedToOtherDocument(element, context) && !IsMovedToOtherDocument(owner, context)));
+        }
+
+        /// <summary>
+        /// Creates the reference to write for an identifier that never resolved. It is written as it was read,
+        /// unless its owner was moved to another document: then its path has to start there.
+        /// </summary>
+        /// <param name="identifier">the identifier that was read</param>
+        /// <param name="owner">the element that owns the reference</param>
+        /// <param name="context">the write context</param>
+        /// <returns>the reference</returns>
+        private static Reference CreateUnresolvedReference(string identifier, IAurigaElement owner, IXmiWriteContext context)
+        {
+            var (documentPath, id) = HrefReference.Parse(identifier);
+
+            // A path with a scheme, such as platform:/plugin/, does not depend on the document.
+            if (!IsMovedToOtherDocument(owner, context) || documentPath.IndexOf(':') >= 0)
+            {
+                return new Reference(identifier, null);
+            }
+
+            var document = documentPath.Length == 0
+                ? owner.OriginalDocument!
+                : HrefReference.Canonicalize(owner.OriginalDocument, documentPath);
+
+            return new Reference(QueryIdentifier(document, id, context), null, identifier);
+        }
+
+        /// <summary>
+        /// Determines whether an element is in another document than the one it was read from.
+        /// </summary>
+        /// <param name="element">the element</param>
+        /// <param name="context">the write context</param>
+        /// <returns>true when it was moved; false for an element that was not read from a file</returns>
+        private static bool IsMovedToOtherDocument(IAurigaElement element, IXmiWriteContext context)
+        {
+            return !string.IsNullOrEmpty(element.OriginalDocument) && element.OriginalDocument != QueryDocument(element, context);
         }
 
         private void WriteChild(XmlWriter xmlWriter, string roleName, IAurigaElement child, IAurigaElement owner, IXmiWriteContext context)
         {
-            if (IsSameDocument(child, context))
+            // A child without a document of its own is in that of its container, which is being written.
+            if (string.IsNullOrEmpty(child.SourceDocument) || IsSameDocument(child, context))
             {
                 // A contained element is written by a nested call, so the stack of the current thread limits
                 // how deep a model can nest its elements.
@@ -1046,7 +1134,7 @@ namespace Auriga.Xmi.Core.Writers
                 return context.QueryPrefix(writer.NamespaceUri, writer.NamespacePrefix) + ":" + writer.TypeName;
             }
 
-            return owner.ReferenceTypes.TryGetValue(reference.Identifier, out var type)
+            return owner.ReferenceTypes.TryGetValue(reference.ReadIdentifier, out var type)
                 ? context.QueryPrefix(KnownNamespaces.QueryWrittenUri(type.NamespaceUri), type.Prefix) + ":" + type.Name
                 : null;
         }
@@ -1065,7 +1153,18 @@ namespace Auriga.Xmi.Core.Writers
 
         private static bool IsSameDocument(IAurigaElement element, IXmiWriteContext context)
         {
-            return string.IsNullOrEmpty(element.SourceDocument) || element.SourceDocument == context.DocumentName;
+            return QueryDocument(element, context) == context.DocumentName;
+        }
+
+        /// <summary>
+        /// Determines the document an element is written to.
+        /// </summary>
+        /// <param name="element">the element</param>
+        /// <param name="context">the write context</param>
+        /// <returns>the name of the document</returns>
+        private static string QueryDocument(IAurigaElement element, IXmiWriteContext context)
+        {
+            return element.QueryDocument() ?? context.MainDocument ?? context.DocumentName;
         }
 
         /// <summary>
@@ -1076,16 +1175,28 @@ namespace Auriga.Xmi.Core.Writers
         /// <returns><c>id</c>, or <c>path#id</c> for an element in another document</returns>
         private static string QueryIdentifier(IAurigaElement target, IXmiWriteContext context)
         {
-            if (IsSameDocument(target, context))
+            return QueryIdentifier(QueryDocument(target, context), target.Id ?? string.Empty, context);
+        }
+
+        /// <summary>
+        /// Determines the identifier that refers to an element from the document being written.
+        /// </summary>
+        /// <param name="document">the document of the element</param>
+        /// <param name="id">the identifier of the element</param>
+        /// <param name="context">the write context</param>
+        /// <returns><c>id</c>, or <c>path#id</c> for an element in another document</returns>
+        private static string QueryIdentifier(string document, string id, IXmiWriteContext context)
+        {
+            if (document == context.DocumentName)
             {
-                return target.Id ?? string.Empty;
+                return id;
             }
 
             // A reader follows a relative path only inside the project, so a library is referred to by its name.
-            var path = context.QueryLibraryPath(target.SourceDocument!)
-                       ?? HrefReference.Relativize(context.DocumentName, target.SourceDocument!, context.MainDirectory);
+            var path = context.QueryLibraryPath(document)
+                       ?? HrefReference.Relativize(context.DocumentName, document, context.MainDirectory);
 
-            return path + "#" + target.Id;
+            return path + "#" + id;
         }
 
         /// <summary>
@@ -1093,16 +1204,22 @@ namespace Auriga.Xmi.Core.Writers
         /// </summary>
         private readonly struct Reference
         {
-            public Reference(string identifier, IAurigaElement? target)
+            public Reference(string identifier, IAurigaElement? target, string? readIdentifier = null)
             {
                 this.Identifier = identifier;
                 this.Target = target;
+                this.ReadIdentifier = readIdentifier ?? identifier;
             }
 
             /// <summary>
             /// Gets the identifier: <c>id</c>, or <c>path#id</c> for a target in another document.
             /// </summary>
             public string Identifier { get; }
+
+            /// <summary>
+            /// Gets the identifier as it was read, which differs when the owner was moved to another document.
+            /// </summary>
+            public string ReadIdentifier { get; }
 
             /// <summary>
             /// Gets the target, or <c>null</c> when it is not loaded.

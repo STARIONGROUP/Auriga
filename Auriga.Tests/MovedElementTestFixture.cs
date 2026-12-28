@@ -348,6 +348,69 @@ namespace Auriga.Tests
             });
         }
 
+        [Test]
+        public void Verify_that_an_element_that_moves_is_in_the_document_of_its_new_container()
+        {
+            var child = new LogicalFunction { Id = "child", SourceDocument = "a" };
+            var moved = new LogicalFunction { Id = "moved", SourceDocument = "a", OwnedFunctions = { child } };
+            var from = new LogicalFunction { Id = "from", SourceDocument = "a", OwnedFunctions = { moved } };
+            var to = new LogicalFunction { Id = "to", SourceDocument = "b" };
+
+            to.OwnedFunctions.Add(moved);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That((moved.SourceDocument, moved.QueryDocument(), moved.OriginalDocument), Is.EqualTo(((string?)null, "b", "a")));
+                Assert.That((child.SourceDocument, child.QueryDocument(), child.OriginalDocument), Is.EqualTo(((string?)null, "b", "a")));
+                Assert.That(from.SourceDocument, Is.EqualTo("a"));
+            });
+
+            to.OwnedFunctions.Clear();
+
+            Assert.That((moved.QueryDocument(), child.QueryDocument(), moved.OriginalDocument), Is.EqualTo(((string?)null, (string?)null, "a")));
+        }
+
+        [Test]
+        public void Verify_that_the_root_of_a_fragment_keeps_its_document_when_it_or_its_container_moves()
+        {
+            var inside = new LogicalFunction { Id = "inside", SourceDocument = "f" };
+            var fragment = new LogicalFunction { Id = "fragment", SourceDocument = "f", OwnedFunctions = { inside } };
+            var container = new LogicalFunction { Id = "container", SourceDocument = "a", OwnedFunctions = { fragment } };
+            var from = new LogicalFunction { Id = "from", SourceDocument = "a", OwnedFunctions = { container } };
+            var to = new LogicalFunction { Id = "to", SourceDocument = "b" };
+
+            to.OwnedFunctions.Add(container);
+            Assert.That((from.OwnedFunctions.Count, container.QueryDocument(), fragment.SourceDocument, inside.SourceDocument), Is.EqualTo((0, "b", "f", "f")));
+
+            from.OwnedFunctions.Add(fragment);
+            Assert.That((fragment.SourceDocument, inside.SourceDocument), Is.EqualTo(("f", "f")));
+        }
+
+        [Test]
+        public void Verify_that_an_element_keeps_its_document_when_it_cannot_be_moved_or_stays_in_its_container()
+        {
+            var child = new LogicalFunction { Id = "child", SourceDocument = "a" };
+            var other = new LogicalFunction { Id = "other", SourceDocument = "a" };
+            var parent = new LogicalFunction { Id = "parent", SourceDocument = "a", OwnedFunctions = { child, other } };
+            _ = new LogicalFunction { Id = "root", SourceDocument = "a", OwnedFunctions = { parent } };
+
+            Assert.That(() => child.OwnedFunctions.Add(parent), Throws.InvalidOperationException);
+            parent.OwnedFunctions.Move(0, 1);
+
+            Assert.That((parent.SourceDocument, child.SourceDocument), Is.EqualTo(("a", "a")));
+        }
+
+        [Test]
+        public void Verify_that_an_element_keeps_its_document_when_its_container_has_none()
+        {
+            var child = new LogicalFunction { Id = "child", SourceDocument = "a" };
+            var parent = new LogicalFunction { Id = "parent", OwnedFunctions = { child } };
+
+            parent.OwnedFunctions.Remove(child);
+
+            Assert.That(child.SourceDocument, Is.EqualTo("a"));
+        }
+
         private static LogicalFunction Function(string id, params string[] children)
         {
             var function = new LogicalFunction { Id = id };
