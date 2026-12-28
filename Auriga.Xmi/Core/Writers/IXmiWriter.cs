@@ -20,7 +20,7 @@ namespace Auriga.Xmi.Core.Writers
         /// <summary>
         /// Writes the object graph rooted at <paramref name="root"/> to <paramref name="mainFilePath"/>,
         /// preserving the fragment layout: elements are partitioned by their
-        /// <see cref="IAurigaElement.SourceDocument"/>, the main document is written to
+        /// <see cref="IAurigaElement.QueryDocument">document</see>, the main document is written to
         /// <paramref name="mainFilePath"/> and every fragment to a sibling path relative to it, with
         /// cross-document references serialized as relative <c>href</c>s. No file is created or replaced when
         /// the model cannot be written.

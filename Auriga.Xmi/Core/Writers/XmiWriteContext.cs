@@ -83,10 +83,12 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="mainDirectory">the absolute path of the folder the main file is written to, or <c>null</c></param>
         /// <param name="libraryFolders">the folders of the library projects, with the paths that refer to them, or <c>null</c></param>
         /// <param name="facade">the facade that knows the writers of every metamodel</param>
-        internal XmiWriteContext(string documentName, string? mainDirectory, IReadOnlyDictionary<string, string>? libraryFolders, IXmiElementWriterFacade facade)
+        /// <param name="mainDocument">the name of the model's main document, or <c>null</c></param>
+        internal XmiWriteContext(string documentName, string? mainDirectory, IReadOnlyDictionary<string, string>? libraryFolders, IXmiElementWriterFacade facade, string? mainDocument)
             : this(documentName, mainDirectory, libraryFolders)
         {
             this.facade = facade;
+            this.MainDocument = mainDocument;
         }
 
         /// <summary>
@@ -94,6 +96,12 @@ namespace Auriga.Xmi.Core.Writers
         /// (e.g. <c>sysmodel.capella</c> or <c>fragments/SA.capellafragment</c>).
         /// </summary>
         public string DocumentName { get; }
+
+        /// <summary>
+        /// Gets the name of the model's main document, or <c>null</c> when it is not known. It holds the
+        /// elements for which neither they nor their containers have a document.
+        /// </summary>
+        public string? MainDocument { get; }
 
         /// <summary>
         /// Gets the absolute path of the folder the model's main file is written to, or <c>null</c> when it

@@ -59,7 +59,7 @@ namespace Auriga.Xmi.Core.Writers
         /// <summary>
         /// Writes the object graph rooted at <paramref name="root"/> to <paramref name="mainFilePath"/>,
         /// preserving the fragment layout: elements are partitioned by their
-        /// <see cref="IAurigaElement.SourceDocument"/>, the main document is written to
+        /// <see cref="IAurigaElement.QueryDocument">document</see>, the main document is written to
         /// <paramref name="mainFilePath"/> and every fragment to a sibling path relative to it, with
         /// cross-document references serialized as relative <c>href</c>s.
         /// </summary>
@@ -79,7 +79,7 @@ namespace Auriga.Xmi.Core.Writers
 
         /// <summary>
         /// Writes a multi-root object graph to <paramref name="mainFilePath"/>. Every root is flattened and
-        /// all elements are partitioned by their <see cref="IAurigaElement.SourceDocument"/>; each document
+        /// all elements are partitioned by their <see cref="IAurigaElement.QueryDocument">document</see>; each document
         /// is written to its file, wrapped in an <c>xmi:XMI</c> element when it holds more than one root or
         /// is a Sirius <c>.aird</c> / <c>.airdfragment</c>, otherwise written with its single typed root.
         /// </summary>
@@ -165,7 +165,7 @@ namespace Auriga.Xmi.Core.Writers
 
             foreach (var element in rootList.SelectMany(Flatten))
             {
-                var document = ResolveDocument(element, mainDocument);
+                var document = element.QueryDocument() ?? mainDocument;
                 if (!groups.TryGetValue(document, out var list))
                 {
                     list = new List<IAurigaElement>();
@@ -238,7 +238,8 @@ namespace Auriga.Xmi.Core.Writers
             projectPath = string.Empty;
 
             var documentPath = HrefReference.Parse(reference.Identifier).DocumentPath;
-            var documentName = reference.Target.SourceDocument;
+            // The identifier leads to the document the target was in when it was read.
+            var documentName = reference.Target.OriginalDocument;
 
             if (documentName == null || !HrefReference.TryParsePlatformResource(documentPath, out _, out var pathInProject))
             {
@@ -278,11 +279,11 @@ namespace Auriga.Xmi.Core.Writers
 
             if (documentRoots.Count > 1 || IsAirdFamilyDocument(documentName))
             {
-                this.WriteWrapperDocument(documentRoots, stream, documentName, mainDirectory, libraryFolders);
+                this.WriteWrapperDocument(documentRoots, stream, documentName, mainDocument, mainDirectory, libraryFolders);
             }
             else
             {
-                this.WriteDocument(documentRoots[0], stream, documentName, mainDirectory, libraryFolders);
+                this.WriteDocument(documentRoots[0], stream, documentName, mainDocument, mainDirectory, libraryFolders);
             }
 
             return new KeyValuePair<string, MemoryStream>(path, stream);
@@ -304,7 +305,7 @@ namespace Auriga.Xmi.Core.Writers
         /// </exception>
         public void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName)
         {
-            this.WriteDocument(documentRoot, stream, documentName, null, null);
+            this.WriteDocument(documentRoot, stream, documentName, null, null, null);
         }
 
         /// <summary>
@@ -313,9 +314,10 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="documentRoot">the root element of the document</param>
         /// <param name="stream">the stream to write to</param>
         /// <param name="documentName">the document's canonical name, relative to the main file</param>
+        /// <param name="mainDocument">the main document's name, or <c>null</c></param>
         /// <param name="mainDirectory">the absolute path of the folder the main file is written to, or <c>null</c></param>
         /// <param name="libraryFolders">the folders of the library projects, or <c>null</c> to find them from the document</param>
-        private void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName, string? mainDirectory, IReadOnlyDictionary<string, string>? libraryFolders)
+        private void WriteDocument(IAurigaElement documentRoot, Stream stream, string documentName, string? mainDocument, string? mainDirectory, IReadOnlyDictionary<string, string>? libraryFolders)
         {
             if (documentRoot == null)
             {
@@ -351,7 +353,7 @@ namespace Auriga.Xmi.Core.Writers
 
             var rootWriter = this.facade.ResolveWriter(documentRoot);
 
-            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders ?? QueryLibraryFolders(new[] { documentRoot }), this.facade);
+            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders ?? QueryLibraryFolders(new[] { documentRoot }), this.facade, mainDocument);
             this.CollectNamespaces(new[] { documentRoot }, context);
 
             var rootPrefix = context.QueryPrefix(rootWriter.NamespaceUri, rootWriter.NamespacePrefix);
@@ -386,9 +388,10 @@ namespace Auriga.Xmi.Core.Writers
         /// <param name="documentRoots">the top-level roots of the document, in write order</param>
         /// <param name="stream">the stream to write to</param>
         /// <param name="documentName">the document's canonical name, relative to the main file</param>
+        /// <param name="mainDocument">the main document's name</param>
         /// <param name="mainDirectory">the absolute path of the folder the main file is written to</param>
         /// <param name="libraryFolders">the folders of the library projects, with the paths that refer to them</param>
-        private void WriteWrapperDocument(IReadOnlyList<IAurigaElement> documentRoots, Stream stream, string documentName, string mainDirectory, IReadOnlyDictionary<string, string> libraryFolders)
+        private void WriteWrapperDocument(IReadOnlyList<IAurigaElement> documentRoots, Stream stream, string documentName, string mainDocument, string mainDirectory, IReadOnlyDictionary<string, string> libraryFolders)
         {
             var xmlSettings = new XmlWriterSettings
             {
@@ -407,7 +410,7 @@ namespace Auriga.Xmi.Core.Writers
 
             using var xmlWriter = XmlWriter.Create(stream, xmlSettings);
 
-            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders, this.facade);
+            var context = new XmiWriteContext(documentName, mainDirectory, libraryFolders, this.facade, mainDocument);
             this.CollectNamespaces(documentRoots, context);
 
             if (!string.IsNullOrEmpty(this.settings.VersionComment))
@@ -446,25 +449,6 @@ namespace Auriga.Xmi.Core.Writers
             }
         }
 
-        /// <summary>
-        /// The document an element is written into: its own <see cref="IAurigaElement.SourceDocument"/>, or —
-        /// for an in-memory element that has none — its container's document (walking up), matching the inline
-        /// write policy that an untracked new element belongs to its container's document. Falls back to the
-        /// main document for a root without a source.
-        /// </summary>
-        private static string ResolveDocument(IAurigaElement element, string mainDocument)
-        {
-            for (var current = element; current != null; current = current.Container)
-            {
-                if (!string.IsNullOrEmpty(current.SourceDocument))
-                {
-                    return current.SourceDocument;
-                }
-            }
-
-            return mainDocument;
-        }
-
         private static List<IAurigaElement> FindDocumentRoots(List<IAurigaElement> elements, string documentName, string mainDocument)
         {
             var roots = new List<IAurigaElement>();
@@ -478,7 +462,7 @@ namespace Auriga.Xmi.Core.Writers
                     continue;
                 }
 
-                var containerDocument = ResolveDocument(container, mainDocument);
+                var containerDocument = container.QueryDocument() ?? mainDocument;
                 if (!string.Equals(containerDocument, documentName, StringComparison.Ordinal))
                 {
                     roots.Add(element);

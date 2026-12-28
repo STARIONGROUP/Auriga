@@ -28,6 +28,16 @@ namespace Auriga.Core
         private IAurigaElement? container;
 
         /// <summary>
+        /// The backing field of <see cref="SourceDocument"/>.
+        /// </summary>
+        private string? sourceDocument;
+
+        /// <summary>
+        /// The first document the element was in, when <see cref="SourceDocument"/> changed since.
+        /// </summary>
+        private string? originalDocument;
+
+        /// <summary>
         /// The backing field of <see cref="ResolvedReferences"/>, created on first use because many elements
         /// have no references.
         /// </summary>
@@ -58,6 +68,8 @@ namespace Auriga.Core
 
         /// <summary>
         /// Gets or sets the element that contains this element, or <c>null</c> when this element is a root.
+        /// An element that leaves its container also leaves the document of that container, with the elements it
+        /// contains. An element that has a document of its own, such as the root of a fragment, keeps it.
         /// </summary>
         /// <exception cref="InvalidOperationException">
         /// the element is set as its own container, directly or through the elements it contains
@@ -75,16 +87,38 @@ namespace Auriga.Core
                     }
                 }
 
+                if (this.container != null && !ReferenceEquals(this.container, value))
+                {
+                    this.LeaveDocument(this.container.QueryDocument());
+                }
+
                 this.container = value;
             }
         }
 
         /// <summary>
-        /// Gets or sets the document the element was read from, relative to the model's main file — the
-        /// main <c>.capella</c>/<c>.melodymodeller</c> or a <c>.capellafragment</c>. <c>null</c> until set
-        /// by the reader.
+        /// Gets or sets the document that holds the element, relative to the model's main file — the main
+        /// <c>.capella</c>/<c>.melodymodeller</c> or a <c>.capellafragment</c>. The reader sets it, and the
+        /// writer writes the element to that file. <c>null</c> for an element that is in the document of its
+        /// container, see <see cref="QueryDocument"/>: one that was created in memory, or that was removed from
+        /// its container, which includes moving it. The root of a fragment keeps its own document then.
         /// </summary>
-        public string? SourceDocument { get; set; }
+        public string? SourceDocument
+        {
+            get => this.sourceDocument;
+            set
+            {
+                this.originalDocument ??= this.sourceDocument;
+                this.sourceDocument = value;
+            }
+        }
+
+        /// <summary>
+        /// Gets the document the element was read from, also when it was moved to another one since. The
+        /// identifiers of its references that were read are relative to this document. <c>null</c> for an
+        /// element that was created in memory.
+        /// </summary>
+        public string? OriginalDocument => this.originalDocument ?? this.sourceDocument;
 
         /// <summary>
         /// Gets or sets the <c>xsi:type</c> the element was read from, verbatim (e.g.
@@ -170,6 +204,24 @@ namespace Auriga.Core
             = new List<UninterpretedAttribute>();
 
         /// <summary>
+        /// Gets the document the element is in: its <see cref="SourceDocument"/> or, when it has none, that of
+        /// the closest container that has one.
+        /// </summary>
+        /// <returns>the document, or <c>null</c> when neither the element nor its containers have one</returns>
+        public string? QueryDocument()
+        {
+            for (IAurigaElement? current = this; current != null; current = current.Container)
+            {
+                if (!string.IsNullOrEmpty(current.SourceDocument))
+                {
+                    return current.SourceDocument;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>
         /// Gets the elements directly contained by this element (the analogue of EMF's <c>eContents()</c>).
         /// The base returns none; a generated class with containment features overrides this to yield them.
         /// </summary>
@@ -252,6 +304,43 @@ namespace Auriga.Core
             }
 
             return element.Container is AurigaElement container && container.ReleaseContainedElement(element);
+        }
+
+        /// <summary>
+        /// Takes this element, and the elements it contains, out of the document of the container it leaves.
+        /// Without a document they are in that of their next container. An element in another document is the
+        /// root of a fragment: it stays there, with everything it contains.
+        /// </summary>
+        /// <param name="document">the document of the container, or <c>null</c> when it has none</param>
+        private void LeaveDocument(string? document)
+        {
+            if (document == null)
+            {
+                return;
+            }
+
+            var pending = new Stack<IAurigaElement>();
+            pending.Push(this);
+
+            while (pending.Count > 0)
+            {
+                var element = pending.Pop();
+
+                if (!string.IsNullOrEmpty(element.SourceDocument))
+                {
+                    if (!string.Equals(element.SourceDocument, document, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    element.SourceDocument = null;
+                }
+
+                foreach (var child in element.QueryContainedElements().Where(child => ReferenceEquals(child.Container, element)))
+                {
+                    pending.Push(child);
+                }
+            }
         }
 
         /// <summary>
