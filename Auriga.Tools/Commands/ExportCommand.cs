@@ -196,7 +196,7 @@ namespace Auriga.Tools.Commands
                 try
                 {
                     var stopwatch = Stopwatch.StartNew();
-                    var written = this.Run(model, entry, output, options);
+                    var written = await this.RunAsync(model, entry, output, options, cancellationToken);
                     stopwatch.Stop();
 
                     if (written.Count == 0)
@@ -242,12 +242,13 @@ namespace Auriga.Tools.Commands
             /// <param name="entry">the model inside a .zip model, or <c>null</c> for the archive's root</param>
             /// <param name="output">the directory the pictures are written to</param>
             /// <param name="options">what to write and how</param>
+            /// <param name="cancellationToken">the token cancelling the run</param>
             /// <returns>the files written</returns>
-            private IReadOnlyList<FileInfo> Run(FileInfo model, string? entry, DirectoryInfo output, DiagramReportOptions options)
+            private async Task<IReadOnlyList<FileInfo>> RunAsync(FileInfo model, string? entry, DirectoryInfo output, DiagramReportOptions options, CancellationToken cancellationToken)
             {
                 IReadOnlyList<FileInfo> written = Array.Empty<FileInfo>();
 
-                this.console.Progress()
+                await this.console.Progress()
                     .AutoClear(false)
                     .HideCompleted(false)
                     .Columns(
@@ -256,7 +257,7 @@ namespace Auriga.Tools.Commands
                         new PercentageColumn(),
                         new ElapsedTimeColumn(),
                         new SpinnerColumn(Spinner.Known.Dots))
-                    .Start(context =>
+                    .StartAsync(async context =>
                     {
                         var reading = context.AddTask($"[green]Reading[/] {Ui.Escape(model.Name)}", maxValue: 1);
 
@@ -265,9 +266,8 @@ namespace Auriga.Tools.Commands
                         // model has been read, and its maximum is raised then.
                         var writing = context.AddTask("[grey]Waiting to write[/]", autoStart: false, maxValue: 1);
 
-                        // The generator runs on this thread, so the reports arrive here rather than
-                        // on a pool thread — a plain Progress<T> would post them elsewhere and the
-                        // bar would lag behind the work.
+                        // The reports are handled on the thread that does the work: a plain
+                        // Progress<T> would post them elsewhere and the bar would lag behind.
                         var progress = new SynchronousProgress<DiagramReportProgress>(report =>
                         {
                             switch (report.Stage)
@@ -295,9 +295,9 @@ namespace Auriga.Tools.Commands
                             }
                         });
 
-                        written = ModelArchive.IsArchive(model)
-                            ? ModelArchive.Read(model, entry, (source, path) => this.generator.Generate(source, path, output, options, progress))
-                            : this.generator.Generate(model, output, options, progress);
+                        written = await (ModelArchive.IsArchive(model)
+                            ? ModelArchive.ReadAsync(model, entry, (source, path) => this.generator.GenerateAsync(source, path, output, options, progress, cancellationToken))
+                            : this.generator.GenerateAsync(model, output, options, progress, cancellationToken));
 
                         reading.Value = 1;
 

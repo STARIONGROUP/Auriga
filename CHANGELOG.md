@@ -138,12 +138,16 @@ that ship no package, so they are not recorded here.
 - [CHG] the constructors of SvgExporter, TableBuilder, NodeDiagramBuilder and SequenceDiagramBuilder, and of their base class DiagramBuilderBase, take an ITextMetrics. Those of the last three take an IImageMetrics and an IStackLayout as well, and an IEdgeRouter and an IEdgeLabelLayout instead of the ILoggerFactory. Code that calls them must change, while code that uses ReportingBuilder does not
 - [CHG] the log messages about anchors and bendpoints that cannot be read have EdgeRouter as their category, instead of the builder of the diagram
 - [ADD] DiagramReportGenerator has a constructor that takes a delegate to register services, such as an ITextMetrics, a palette or an icon registry, on the ReportingScope of each run, and an optional one for the XmiReaderScope the model is loaded with. Until now a service registered with ReportingBuilder could not be used in a generated report
+- [ADD] an export can be cancelled: IDiagramReportGenerator.GenerateAsync and QueryAsync do what Generate and Query do, with an asynchronous read of the model, and take a CancellationToken. A cancelled run throws an OperationCanceledException. The files that were already written stay, and each of them is complete. An existing implementation of the interface does not have to add these methods: by default they do the synchronous work
+- [ADD] an overload of IDiagramBuilder.BuildAll with a CancellationToken, which stops between two representations. An existing implementation of the interface does not have to add it, but then the token is only checked before the building starts
+- [FIX] IRasterExporter.ExportToFile no longer leaves an empty file when a diagram cannot be drawn
 
 ### mbse.Auriga.Tools
 
 - [ADD] export and list take a .zip archive of a Capella project, with its fragments, library projects and .aird, and read it without extracting it. The main model is looked for from the archive's root; --entry names the .aird, or the project folder that holds it, inside the archive instead. An archive that is not a zip, or holds an entry outside the archive, is reported as a problem
 - [FIX] export and list report a model that breaks a rule, or that nests its elements too deep, as a problem with the model
 - [CHG] export and list report a model with an invalid value, or a Capella model file with two elements that have the same ID, as a problem with the model. Such a model was exported before, with a value or a reference that differs from the file
+- [FIX] export and list stop when they are cancelled with Ctrl+C, with a message; export first finishes the picture it is writing, and keeps those it already wrote; a second Ctrl+C ends it at once
 
 ## [2.1.0] - 2026-12-17
 

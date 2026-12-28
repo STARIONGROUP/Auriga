@@ -14,6 +14,8 @@ namespace Auriga.Reporting.Generators
     using System.IO;
     using System.Linq;
     using System.Text.RegularExpressions;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     using Auriga.Reporting.Builders;
     using Auriga.Reporting.Drawing;
@@ -141,6 +143,35 @@ namespace Auriga.Reporting.Generators
         }
 
         /// <summary>
+        /// Loads the model asynchronously, and builds and writes what
+        /// <see cref="Generate(FileInfo, DirectoryInfo, DiagramReportOptions?, IProgress{DiagramReportProgress}?)"/> writes.
+        /// </summary>
+        /// <remarks>
+        /// Only the loading is asynchronous: building and writing the diagrams is work that needs a thread. The token
+        /// is checked while the model is loaded, before each representation is built and before each file is written,
+        /// so a file is either complete or not there. The files that were written before the cancel stay.
+        /// </remarks>
+        /// <param name="aird">the Sirius <c>.aird</c> file, or the project directory holding exactly one</param>
+        /// <param name="output">the directory the artifacts are written to; created when absent</param>
+        /// <param name="options">what to write and how, or <c>null</c> for an SVG and a PNG of every representation</param>
+        /// <param name="progress">receives what the run is doing, or <c>null</c> to report nothing</param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
+        /// <returns>a task that completes with the files written, in the order they were produced</returns>
+        /// <exception cref="ArgumentNullException">the model path or the output directory is null</exception>
+        /// <exception cref="ArgumentException">no format was asked for</exception>
+        /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        public Task<IReadOnlyList<FileInfo>> GenerateAsync(FileInfo aird, DirectoryInfo output, DiagramReportOptions? options = null, IProgress<DiagramReportProgress>? progress = null, CancellationToken cancellationToken = default)
+        {
+            if (aird == null)
+            {
+                throw new ArgumentNullException(nameof(aird));
+            }
+
+            return this.GenerateCoreAsync(aird.Name, FileSystemDocumentSource.Instance, aird.FullName, output, options, progress, cancellationToken);
+        }
+
+        /// <summary>
         /// Loads the model from a document source, such as a <see cref="ZipDocumentSource"/> over an
         /// uploaded archive, builds its representations and writes the requested artifacts, as
         /// <see cref="Generate(FileInfo, DirectoryInfo, DiagramReportOptions?, IProgress{DiagramReportProgress}?)"/>
@@ -176,6 +207,42 @@ namespace Auriga.Reporting.Generators
         }
 
         /// <summary>
+        /// Loads the model asynchronously, and builds and writes what
+        /// <see cref="Generate(IDocumentSource, string, DirectoryInfo, DiagramReportOptions?, IProgress{DiagramReportProgress}?)"/> writes.
+        /// </summary>
+        /// <remarks>
+        /// Only the loading is asynchronous: building and writing the diagrams is work that needs a thread. The token
+        /// is checked while the model is loaded, before each representation is built and before each file is written,
+        /// so a file is either complete or not there. The files that were written before the cancel stay.
+        /// </remarks>
+        /// <param name="source">the source the model's documents are read from. It must stay open until the task is completed</param>
+        /// <param name="path">the <c>.aird</c> file in the source, the project folder holding it, or a folder of projects whose main model has one beside it</param>
+        /// <param name="output">the directory the artifacts are written to; created when absent</param>
+        /// <param name="options">what to write and how, or <c>null</c> for an SVG and a PNG of every representation</param>
+        /// <param name="progress">receives what the run is doing, or <c>null</c> to report nothing</param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
+        /// <returns>a task that completes with the files written, in the order they were produced</returns>
+        /// <exception cref="ArgumentNullException">the source, the path or the output directory is null</exception>
+        /// <exception cref="ArgumentException">no format was asked for</exception>
+        /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
+        /// <exception cref="InvalidDataException">the path names no single Sirius model, or a document cannot be read</exception>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        public Task<IReadOnlyList<FileInfo>> GenerateAsync(IDocumentSource source, string path, DirectoryInfo output, DiagramReportOptions? options = null, IProgress<DiagramReportProgress>? progress = null, CancellationToken cancellationToken = default)
+        {
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
+            }
+
+            if (path == null)
+            {
+                throw new ArgumentNullException(nameof(path));
+            }
+
+            return this.GenerateCoreAsync(NameOf(path), source, path, output, options, progress, cancellationToken);
+        }
+
+        /// <summary>
         /// The representations the model holds, without writing anything.
         /// </summary>
         /// <param name="aird">the Sirius <c>.aird</c> file, or the project directory holding exactly one</param>
@@ -191,6 +258,27 @@ namespace Auriga.Reporting.Generators
             }
 
             return this.QueryCore(FileSystemDocumentSource.Instance, aird.FullName, options);
+        }
+
+        /// <summary>
+        /// Loads the model asynchronously, and lists what <see cref="Query(FileInfo, DiagramReportOptions?)"/> lists. The
+        /// token is checked while the model is loaded and before each representation is built.
+        /// </summary>
+        /// <param name="aird">the Sirius <c>.aird</c> file, or the project directory holding exactly one</param>
+        /// <param name="options">the options whose <see cref="DiagramReportOptions.NameFilter"/> narrows the list, or <c>null</c> for all of them</param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
+        /// <returns>a task that completes with the representations, in the order the model holds them</returns>
+        /// <exception cref="ArgumentNullException">the model path is null</exception>
+        /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        public Task<IReadOnlyList<Diagram>> QueryAsync(FileInfo aird, DiagramReportOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            if (aird == null)
+            {
+                throw new ArgumentNullException(nameof(aird));
+            }
+
+            return this.QueryCoreAsync(FileSystemDocumentSource.Instance, aird.FullName, options, cancellationToken);
         }
 
         /// <summary>
@@ -217,6 +305,34 @@ namespace Auriga.Reporting.Generators
             }
 
             return this.QueryCore(source, path, options);
+        }
+
+        /// <summary>
+        /// Loads the model asynchronously, and lists what <see cref="Query(IDocumentSource, string, DiagramReportOptions?)"/> lists. The
+        /// token is checked while the model is loaded and before each representation is built.
+        /// </summary>
+        /// <param name="source">the source the model's documents are read from. It must stay open until the task is completed</param>
+        /// <param name="path">the <c>.aird</c> file in the source, the project folder holding it, or a folder of projects whose main model has one beside it</param>
+        /// <param name="options">the options whose <see cref="DiagramReportOptions.NameFilter"/> narrows the list, or <c>null</c> for all of them</param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
+        /// <returns>a task that completes with the representations, in the order the model holds them</returns>
+        /// <exception cref="ArgumentNullException">the source or the path is null</exception>
+        /// <exception cref="FileNotFoundException">the path names no readable Sirius model</exception>
+        /// <exception cref="InvalidDataException">the path names no single Sirius model, or a document cannot be read</exception>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        public Task<IReadOnlyList<Diagram>> QueryAsync(IDocumentSource source, string path, DiagramReportOptions? options = null, CancellationToken cancellationToken = default)
+        {
+            if (source == null)
+            {
+                throw new ArgumentNullException(nameof(source));
+            }
+
+            if (path == null)
+            {
+                throw new ArgumentNullException(nameof(path));
+            }
+
+            return this.QueryCoreAsync(source, path, options, cancellationToken);
         }
 
         /// <summary>
@@ -285,15 +401,18 @@ namespace Auriga.Reporting.Generators
         }
 
         /// <summary>
-        /// Writes one artifact and reports the file it produced.
+        /// Writes one artifact, unless the run is cancelled, and reports the file it produced.
         /// </summary>
         /// <param name="output">the output directory</param>
         /// <param name="name">the extensionless file name</param>
         /// <param name="extension">the extension, which the exporters read the format from</param>
         /// <param name="export">the export to run</param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
         /// <returns>the file written</returns>
-        private static FileInfo Write(DirectoryInfo output, string name, string extension, Action<string> export)
+        private static FileInfo Write(DirectoryInfo output, string name, string extension, Action<string> export, CancellationToken cancellationToken)
         {
+            cancellationToken.ThrowIfCancellationRequested();
+
             var path = Path.Combine(output.FullName, name + extension);
 
             export(path);
@@ -317,16 +436,28 @@ namespace Auriga.Reporting.Generators
         }
 
         /// <summary>
-        /// Builds the representations of a loaded model and writes the requested artifacts.
+        /// Loads what <see cref="Load"/> loads, asynchronously.
         /// </summary>
-        /// <param name="modelName">the model's name, for progress and the log</param>
-        /// <param name="source">the source the model's documents and its own artwork are read from</param>
+        /// <param name="source">the source the documents are read from</param>
         /// <param name="path">the path the caller supplied</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the read session</returns>
+        private async Task<XmiReaderResult> LoadAsync(IDocumentSource source, string path, CancellationToken cancellationToken)
+        {
+            using var readers = XmiReaderBuilder.Create().WithLogger(this.loggerFactory);
+
+            this.configureReading?.Invoke(readers);
+
+            return await readers.BuildAirdModelLoader().LoadAsync(source, path, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Checks where a run writes to and what it writes, before anything is read.
+        /// </summary>
         /// <param name="output">the directory the artifacts are written to</param>
-        /// <param name="options">what to write and how</param>
-        /// <param name="progress">receives what the run is doing</param>
-        /// <returns>the files written</returns>
-        private IReadOnlyList<FileInfo> GenerateCore(string modelName, IDocumentSource source, string path, DirectoryInfo output, DiagramReportOptions? options, IProgress<DiagramReportProgress>? progress)
+        /// <param name="options">what to write and how, or <c>null</c></param>
+        /// <returns>the options of the run</returns>
+        private static DiagramReportOptions CheckOptions(DirectoryInfo output, DiagramReportOptions? options)
         {
             if (output == null)
             {
@@ -340,16 +471,74 @@ namespace Auriga.Reporting.Generators
                 throw new ArgumentException("No format was requested, so there is nothing to write.", nameof(options));
             }
 
+            return options;
+        }
+
+        /// <summary>
+        /// Loads a model, builds its representations and writes the requested artifacts.
+        /// </summary>
+        /// <param name="modelName">the model's name, for progress and the log</param>
+        /// <param name="source">the source the model's documents and its own artwork are read from</param>
+        /// <param name="path">the path the caller supplied</param>
+        /// <param name="output">the directory the artifacts are written to</param>
+        /// <param name="options">what to write and how</param>
+        /// <param name="progress">receives what the run is doing</param>
+        /// <returns>the files written</returns>
+        private IReadOnlyList<FileInfo> GenerateCore(string modelName, IDocumentSource source, string path, DirectoryInfo output, DiagramReportOptions? options, IProgress<DiagramReportProgress>? progress)
+        {
+            options = CheckOptions(output, options);
+
             progress?.Report(new DiagramReportProgress(DiagramReportStage.Loading, modelName, 0, 0));
 
             var session = this.Load(source, path);
 
             using var reporting = this.Compose(source, ProjectDirectoryOf(source, path, session));
 
+            return this.WriteArtifacts(modelName, session, reporting, output, options, progress, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Does what <see cref="GenerateCore"/> does, with an asynchronous read.
+        /// </summary>
+        /// <param name="modelName">the model's name, for progress and the log</param>
+        /// <param name="source">the source the model's documents and its own artwork are read from</param>
+        /// <param name="path">the path the caller supplied</param>
+        /// <param name="output">the directory the artifacts are written to</param>
+        /// <param name="options">what to write and how</param>
+        /// <param name="progress">receives what the run is doing</param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
+        /// <returns>a task that completes with the files written</returns>
+        private async Task<IReadOnlyList<FileInfo>> GenerateCoreAsync(string modelName, IDocumentSource source, string path, DirectoryInfo output, DiagramReportOptions? options, IProgress<DiagramReportProgress>? progress, CancellationToken cancellationToken)
+        {
+            options = CheckOptions(output, options);
+
+            progress?.Report(new DiagramReportProgress(DiagramReportStage.Loading, modelName, 0, 0));
+
+            var session = await this.LoadAsync(source, path, cancellationToken).ConfigureAwait(false);
+
+            using var reporting = this.Compose(source, ProjectDirectoryOf(source, path, session));
+
+            return this.WriteArtifacts(modelName, session, reporting, output, options, progress, cancellationToken);
+        }
+
+        /// <summary>
+        /// Builds the representations of a loaded model and writes the requested artifacts.
+        /// </summary>
+        /// <param name="modelName">the model's name, for progress and the log</param>
+        /// <param name="session">the read session</param>
+        /// <param name="reporting">the composed pipeline</param>
+        /// <param name="output">the directory the artifacts are written to</param>
+        /// <param name="options">what to write and how</param>
+        /// <param name="progress">receives what the run is doing</param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
+        /// <returns>the files written</returns>
+        private IReadOnlyList<FileInfo> WriteArtifacts(string modelName, XmiReaderResult session, ReportingScope reporting, DirectoryInfo output, DiagramReportOptions options, IProgress<DiagramReportProgress>? progress, CancellationToken cancellationToken)
+        {
             progress?.Report(new DiagramReportProgress(DiagramReportStage.Building, modelName, 0, 0));
 
-            var diagrams = Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values), options);
+            var diagrams = Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values, cancellationToken), options);
 
+            cancellationToken.ThrowIfCancellationRequested();
             output.Create();
 
             var written = new List<FileInfo>();
@@ -365,17 +554,17 @@ namespace Auriga.Reporting.Generators
 
                 if (options.Formats.HasFlag(DiagramFormats.Svg))
                 {
-                    written.Add(Write(output, name, ".svg", path => svgExporter.ExportToFile(diagram, path)));
+                    written.Add(Write(output, name, ".svg", path => svgExporter.ExportToFile(diagram, path), cancellationToken));
                 }
 
                 if (options.Formats.HasFlag(DiagramFormats.Png))
                 {
-                    written.Add(Write(output, name, ".png", path => rasterExporter.ExportToFile(diagram, path, options.Raster)));
+                    written.Add(Write(output, name, ".png", path => rasterExporter.ExportToFile(diagram, path, options.Raster), cancellationToken));
                 }
 
                 if (options.Formats.HasFlag(DiagramFormats.Jpeg))
                 {
-                    written.Add(Write(output, name, ".jpg", path => rasterExporter.ExportToFile(diagram, path, options.Raster)));
+                    written.Add(Write(output, name, ".jpg", path => rasterExporter.ExportToFile(diagram, path, options.Raster), cancellationToken));
                 }
 
                 completed++;
@@ -384,6 +573,7 @@ namespace Auriga.Reporting.Generators
 
             if (options.Formats.HasFlag(DiagramFormats.Xlsx))
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report(new DiagramReportProgress(DiagramReportStage.WritingWorkbook, modelName, completed, diagrams.Count));
 
                 written.AddRange(this.WriteWorkbook(session, reporting, output));
@@ -410,9 +600,38 @@ namespace Auriga.Reporting.Generators
         {
             var session = this.Load(source, path);
 
+            return this.BuildMatching(session, source, path, options, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Does what <see cref="QueryCore"/> does, with an asynchronous read.
+        /// </summary>
+        /// <param name="source">the source the model's documents and its own artwork are read from</param>
+        /// <param name="path">the path the caller supplied</param>
+        /// <param name="options">the options carrying the filter, or <c>null</c></param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
+        /// <returns>a task that completes with the representations</returns>
+        private async Task<IReadOnlyList<Diagram>> QueryCoreAsync(IDocumentSource source, string path, DiagramReportOptions? options, CancellationToken cancellationToken)
+        {
+            var session = await this.LoadAsync(source, path, cancellationToken).ConfigureAwait(false);
+
+            return this.BuildMatching(session, source, path, options, cancellationToken);
+        }
+
+        /// <summary>
+        /// Builds the representations of a loaded model that the options admit.
+        /// </summary>
+        /// <param name="session">the read session</param>
+        /// <param name="source">the source the model's own artwork is read from</param>
+        /// <param name="path">the path the caller supplied</param>
+        /// <param name="options">the options carrying the filter, or <c>null</c></param>
+        /// <param name="cancellationToken">the token that cancels the run</param>
+        /// <returns>the representations</returns>
+        private IReadOnlyList<Diagram> BuildMatching(XmiReaderResult session, IDocumentSource source, string path, DiagramReportOptions? options, CancellationToken cancellationToken)
+        {
             using var reporting = this.Compose(source, ProjectDirectoryOf(source, path, session));
 
-            return Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values), options ?? new DiagramReportOptions());
+            return Matching(reporting.BuildDiagramBuilder().BuildAll(session.Elements.Values, cancellationToken), options ?? new DiagramReportOptions());
         }
 
         /// <summary>

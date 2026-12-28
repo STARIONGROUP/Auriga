@@ -212,6 +212,19 @@ namespace Auriga.Reporting.Tests
         }
 
         [Test]
+        public void Verify_that_a_document_that_does_not_rasterize_leaves_no_file()
+        {
+            var path = Path.Combine(TestContext.CurrentContext.WorkDirectory, "not-rasterized.png");
+            File.Delete(path);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(() => this.RasterExporter.ExportToFile("<svg", path), Throws.InvalidOperationException);
+                Assert.That(File.Exists(path), Is.False);
+            });
+        }
+
+        [Test]
         public void Verify_that_a_document_that_is_not_svg_is_reported_rather_than_encoded_empty()
         {
             Assert.That(

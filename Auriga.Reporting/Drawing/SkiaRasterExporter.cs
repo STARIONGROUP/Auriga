@@ -170,9 +170,11 @@ namespace Auriga.Reporting.Drawing
 
             var format = FormatOf(path);
 
+            // The file is created last, so a document that does not rasterize leaves no empty file.
+            using var data = this.Encode(svg, format, options ?? new RasterOptions());
             using var stream = File.Create(path);
 
-            this.Export(svg, stream, format, options);
+            data.SaveTo(stream);
         }
 
         /// <summary>

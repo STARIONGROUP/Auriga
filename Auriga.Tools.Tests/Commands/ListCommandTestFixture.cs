@@ -68,8 +68,8 @@ namespace Auriga.Tools.Tests.Commands
             this.versionChecker = new Mock<IVersionChecker>();
 
             this.generator
-                .Setup(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()))
-                .Returns(new List<Diagram>
+                .Setup(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Diagram>
                 {
                     new("_one", new List<Box>(), new List<Edge>(), null, null) { Name = "[SAB] Overview" },
                     new("_two", new List<Box>(), new List<Edge>(), null, null),
@@ -106,7 +106,7 @@ namespace Auriga.Tools.Tests.Commands
             {
                 Assert.That(result, Is.EqualTo(0));
                 Assert.That(this.console.Output, Does.Contain("[SAB] Overview").And.Contain("(unnamed)").And.Contain("2 representation(s)"));
-                this.generator.Verify(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()), Times.Once);
+                this.generator.Verify(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()), Times.Once);
                 this.versionChecker.Verify(checker => checker.ExecuteAsync(It.IsAny<CancellationToken>()), Times.Once);
             });
         }
@@ -117,9 +117,9 @@ namespace Auriga.Tools.Tests.Commands
             DiagramReportOptions? captured = null;
 
             this.generator
-                .Setup(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()))
-                .Callback<FileInfo, DiagramReportOptions?>((_, options) => captured = options)
-                .Returns(new List<Diagram>());
+                .Setup(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .Callback<FileInfo, DiagramReportOptions?, CancellationToken>((_, options, _) => captured = options)
+                .ReturnsAsync(new List<Diagram>());
 
             await this.handler.InvokeAsync(this.root.Parse(new[] { "list", this.model, "--no-logo", "--name", "[ES]*" }), this.cancellation.Token);
 
@@ -130,8 +130,8 @@ namespace Auriga.Tools.Tests.Commands
         public async Task Verify_that_a_model_holding_nothing_is_reported_but_is_not_a_failure()
         {
             this.generator
-                .Setup(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()))
-                .Returns(new List<Diagram>());
+                .Setup(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new List<Diagram>());
 
             var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", this.model, "--no-logo" }), this.cancellation.Token);
 
@@ -149,7 +149,7 @@ namespace Auriga.Tools.Tests.Commands
             {
                 Assert.That(result, Is.EqualTo(-1));
                 Assert.That(this.console.Output, Does.Contain("That Capella model does not exist.").And.Contain("nope.aird"));
-                this.generator.Verify(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()), Times.Never);
+                this.generator.Verify(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()), Times.Never);
             });
         }
 
@@ -157,8 +157,8 @@ namespace Auriga.Tools.Tests.Commands
         public async Task Verify_that_a_failing_read_is_reported_rather_than_thrown()
         {
             this.generator
-                .Setup(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()))
-                .Throws(new InvalidDataException("that is not a Sirius model"));
+                .Setup(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(new InvalidDataException("that is not a Sirius model"));
 
             var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", this.model, "--no-logo" }), this.cancellation.Token);
 
@@ -173,8 +173,8 @@ namespace Auriga.Tools.Tests.Commands
         public async Task Verify_that_a_model_that_breaks_a_rule_is_reported_as_a_problem(Exception exception)
         {
             this.generator
-                .Setup(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()))
-                .Throws(exception);
+                .Setup(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .ThrowsAsync(exception);
 
             var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", this.model, "--no-logo" }), this.cancellation.Token);
 
@@ -195,14 +195,14 @@ namespace Auriga.Tools.Tests.Commands
             var foundTheModel = false;
 
             this.generator
-                .Setup(generator => generator.Query(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DiagramReportOptions>()))
-                .Callback<IDocumentSource, string, DiagramReportOptions?>((source, path, _) =>
+                .Setup(generator => generator.QueryAsync(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .Callback<IDocumentSource, string, DiagramReportOptions?, CancellationToken>((source, path, _, _) =>
                 {
                     captured = source;
                     capturedPath = path;
                     foundTheModel = source.FileExists("/coffee-machine/coffee-machine-demo.aird");
                 })
-                .Returns(new List<Diagram>());
+                .ReturnsAsync(new List<Diagram>());
 
             var result = await this.handler.InvokeAsync(this.root.Parse(new[] { "list", archive, "--no-logo" }), this.cancellation.Token);
 
@@ -212,7 +212,7 @@ namespace Auriga.Tools.Tests.Commands
                 Assert.That(captured, Is.TypeOf<ZipDocumentSource>());
                 Assert.That(capturedPath, Is.EqualTo("/"));
                 Assert.That(foundTheModel, Is.True);
-                this.generator.Verify(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()), Times.Never);
+                this.generator.Verify(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()), Times.Never);
             });
         }
 
@@ -223,9 +223,9 @@ namespace Auriga.Tools.Tests.Commands
             string? capturedPath = null;
 
             this.generator
-                .Setup(generator => generator.Query(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DiagramReportOptions>()))
-                .Callback<IDocumentSource, string, DiagramReportOptions?>((_, path, _) => capturedPath = path)
-                .Returns(new List<Diagram>());
+                .Setup(generator => generator.QueryAsync(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .Callback<IDocumentSource, string, DiagramReportOptions?, CancellationToken>((_, path, _, _) => capturedPath = path)
+                .ReturnsAsync(new List<Diagram>());
 
             await this.handler.InvokeAsync(this.root.Parse(new[] { "list", archive, "--no-logo", "--entry", "coffee-machine" }), this.cancellation.Token);
 
@@ -241,7 +241,7 @@ namespace Auriga.Tools.Tests.Commands
             {
                 Assert.That(result, Is.EqualTo(-1));
                 Assert.That(this.console.Output, Does.Contain("--entry"));
-                this.generator.Verify(generator => generator.Query(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>()), Times.Never);
+                this.generator.Verify(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()), Times.Never);
             });
         }
 
@@ -296,6 +296,44 @@ namespace Auriga.Tools.Tests.Commands
                 Assert.That(expected, Is.Not.Empty);
                 Assert.That(this.console.Output, Does.Contain($"{expected.Count} representation(s)"));
             });
+        }
+
+        [TestCase(false, TestName = "Verify_that_a_list_of_a_model_is_cancelled")]
+        [TestCase(true, TestName = "Verify_that_a_list_of_a_zip_is_cancelled")]
+        public void Verify_that_a_run_is_cancelled(bool isArchive)
+        {
+            var path = isArchive ? this.ZipModel("list-cancelled.zip", "coffee-machine/") : this.model;
+
+            this.generator
+                .Setup(generator => generator.QueryAsync(It.IsAny<FileInfo>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .Returns((FileInfo _, DiagramReportOptions? _, CancellationToken token) => this.CancelAsync(token));
+            this.generator
+                .Setup(generator => generator.QueryAsync(It.IsAny<IDocumentSource>(), It.IsAny<string>(), It.IsAny<DiagramReportOptions>(), It.IsAny<CancellationToken>()))
+                .Returns((IDocumentSource _, string _, DiagramReportOptions? _, CancellationToken token) => this.CancelAsync(token));
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(
+                    () => this.handler.InvokeAsync(this.root.Parse(new[] { "list", path, "--no-logo" }), this.cancellation.Token),
+                    Throws.InstanceOf<OperationCanceledException>());
+                Assert.That(this.console.Output, Does.Contain("Cancelled."));
+
+                if (isArchive)
+                {
+                    Assert.That(() => File.Delete(path), Throws.Nothing, "the archive is closed");
+                }
+            });
+        }
+
+        /// <summary>
+        /// Cancels the run, and waits for the token the command passed on.
+        /// </summary>
+        private async Task<IReadOnlyList<Diagram>> CancelAsync(CancellationToken token)
+        {
+            this.cancellation.Cancel();
+            await Task.Delay(TimeSpan.FromSeconds(30), token);
+
+            return new List<Diagram>();
         }
 
         private string ZipModel(string name, string prefix)
