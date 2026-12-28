@@ -120,16 +120,16 @@ namespace Auriga.Tools.Commands
                 {
                     var stopwatch = Stopwatch.StartNew();
 
-                    var diagrams = this.console.Status()
+                    var diagrams = await this.console.Status()
                         .Spinner(Spinner.Known.Dots)
                         .SpinnerStyle(Style.Parse("green"))
-                        .Start($"Reading {Ui.Escape(model.Name)}…", _ =>
+                        .StartAsync($"Reading {Ui.Escape(model.Name)}…", _ =>
                         {
                             var options = new DiagramReportOptions { NameFilter = filter };
 
                             return ModelArchive.IsArchive(model)
-                                ? ModelArchive.Read(model, entry, (source, path) => this.generator.Query(source, path, options))
-                                : this.generator.Query(model, options);
+                                ? ModelArchive.ReadAsync(model, entry, (source, path) => this.generator.QueryAsync(source, path, options, cancellationToken))
+                                : this.generator.QueryAsync(model, options, cancellationToken);
                         });
 
                     stopwatch.Stop();

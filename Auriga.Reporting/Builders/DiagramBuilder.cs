@@ -12,6 +12,7 @@ namespace Auriga.Reporting.Builders
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading;
 
     using Auriga.Reporting;
     using Auriga.Reporting.Drawing;
@@ -54,7 +55,7 @@ namespace Auriga.Reporting.Builders
         private readonly ITableBuilder tableBuilder;
 
         /// <summary>
-        /// The logger reporting what <see cref="BuildAll"/> built and what it skipped.
+        /// The logger reporting what <see cref="BuildAll(IEnumerable{Auriga.Core.IAurigaElement})"/> built and what it skipped.
         /// </summary>
         private readonly ILogger<DiagramBuilder> logger;
 
@@ -118,7 +119,18 @@ namespace Auriga.Reporting.Builders
         /// </param>
         /// <returns>the intermediate models, diagrams first then tables, in element order</returns>
         /// <exception cref="ArgumentNullException">the element collection is null</exception>
-        public IReadOnlyList<Diagram> BuildAll(IEnumerable<Auriga.Core.IAurigaElement> elements)
+        public IReadOnlyList<Diagram> BuildAll(IEnumerable<Auriga.Core.IAurigaElement> elements) => this.BuildAll(elements, CancellationToken.None);
+
+        /// <summary>
+        /// Builds what <see cref="BuildAll(IEnumerable{Auriga.Core.IAurigaElement})"/> builds, and stops between
+        /// two representations when the token is cancelled.
+        /// </summary>
+        /// <param name="elements">the elements of the parsed session, with the representations and their descriptors</param>
+        /// <param name="cancellationToken">the token that cancels the building</param>
+        /// <returns>the intermediate models, diagrams first then tables, in element order</returns>
+        /// <exception cref="ArgumentNullException">the element collection is null</exception>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        public IReadOnlyList<Diagram> BuildAll(IEnumerable<Auriga.Core.IAurigaElement> elements, CancellationToken cancellationToken)
         {
             if (elements == null)
             {
@@ -139,6 +151,7 @@ namespace Auriga.Reporting.Builders
             var representationCount = 0;
             foreach (var representation in snapshot.OfType<SiriusDiagramModel.IDDiagram>())
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 representationCount++;
 
                 if (DiagramBuilderBase.FindNotationDiagram(representation) == null)
@@ -156,6 +169,7 @@ namespace Auriga.Reporting.Builders
             var tableCount = 0;
             foreach (var table in snapshot.OfType<SiriusTable.IDTable>())
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 tableCount++;
                 diagrams.Add(this.tableBuilder.Build(table, NameOf(table.Id, names)));
             }

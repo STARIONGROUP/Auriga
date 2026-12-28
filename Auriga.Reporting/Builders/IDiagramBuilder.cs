@@ -11,6 +11,7 @@ namespace Auriga.Reporting.Builders
 {
     using System;
     using System.Collections.Generic;
+    using System.Threading;
 
     using Auriga.Reporting.Model;
 
@@ -53,5 +54,22 @@ namespace Auriga.Reporting.Builders
         /// <returns>the intermediate models, in element order</returns>
         /// <exception cref="ArgumentNullException">the element collection is null</exception>
         IReadOnlyList<Diagram> BuildAll(IEnumerable<Auriga.Core.IAurigaElement> elements);
+
+        /// <summary>
+        /// Builds what <see cref="BuildAll(IEnumerable{Auriga.Core.IAurigaElement})"/> builds, and stops between
+        /// two representations when the token is cancelled. An implementation that does not have this method only
+        /// checks the token before it starts.
+        /// </summary>
+        /// <param name="elements">the elements of the parsed session, with the representations and their descriptors</param>
+        /// <param name="cancellationToken">the token that cancels the building</param>
+        /// <returns>the intermediate models, in element order</returns>
+        /// <exception cref="ArgumentNullException">the element collection is null</exception>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        IReadOnlyList<Diagram> BuildAll(IEnumerable<Auriga.Core.IAurigaElement> elements, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return this.BuildAll(elements);
+        }
     }
 }

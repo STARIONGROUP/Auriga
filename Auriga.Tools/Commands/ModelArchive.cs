@@ -12,6 +12,7 @@ namespace Auriga.Tools.Commands
     using System;
     using System.IO;
     using System.IO.Compression;
+    using System.Threading.Tasks;
 
     using Auriga.Xmi.Sources;
 
@@ -45,14 +46,14 @@ namespace Auriga.Tools.Commands
         /// <param name="archive">the zip archive</param>
         /// <param name="entry">the model file or project folder inside the archive, or <c>null</c> for the archive's root</param>
         /// <param name="read">the read, given the archive's documents and the path to look for the model at</param>
-        /// <returns>what the read produced</returns>
+        /// <returns>a task that completes with what the read produced, once the archive is closed</returns>
         /// <exception cref="InvalidDataException">the file is not a zip archive, or an entry is unsafe or the archive too large</exception>
-        public static T Read<T>(FileInfo archive, string? entry, Func<IDocumentSource, string, T> read)
+        public static async Task<T> ReadAsync<T>(FileInfo archive, string? entry, Func<IDocumentSource, string, Task<T>> read)
         {
-            using var stream = archive.OpenRead();
+            await using var stream = archive.OpenRead();
             using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
 
-            return read(new ZipDocumentSource(zip), string.IsNullOrWhiteSpace(entry) ? Root : entry);
+            return await read(new ZipDocumentSource(zip), string.IsNullOrWhiteSpace(entry) ? Root : entry);
         }
     }
 }

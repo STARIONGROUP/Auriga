@@ -11,6 +11,8 @@ namespace Auriga.Tools
 {
     using System.CommandLine;
     using System.Diagnostics.CodeAnalysis;
+    using System.Runtime.InteropServices;
+    using System.Threading;
     using System.Threading.Tasks;
 
     using Auriga.Reporting.Generators;
@@ -54,7 +56,34 @@ namespace Auriga.Tools
         {
             using var host = CreateHostBuilder(args).Build();
 
-            return await CreateCommandChain(host).Parse(args).InvokeAsync();
+            using var cancellation = new CancellationTokenSource();
+            using var interrupt = PosixSignalRegistration.Create(PosixSignal.SIGINT, context => Stop(context, cancellation));
+            using var terminate = PosixSignalRegistration.Create(PosixSignal.SIGTERM, context => Stop(context, cancellation));
+
+            // The handler of the library is off: it ends a command that needs longer to stop, such as an
+            // export that finishes a large picture, and it hangs when Ctrl+C is pressed a second time.
+            var configuration = new InvocationConfiguration { ProcessTerminationTimeout = null };
+
+            return await CreateCommandChain(host).Parse(args).InvokeAsync(configuration, cancellation.Token);
+        }
+
+        /// <summary>
+        /// Handles Ctrl+C and the request to terminate: the first one cancels the command, which then stops by
+        /// itself, and the next one ends the process.
+        /// </summary>
+        /// <param name="context">the signal that was received</param>
+        /// <param name="cancellation">cancels the command</param>
+        private static void Stop(PosixSignalContext context, CancellationTokenSource cancellation)
+        {
+            if (cancellation.IsCancellationRequested)
+            {
+                return;
+            }
+
+            context.Cancel = true;
+
+            // Not awaited: a signal handler that waits for the command blocks the next signal.
+            _ = cancellation.CancelAsync();
         }
 
         /// <summary>
