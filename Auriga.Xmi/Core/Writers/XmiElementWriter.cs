@@ -851,10 +851,9 @@ namespace Auriga.Xmi.Core.Writers
         {
             var targets = QueryTargets(identifiers, current, owner, propertyName, context);
 
-            if (targets.OfType<IAurigaElement>().Distinct().SequenceEqual(current)
-                && identifiers.Zip(targets, (identifier, target) => target == null || RefersTo(identifier, target, owner, context)).All(isUnchanged => isUnchanged))
+            if (IsUnchanged(identifiers, targets, current, owner, context))
             {
-                return identifiers.Zip(targets, (identifier, target) => target == null ? CreateUnresolvedReference(identifier, owner, context) : new Reference(identifier, target)).ToList();
+                return KeepReferences(identifiers, targets, owner, context);
             }
 
             var references = new List<Reference>();
@@ -892,6 +891,35 @@ namespace Auriga.Xmi.Core.Writers
             }
 
             return references;
+        }
+
+        /// <summary>
+        /// Queries whether a list that was read from a file still has the targets it was read with, in the
+        /// same order, and each identifier still refers to its target.
+        /// </summary>
+        /// <param name="identifiers">the identifiers that were read</param>
+        /// <param name="targets">the element for each identifier, or <c>null</c> for one that never resolved</param>
+        /// <param name="current">the current targets</param>
+        /// <param name="owner">the element that owns the references</param>
+        /// <param name="context">the write context</param>
+        /// <returns><c>true</c> when the identifiers can be written as they were read</returns>
+        private static bool IsUnchanged(List<string> identifiers, List<IAurigaElement?> targets, List<IAurigaElement> current, IAurigaElement owner, IXmiWriteContext context)
+        {
+            return targets.OfType<IAurigaElement>().Distinct().SequenceEqual(current)
+                && identifiers.Zip(targets, (identifier, target) => target == null || RefersTo(identifier, target, owner, context)).All(isUnchanged => isUnchanged);
+        }
+
+        /// <summary>
+        /// Creates the references for a list that is unchanged since it was read.
+        /// </summary>
+        /// <param name="identifiers">the identifiers that were read</param>
+        /// <param name="targets">the element for each identifier, or <c>null</c> for one that never resolved</param>
+        /// <param name="owner">the element that owns the references</param>
+        /// <param name="context">the write context</param>
+        /// <returns>the references, as they are written</returns>
+        private static List<Reference> KeepReferences(List<string> identifiers, List<IAurigaElement?> targets, IAurigaElement owner, IXmiWriteContext context)
+        {
+            return identifiers.Zip(targets, (identifier, target) => target == null ? CreateUnresolvedReference(identifier, owner, context) : new Reference(identifier, target)).ToList();
         }
 
         /// <summary>
