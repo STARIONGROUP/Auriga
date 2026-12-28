@@ -447,7 +447,7 @@ namespace Auriga.Xmi.Core.Readers
         {
             var documents = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (var element in this.cache.Values)
+            foreach (var element in this.cache.AllElements)
             {
                 foreach (var token in element.SingleValueReferencePropertyIdentifiers.Values)
                 {

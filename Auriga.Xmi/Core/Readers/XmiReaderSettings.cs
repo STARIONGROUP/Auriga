@@ -33,8 +33,7 @@ namespace Auriga.Xmi.Core.Readers
         /// </summary>
         /// <remarks>
         /// Every element with a duplicate ID is in the model, but <see cref="XmiReaderResult.Elements"/> only has
-        /// the first. The references of the others are not resolved and not reported as unresolved, and a
-        /// fragment that only they refer to is not read.
+        /// the first.
         /// </remarks>
         public bool ReadInvalidModels { get; set; }
     }

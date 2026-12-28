@@ -306,8 +306,8 @@ namespace Auriga.Xmi.Core.Readers
         }
 
         /// <summary>
-        /// Registers an element that was read in the <see cref="Cache"/>, so that references to its ID can be
-        /// resolved, and checks that no other element of the document has that ID.
+        /// Registers an element that was read in the <see cref="Cache"/>, so that its references and the
+        /// references to its ID can be resolved, and checks that no other element of the document has that ID.
         /// </summary>
         /// <remarks>
         /// The rule only applies to the elements of a Capella model. Diagram files that Capella writes
@@ -331,7 +331,7 @@ namespace Auriga.Xmi.Core.Readers
                 element,
                 xmlLineInfo,
                 $"the ID is already used by another element, a {first?.GetType().Name}.",
-                " References to the ID lead to that element. The references of this element are not resolved, and a fragment that only this element refers to is not read.");
+                " References to the ID lead to that element.");
         }
 
         /// <summary>
