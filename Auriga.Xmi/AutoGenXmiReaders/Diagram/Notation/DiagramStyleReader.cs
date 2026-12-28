@@ -16,8 +16,11 @@
 namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
 {
     using System;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml;
 
+    using Auriga.Core;
     using Auriga.Xmi.Core.Cache;
     using Auriga.Xmi.Core.Readers;
 
@@ -28,7 +31,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
     /// XMI representation. Contained elements are read recursively; cross-references are collected for the
     /// reference-resolution pass.
     /// </summary>
-    public class DiagramStyleReader : XmiElementReader, IXmiElementReader<Auriga.Diagram.Notation.IDiagramStyle>
+    public class DiagramStyleReader : XmiElementReader, IXmiElementReader<Auriga.Diagram.Notation.IDiagramStyle>, IXmiElementAsyncReader
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="DiagramStyleReader"/> class.
@@ -64,20 +67,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
         /// <returns>the populated <see cref="Auriga.Diagram.Notation.IDiagramStyle"/></returns>
         public Auriga.Diagram.Notation.IDiagramStyle Read(XmlReader xmlReader, string documentName, string namespaceUri)
         {
-            if (xmlReader == null)
-            {
-                throw new ArgumentNullException(nameof(xmlReader));
-            }
-
-            if (string.IsNullOrEmpty(documentName))
-            {
-                throw new ArgumentException("The document name is required.", nameof(documentName));
-            }
-
-            if (string.IsNullOrEmpty(namespaceUri))
-            {
-                throw new ArgumentException("The namespace URI is required.", nameof(namespaceUri));
-            }
+            CheckReadArguments(xmlReader, documentName, namespaceUri);
 
             var poco = new Auriga.Diagram.Notation.DiagramStyle();
 
@@ -85,89 +75,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
 
             if (xmlReader.MoveToContent() == XmlNodeType.Element)
             {
-                this.Logger.LogTrace("reading DiagramStyle at line:position {LineNumber}:{LinePosition}", xmlLineInfo?.LineNumber, xmlLineInfo?.LinePosition);
-
-                // The element's own namespace becomes the in-scope namespace threaded to its children. A
-                // document root carries the document namespace; a nested element may narrow it.
-                if (!string.IsNullOrEmpty(xmlReader.NamespaceURI))
-                {
-                    namespaceUri = xmlReader.NamespaceURI;
-                }
-
-                // Capture the declared xsi:type verbatim (null on a document root, whose type is fixed by
-                // its element tag) as round-trip groundwork. Type-correctness is already guaranteed by the
-                // facade's dispatch, so the reader does not re-validate it.
-                poco.XsiType = xmlReader.GetAttribute("type", XsiNamespace);
-                poco.XmiNamespaceUri = namespaceUri;
-
-                // The element identity is a bare id (as Capella serializes it), an xmi:id (as GMF notation
-                // does) or a uid (as the Sirius representation model does); take the first present so every
-                // element is cached and its cross-references resolve regardless of the serialization.
-                poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
-                poco.SourceDocument = documentName;
-                poco.Description = xmlReader.GetAttribute("description");
-                {
-                    var raw = xmlReader.GetAttribute("pageHeight");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
-                        {
-                            poco.PageHeight = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "pageHeight", raw, "32-bit integer", xmlLineInfo);
-                        }
-                    }
-                }
-                {
-                    var raw = xmlReader.GetAttribute("pageWidth");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
-                        {
-                            poco.PageWidth = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "pageWidth", raw, "32-bit integer", xmlLineInfo);
-                        }
-                    }
-                }
-                {
-                    var raw = xmlReader.GetAttribute("pageX");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
-                        {
-                            poco.PageX = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "pageX", raw, "32-bit integer", xmlLineInfo);
-                        }
-                    }
-                }
-                {
-                    var raw = xmlReader.GetAttribute("pageY");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
-                        {
-                            poco.PageY = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "pageY", raw, "32-bit integer", xmlLineInfo);
-                        }
-                    }
-                }
-
-                // Any attribute the metamodel does not declare is retained verbatim so a write can
-                // re-emit it, rather than being silently dropped.
-                CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
-
-                this.RegisterElement(poco, xmlLineInfo);
+                namespaceUri = this.ReadStartTag(poco, xmlReader, documentName, namespaceUri, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -230,6 +138,191 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Notation
             }
 
             return poco;
+        }
+
+        /// <summary>
+        /// Reads an <c>DiagramStyle</c> from the element at the cursor of the supplied reader,
+        /// asynchronously.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element, created with <see cref="XmlReaderSettings.Async"/></param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the populated <see cref="Auriga.Diagram.Notation.IDiagramStyle"/></returns>
+        public async Task<IAurigaElement> ReadAsync(XmlReader xmlReader, string documentName, string namespaceUri, CancellationToken cancellationToken = default)
+        {
+            CheckReadArguments(xmlReader, documentName, namespaceUri);
+
+            var poco = new Auriga.Diagram.Notation.DiagramStyle();
+
+            var xmlLineInfo = xmlReader as IXmlLineInfo;
+
+            if (await xmlReader.MoveToContentAsync().ConfigureAwait(false) == XmlNodeType.Element)
+            {
+                namespaceUri = this.ReadStartTag(poco, xmlReader, documentName, namespaceUri, xmlLineInfo);
+
+                if (!xmlReader.IsEmptyElement)
+                {
+                    var depth = xmlReader.Depth;
+                    var isOnNextNode = false;
+
+                    while (await MoveToNextChildElementAsync(xmlReader, depth, isOnNextNode, cancellationToken).ConfigureAwait(false))
+                    {
+                        isOnNextNode = false;
+
+                        switch (xmlReader.LocalName)
+                        {
+                            case "horizontalGuides":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "HorizontalGuides", href, xmlReader, poco.HorizontalGuides);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.HorizontalGuides.Add((Auriga.Diagram.Notation.IGuide)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "verticalGuides":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "VerticalGuides", href, xmlReader, poco.VerticalGuides);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.VerticalGuides.Add((Auriga.Diagram.Notation.IGuide)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            default:
+                                if (this.XmiReaderSettings.UseStrictReading)
+                                {
+                                    throw new NotSupportedException($"DiagramStyleReader: {xmlReader.LocalName} at line:position {xmlLineInfo?.LineNumber}:{xmlLineInfo?.LinePosition}");
+                                }
+
+                                // Not part of the metamodel — an element of a package Auriga does not
+                                // vendor, say — so it is retained verbatim rather than discarded, and the
+                                // writer re-emits it unchanged.
+                                await this.CaptureUninterpretedElementAsync(poco, xmlReader, cancellationToken).ConfigureAwait(false);
+                                isOnNextNode = true;
+                                break;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                this.Logger.LogWarning("Expected an element to read DiagramStyle but found {NodeType} at line {Line}:{Position}", xmlReader.NodeType, xmlLineInfo?.LineNumber ?? -1, xmlLineInfo?.LinePosition ?? -1);
+            }
+
+            return poco;
+        }
+
+        /// <summary>
+        /// Reads what the start tag of the element at the cursor holds, its identity and its attributes, and
+        /// registers the element.
+        /// </summary>
+        /// <param name="poco">the element that is being read</param>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="xmlLineInfo">the line info of the element being read, when available</param>
+        /// <returns>the namespace URI in scope for the children of the element</returns>
+        private string ReadStartTag(Auriga.Diagram.Notation.DiagramStyle poco, XmlReader xmlReader, string documentName, string namespaceUri, IXmlLineInfo xmlLineInfo)
+        {
+            this.Logger.LogTrace("reading DiagramStyle at line:position {LineNumber}:{LinePosition}", xmlLineInfo?.LineNumber, xmlLineInfo?.LinePosition);
+
+            // The element's own namespace becomes the in-scope namespace threaded to its children. A
+            // document root carries the document namespace; a nested element may narrow it.
+            if (!string.IsNullOrEmpty(xmlReader.NamespaceURI))
+            {
+                namespaceUri = xmlReader.NamespaceURI;
+            }
+
+            // Capture the declared xsi:type verbatim (null on a document root, whose type is fixed by
+            // its element tag) as round-trip groundwork. Type-correctness is already guaranteed by the
+            // facade's dispatch, so the reader does not re-validate it.
+            poco.XsiType = xmlReader.GetAttribute("type", XsiNamespace);
+            poco.XmiNamespaceUri = namespaceUri;
+
+            // The element identity is a bare id (as Capella serializes it), an xmi:id (as GMF notation
+            // does) or a uid (as the Sirius representation model does); take the first present so every
+            // element is cached and its cross-references resolve regardless of the serialization.
+            poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
+            poco.SourceDocument = documentName;
+            poco.Description = xmlReader.GetAttribute("description");
+            {
+                var raw = xmlReader.GetAttribute("pageHeight");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    {
+                        poco.PageHeight = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "pageHeight", raw, "32-bit integer", xmlLineInfo);
+                    }
+                }
+            }
+            {
+                var raw = xmlReader.GetAttribute("pageWidth");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    {
+                        poco.PageWidth = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "pageWidth", raw, "32-bit integer", xmlLineInfo);
+                    }
+                }
+            }
+            {
+                var raw = xmlReader.GetAttribute("pageX");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    {
+                        poco.PageX = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "pageX", raw, "32-bit integer", xmlLineInfo);
+                    }
+                }
+            }
+            {
+                var raw = xmlReader.GetAttribute("pageY");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (int.TryParse(raw, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
+                    {
+                        poco.PageY = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "pageY", raw, "32-bit integer", xmlLineInfo);
+                    }
+                }
+            }
+
+            // Any attribute the metamodel does not declare is retained verbatim so a write can
+            // re-emit it, rather than being silently dropped.
+            CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
+
+            this.RegisterElement(poco, xmlLineInfo);
+
+            return namespaceUri;
         }
     }
 }

@@ -279,6 +279,21 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public void Verify_that_the_entry_stream_checks_the_size_of_asynchronous_reads()
+        {
+            var buffer = new byte[8192];
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(async () => await Create().ReadAsync(buffer.AsMemory()), Throws.TypeOf<InvalidDataException>().With.Message.Contains("16 bytes"));
+                Assert.That(() => Create().ReadAsync(buffer, 0, buffer.Length), Throws.TypeOf<InvalidDataException>().With.Message.Contains("16 bytes"));
+                Assert.That(async () => await Create().ReadAsync(buffer.AsMemory(0, 16)), Is.EqualTo(16));
+            });
+
+            static ZipDocumentSource.EntryStream Create() => new ZipDocumentSource.EntryStream(new MemoryStream(new byte[4096]), "/p/a.capella", 16);
+        }
+
+        [Test]
         public void Verify_that_the_entry_stream_reads_an_entry_of_exactly_its_declared_size()
         {
             using var inner = new MemoryStream(new byte[16]);

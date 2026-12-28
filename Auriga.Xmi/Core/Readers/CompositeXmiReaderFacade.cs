@@ -12,6 +12,8 @@ namespace Auriga.Xmi.Core.Readers
     using System;
     using System.Collections.Generic;
     using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml;
 
     using Auriga.Core;
@@ -111,13 +113,42 @@ namespace Auriga.Xmi.Core.Readers
         {
             var typeKey = explicitTypeKey ?? this.ResolveTypeKey(xmlReader);
 
-            var owning = this.facades.FirstOrDefault(facade => facade.CanRead(typeKey));
-            if (owning != null)
-            {
-                return owning.QueryElement(xmlReader, documentName, namespaceUri, typeKey);
-            }
+            return this.QueryOwningFacade(typeKey).QueryElement(xmlReader, documentName, namespaceUri, typeKey);
+        }
 
-            throw new InvalidOperationException(
+        /// <summary>
+        /// Reads the element at the cursor of <paramref name="xmlReader"/> as <see cref="QueryElement"/>
+        /// does, asynchronously.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element to read, created with
+        /// <see cref="XmlReaderSettings.Async"/></param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="explicitTypeKey">
+        /// the package-qualified type key (<c>package:TypeName</c>) to use instead of the element's
+        /// <c>xsi:type</c>, or <c>null</c> to resolve the type from <c>xsi:type</c>
+        /// </param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the instantiated, populated element</returns>
+        /// <exception cref="InvalidOperationException">
+        /// no constituent facade has a reader registered for the element's type
+        /// </exception>
+        public Task<IAurigaElement> QueryElementAsync(XmlReader xmlReader, string documentName, string namespaceUri, string? explicitTypeKey = null, CancellationToken cancellationToken = default)
+        {
+            var typeKey = explicitTypeKey ?? this.ResolveTypeKey(xmlReader);
+
+            return this.QueryOwningFacade(typeKey).QueryElementAsync(xmlReader, documentName, namespaceUri, typeKey, cancellationToken);
+        }
+
+        /// <summary>
+        /// Gets the constituent facade that has a reader registered for a type.
+        /// </summary>
+        /// <param name="typeKey">the package-qualified type key (<c>package:TypeName</c>)</param>
+        /// <returns>the facade</returns>
+        /// <exception cref="InvalidOperationException">none of the facades can read the type</exception>
+        private IXmiReaderFacade QueryOwningFacade(string typeKey)
+        {
+            return this.facades.FirstOrDefault(facade => facade.CanRead(typeKey)) ?? throw new InvalidOperationException(
                 $"No XMI reader is registered for the type '{typeKey}' in any of the configured metamodel facades: {string.Join(", ", this.facades.Select(facade => facade.GetType().FullName))}.");
         }
     }

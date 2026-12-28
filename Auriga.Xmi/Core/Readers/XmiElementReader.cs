@@ -12,9 +12,13 @@ namespace Auriga.Xmi.Core.Readers
     using Auriga.Core;
     using System;
     using System.Collections.Generic;
+    using System.Globalization;
     using System.IO;
     using System.Linq;
     using System.Security;
+    using System.Text;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml;
 
     using Auriga.Model.Emde;
@@ -95,6 +99,32 @@ namespace Auriga.Xmi.Core.Readers
         /// Gets the logger used to report unexpected content (categorized by the concrete reader type).
         /// </summary>
         protected ILogger Logger { get; }
+
+        /// <summary>
+        /// Checks the arguments an element reader is called with.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        /// <param name="documentName">the document being read</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <exception cref="ArgumentNullException">thrown when <paramref name="xmlReader"/> is <c>null</c></exception>
+        /// <exception cref="ArgumentException">thrown when one of the names is <c>null</c> or empty</exception>
+        protected static void CheckReadArguments(XmlReader? xmlReader, string? documentName, string? namespaceUri)
+        {
+            if (xmlReader == null)
+            {
+                throw new ArgumentNullException(nameof(xmlReader));
+            }
+
+            if (string.IsNullOrEmpty(documentName))
+            {
+                throw new ArgumentException("The document name is required.", nameof(documentName));
+            }
+
+            if (string.IsNullOrEmpty(namespaceUri))
+            {
+                throw new ArgumentException("The namespace URI is required.", nameof(namespaceUri));
+            }
+        }
 
         /// <summary>
         /// Records a single-valued cross-reference, parsed from an attribute value of the form <c>#id</c>, or
@@ -429,6 +459,42 @@ namespace Auriga.Xmi.Core.Readers
         }
 
         /// <summary>
+        /// Reads the text content of the element at the cursor as <see cref="ReadElementText"/> does,
+        /// asynchronously, leaving the cursor on that element's end tag.
+        /// </summary>
+        /// <remarks>
+        /// It does not use <see cref="XmlReader.ReadSubtree"/>: closing such a reader, also after the read was
+        /// cancelled, reads the rest of the element synchronously.
+        /// </remarks>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the element's text content; empty for an empty element</returns>
+        /// <exception cref="XmlException">the element contains another element</exception>
+        protected static async Task<string> ReadElementTextAsync(XmlReader xmlReader, CancellationToken cancellationToken)
+        {
+            if (xmlReader.IsEmptyElement)
+            {
+                return string.Empty;
+            }
+
+            var name = xmlReader.Name;
+            var text = new StringBuilder();
+
+            while (await ReadNodeAsync(xmlReader, cancellationToken).ConfigureAwait(false) && xmlReader.NodeType != XmlNodeType.EndElement)
+            {
+                if (xmlReader.NodeType == XmlNodeType.Element)
+                {
+                    var lineInfo = xmlReader as IXmlLineInfo;
+                    throw new XmlException($"The element '{name}' must only contain text, but it contains the element '{xmlReader.Name}'.", null, lineInfo?.LineNumber ?? 0, lineInfo?.LinePosition ?? 0);
+                }
+
+                text.Append(await xmlReader.GetValueAsync().ConfigureAwait(false));
+            }
+
+            return text.ToString();
+        }
+
+        /// <summary>
         /// Captures the element at the cursor and its subtree verbatim onto <paramref name="element"/>'s
         /// <see cref="IAurigaElement.UninterpretedContent"/>. Unlike <see cref="SkipElement"/>, this leaves the
         /// cursor on the node after the element, so the caller has to tell
@@ -450,16 +516,136 @@ namespace Auriga.Xmi.Core.Readers
         /// <param name="xmlReader">the reader positioned on the element to capture</param>
         protected void CaptureUninterpretedElement(IAurigaElement element, XmlReader xmlReader)
         {
+            this.LogCapture(xmlReader);
+
+            // Afterwards the reader is behind the element, where other namespaces can be in scope.
+            var namespaces = QueryNamespacesInScope(xmlReader);
+
+            AddUninterpretedContent(element, xmlReader.ReadOuterXml(), namespaces);
+        }
+
+        /// <summary>
+        /// Captures the element at the cursor and its subtree as <see cref="CaptureUninterpretedElement"/>
+        /// does, asynchronously. This too leaves the cursor on the node after the element.
+        /// </summary>
+        /// <param name="element">the element that owns the uninterpreted child</param>
+        /// <param name="xmlReader">the reader positioned on the element to capture</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes when the element is captured</returns>
+        protected async Task CaptureUninterpretedElementAsync(IAurigaElement element, XmlReader xmlReader, CancellationToken cancellationToken)
+        {
+            this.LogCapture(xmlReader);
+
+            var namespaces = QueryNamespacesInScope(xmlReader);
+            var content = await ReadOuterXmlAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+
+            AddUninterpretedContent(element, content, namespaces);
+        }
+
+        /// <summary>
+        /// Reads the element at the cursor and its subtree as XML, and moves the cursor to the node after it.
+        /// </summary>
+        /// <remarks>
+        /// <see cref="XmlReader.ReadOuterXmlAsync"/> reads the document synchronously, so the nodes are
+        /// written here one by one, with the writer that <see cref="XmlReader.ReadOuterXml"/> uses: the
+        /// result is the same text. That writer only writes to memory.
+        /// </remarks>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the XML of the element</returns>
+        private static async Task<string> ReadOuterXmlAsync(XmlReader xmlReader, CancellationToken cancellationToken)
+        {
+            using var content = new StringWriter(CultureInfo.InvariantCulture);
+            using var xmlWriter = new XmlTextWriter(content);
+
+            var depth = xmlReader.Depth;
+
+            do
+            {
+                await WriteNodeAsync(xmlReader, xmlWriter).ConfigureAwait(false);
+            }
+            while (await ReadNodeAsync(xmlReader, cancellationToken).ConfigureAwait(false)
+                   && (xmlReader.Depth > depth || (xmlReader.Depth == depth && xmlReader.NodeType == XmlNodeType.EndElement)));
+
+            return content.ToString();
+        }
+
+        /// <summary>
+        /// Writes the node at the cursor, without the nodes it contains.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the node</param>
+        /// <param name="xmlWriter">the writer the node is written with</param>
+        /// <returns>a task that completes when the node is written</returns>
+        private static async Task WriteNodeAsync(XmlReader xmlReader, XmlWriter xmlWriter)
+        {
+            switch (xmlReader.NodeType)
+            {
+                case XmlNodeType.Element:
+                    xmlWriter.WriteStartElement(xmlReader.Prefix, xmlReader.LocalName, xmlReader.NamespaceURI);
+                    xmlWriter.WriteAttributes(xmlReader, false);
+
+                    if (xmlReader.IsEmptyElement)
+                    {
+                        xmlWriter.WriteEndElement();
+                    }
+
+                    break;
+                case XmlNodeType.EndElement:
+                    xmlWriter.WriteFullEndElement();
+                    break;
+                case XmlNodeType.CDATA:
+                    xmlWriter.WriteCData(await xmlReader.GetValueAsync().ConfigureAwait(false));
+                    break;
+                default:
+                    xmlWriter.WriteString(await xmlReader.GetValueAsync().ConfigureAwait(false));
+                    break;
+            }
+        }
+
+        /// <summary>
+        /// Moves the reader to the next node, unless the read is cancelled.
+        /// </summary>
+        /// <param name="xmlReader">the reader</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with <c>false</c> at the end of the document</returns>
+        private static Task<bool> ReadNodeAsync(XmlReader xmlReader, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return xmlReader.ReadAsync();
+        }
+
+        /// <summary>
+        /// Logs that the element at the cursor is captured.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        private void LogCapture(XmlReader xmlReader)
+        {
             if (this.Logger.IsEnabled(LogLevel.Debug))
             {
                 var lineInfo = xmlReader as IXmlLineInfo;
                 this.Logger.LogDebug("Capturing the uninterpreted '{Element}' element and its subtree at line {Line}:{Position} so a write can re-emit it", xmlReader.LocalName, lineInfo?.LineNumber ?? -1, lineInfo?.LinePosition ?? -1);
             }
+        }
 
-            // Afterwards the reader is behind the element, where other namespaces can be in scope.
-            var namespaces = (xmlReader as IXmlNamespaceResolver)?.GetNamespacesInScope(XmlNamespaceScope.ExcludeXml);
-            var content = xmlReader.ReadOuterXml();
+        /// <summary>
+        /// Gets the namespaces that are in scope at the cursor.
+        /// </summary>
+        /// <param name="xmlReader">the reader</param>
+        /// <returns>the namespaces by prefix, or <c>null</c> when the reader does not know them</returns>
+        private static IDictionary<string, string>? QueryNamespacesInScope(XmlReader xmlReader)
+        {
+            return (xmlReader as IXmlNamespaceResolver)?.GetNamespacesInScope(XmlNamespaceScope.ExcludeXml);
+        }
 
+        /// <summary>
+        /// Adds the XML of a captured element to the element that contains it.
+        /// </summary>
+        /// <param name="element">the element that owns the uninterpreted child</param>
+        /// <param name="content">the XML of the child</param>
+        /// <param name="namespaces">the namespaces that were in scope where the child was read, by prefix</param>
+        private static void AddUninterpretedContent(IAurigaElement element, string content, IDictionary<string, string>? namespaces)
+        {
             element.UninterpretedContent.Add(namespaces == null ? content : DeclareTypeNamespaces(content, namespaces));
         }
 
@@ -602,6 +788,40 @@ namespace Auriga.Xmi.Core.Readers
         }
 
         /// <summary>
+        /// Moves the reader to the next child of the element that is being read as
+        /// <see cref="MoveToNextChildElement"/> does, asynchronously.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element, or on the end tag of its previous child</param>
+        /// <param name="depth">the <see cref="XmlReader.Depth"/> of the element that is being read</param>
+        /// <param name="isOnNextNode">
+        /// whether the reader already stands on the node after the previous child, as it does after
+        /// <see cref="CaptureUninterpretedElementAsync"/>; that node is then not skipped. The caller sets it
+        /// to <c>false</c> afterwards
+        /// </param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with true when the reader is on a child element, and with false when
+        /// there are no more children</returns>
+        protected static async Task<bool> MoveToNextChildElementAsync(XmlReader xmlReader, int depth, bool isOnNextNode, CancellationToken cancellationToken)
+        {
+            while (isOnNextNode || await ReadNodeAsync(xmlReader, cancellationToken).ConfigureAwait(false))
+            {
+                isOnNextNode = false;
+
+                if (xmlReader.Depth <= depth)
+                {
+                    return false;
+                }
+
+                if (xmlReader.NodeType == XmlNodeType.Element)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Fully consumes the element (and its subtree) at the cursor, leaving the reader on its end tag,
         /// so an unrecognized child element does not derail the parent's child-element loop. The skipped
         /// element is logged at <see cref="LogLevel.Trace"/> so discarded content remains diagnosable.
@@ -609,17 +829,50 @@ namespace Auriga.Xmi.Core.Readers
         /// <param name="xmlReader">the reader positioned on the element to skip</param>
         protected void SkipElement(XmlReader xmlReader)
         {
-            if (this.Logger.IsEnabled(LogLevel.Trace))
-            {
-                var xmlLineInfo = xmlReader as IXmlLineInfo;
-                this.Logger.LogTrace("Skipping the '{Element}' element and its subtree at line {Line}:{Position}", xmlReader.LocalName, xmlLineInfo?.LineNumber ?? -1, xmlLineInfo?.LinePosition ?? -1);
-            }
+            this.LogSkip(xmlReader);
 
             using var subReader = xmlReader.ReadSubtree();
             while (subReader.Read())
             {
                 // Reading the subtree to its end is the whole point: the content is discarded, and the
                 // outer reader is left on the element's end tag.
+            }
+        }
+
+        /// <summary>
+        /// Skips the element at the cursor and its subtree as <see cref="SkipElement"/> does, asynchronously,
+        /// leaving the reader on its end tag.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element to skip</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes when the element is skipped</returns>
+        protected async Task SkipElementAsync(XmlReader xmlReader, CancellationToken cancellationToken)
+        {
+            this.LogSkip(xmlReader);
+
+            if (xmlReader.IsEmptyElement)
+            {
+                return;
+            }
+
+            var depth = xmlReader.Depth;
+
+            while (await ReadNodeAsync(xmlReader, cancellationToken).ConfigureAwait(false) && xmlReader.Depth > depth)
+            {
+                // The content is discarded.
+            }
+        }
+
+        /// <summary>
+        /// Logs that the element at the cursor is skipped.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        private void LogSkip(XmlReader xmlReader)
+        {
+            if (this.Logger.IsEnabled(LogLevel.Trace))
+            {
+                var xmlLineInfo = xmlReader as IXmlLineInfo;
+                this.Logger.LogTrace("Skipping the '{Element}' element and its subtree at line {Line}:{Position}", xmlReader.LocalName, xmlLineInfo?.LineNumber ?? -1, xmlLineInfo?.LinePosition ?? -1);
             }
         }
 

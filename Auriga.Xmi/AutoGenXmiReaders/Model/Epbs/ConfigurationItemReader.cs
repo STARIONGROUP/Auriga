@@ -16,8 +16,11 @@
 namespace Auriga.Xmi.Model.AutoGenXmiReaders.Epbs
 {
     using System;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml;
 
+    using Auriga.Core;
     using Auriga.Xmi.Core.Cache;
     using Auriga.Xmi.Core.Readers;
 
@@ -28,7 +31,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Epbs
     /// XMI representation. Contained elements are read recursively; cross-references are collected for the
     /// reference-resolution pass.
     /// </summary>
-    public class ConfigurationItemReader : XmiElementReader, IXmiElementReader<Auriga.Model.Epbs.IConfigurationItem>
+    public class ConfigurationItemReader : XmiElementReader, IXmiElementReader<Auriga.Model.Epbs.IConfigurationItem>, IXmiElementAsyncReader
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="ConfigurationItemReader"/> class.
@@ -77,20 +80,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Epbs
         /// <returns>the populated <see cref="Auriga.Model.Epbs.IConfigurationItem"/></returns>
         public Auriga.Model.Epbs.IConfigurationItem Read(XmlReader xmlReader, string documentName, string namespaceUri)
         {
-            if (xmlReader == null)
-            {
-                throw new ArgumentNullException(nameof(xmlReader));
-            }
-
-            if (string.IsNullOrEmpty(documentName))
-            {
-                throw new ArgumentException("The document name is required.", nameof(documentName));
-            }
-
-            if (string.IsNullOrEmpty(namespaceUri))
-            {
-                throw new ArgumentException("The namespace URI is required.", nameof(namespaceUri));
-            }
+            CheckReadArguments(xmlReader, documentName, namespaceUri);
 
             var poco = new Auriga.Model.Epbs.ConfigurationItem();
 
@@ -98,128 +88,7 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Epbs
 
             if (xmlReader.MoveToContent() == XmlNodeType.Element)
             {
-                this.Logger.LogTrace("reading ConfigurationItem at line:position {LineNumber}:{LinePosition}", xmlLineInfo?.LineNumber, xmlLineInfo?.LinePosition);
-
-                // The element's own namespace becomes the in-scope namespace threaded to its children. A
-                // document root carries the document namespace; a nested element may narrow it.
-                if (!string.IsNullOrEmpty(xmlReader.NamespaceURI))
-                {
-                    namespaceUri = xmlReader.NamespaceURI;
-                }
-
-                // Capture the declared xsi:type verbatim (null on a document root, whose type is fixed by
-                // its element tag) as round-trip groundwork. Type-correctness is already guaranteed by the
-                // facade's dispatch, so the reader does not re-validate it.
-                poco.XsiType = xmlReader.GetAttribute("type", XsiNamespace);
-                poco.XmiNamespaceUri = namespaceUri;
-
-                // The element identity is a bare id (as Capella serializes it), an xmi:id (as GMF notation
-                // does) or a uid (as the Sirius representation model does); take the first present so every
-                // element is cached and its cross-references resolve regardless of the serialization.
-                poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
-                poco.SourceDocument = documentName;
-                {
-                    var raw = xmlReader.GetAttribute("abstract");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (bool.TryParse(raw, out var parsed))
-                        {
-                            poco.Abstract = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "abstract", raw, "boolean", xmlLineInfo);
-                        }
-                    }
-                }
-                {
-                    var raw = xmlReader.GetAttribute("actor");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (bool.TryParse(raw, out var parsed))
-                        {
-                            poco.Actor = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "actor", raw, "boolean", xmlLineInfo);
-                        }
-                    }
-                }
-                this.CollectMultiValueReferences(poco, "AppliedPropertyValueGroups", xmlReader.GetAttribute("appliedPropertyValueGroups"), xmlReader);
-                this.CollectMultiValueReferences(poco, "AppliedPropertyValues", xmlReader.GetAttribute("appliedPropertyValues"), xmlReader);
-                poco.Description = xmlReader.GetAttribute("description");
-                this.CollectMultiValueReferences(poco, "Features", xmlReader.GetAttribute("features"), xmlReader);
-                {
-                    var raw = xmlReader.GetAttribute("human");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (bool.TryParse(raw, out var parsed))
-                        {
-                            poco.Human = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "human", raw, "boolean", xmlLineInfo);
-                        }
-                    }
-                }
-                this.CollectMultiValueReferences(poco, "InExchangeLinks", xmlReader.GetAttribute("inExchangeLinks"), xmlReader);
-                poco.ItemIdentifier = xmlReader.GetAttribute("itemIdentifier");
-                {
-                    var raw = xmlReader.GetAttribute("kind");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (Auriga.Extensions.ConfigurationItemKindProvider.TryParse(raw.AsSpan(), out var parsed))
-                        {
-                            poco.Kind = parsed;
-                        }
-                        else
-                        {
-                            this.HandleUnknownEnumLiteral(poco, "ConfigurationItemKind", "kind", raw, xmlLineInfo);
-                        }
-                    }
-                }
-                poco.Name = xmlReader.GetAttribute("name");
-                this.CollectMultiValueReferences(poco, "OutExchangeLinks", xmlReader.GetAttribute("outExchangeLinks"), xmlReader);
-                poco.Review = xmlReader.GetAttribute("review");
-                poco.Sid = xmlReader.GetAttribute("sid");
-                this.CollectSingleValueReference(poco, "Status", xmlReader.GetAttribute("status"), xmlReader);
-                poco.Summary = xmlReader.GetAttribute("summary");
-                {
-                    var raw = xmlReader.GetAttribute("visibleInDoc");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (bool.TryParse(raw, out var parsed))
-                        {
-                            poco.VisibleInDoc = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "visibleInDoc", raw, "boolean", xmlLineInfo);
-                        }
-                    }
-                }
-                {
-                    var raw = xmlReader.GetAttribute("visibleInLM");
-                    if (!string.IsNullOrEmpty(raw))
-                    {
-                        if (bool.TryParse(raw, out var parsed))
-                        {
-                            poco.VisibleInLM = parsed;
-                        }
-                        else
-                        {
-                            this.HandleInvalidValue(poco, "visibleInLM", raw, "boolean", xmlLineInfo);
-                        }
-                    }
-                }
-
-                // Any attribute the metamodel does not declare is retained verbatim so a write can
-                // re-emit it, rather than being silently dropped.
-                CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
-
-                this.RegisterElement(poco, xmlLineInfo);
+                namespaceUri = this.ReadStartTag(poco, xmlReader, documentName, namespaceUri, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -762,6 +631,710 @@ namespace Auriga.Xmi.Model.AutoGenXmiReaders.Epbs
             }
 
             return poco;
+        }
+
+        /// <summary>
+        /// Reads an <c>ConfigurationItem</c> from the element at the cursor of the supplied reader,
+        /// asynchronously.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element, created with <see cref="XmlReaderSettings.Async"/></param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the populated <see cref="Auriga.Model.Epbs.IConfigurationItem"/></returns>
+        public async Task<IAurigaElement> ReadAsync(XmlReader xmlReader, string documentName, string namespaceUri, CancellationToken cancellationToken = default)
+        {
+            CheckReadArguments(xmlReader, documentName, namespaceUri);
+
+            var poco = new Auriga.Model.Epbs.ConfigurationItem();
+
+            var xmlLineInfo = xmlReader as IXmlLineInfo;
+
+            if (await xmlReader.MoveToContentAsync().ConfigureAwait(false) == XmlNodeType.Element)
+            {
+                namespaceUri = this.ReadStartTag(poco, xmlReader, documentName, namespaceUri, xmlLineInfo);
+
+                if (!xmlReader.IsEmptyElement)
+                {
+                    var depth = xmlReader.Depth;
+                    var isOnNextNode = false;
+
+                    while (await MoveToNextChildElementAsync(xmlReader, depth, isOnNextNode, cancellationToken).ConfigureAwait(false))
+                    {
+                        isOnNextNode = false;
+
+                        switch (xmlReader.LocalName)
+                        {
+                            case "appliedPropertyValueGroups":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectMultiValueProxy(poco, "AppliedPropertyValueGroups", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            case "appliedPropertyValues":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectMultiValueProxy(poco, "AppliedPropertyValues", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            case "features":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectMultiValueProxy(poco, "Features", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            case "inExchangeLinks":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectMultiValueProxy(poco, "InExchangeLinks", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            case "namingRules":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "NamingRules", href, xmlReader, poco.NamingRules);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.NamingRules.Add((Auriga.Model.Capellacore.INamingRule)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "outExchangeLinks":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectMultiValueProxy(poco, "OutExchangeLinks", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            case "ownedAbstractCapabilityPkg":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectSingleValueProxy(poco, "OwnedAbstractCapabilityPkg", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedAbstractCapabilityPkg = (Auriga.Model.Capellacommon.IAbstractCapabilityPkg)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            case "ownedCommunicationLinks":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedCommunicationLinks", href, xmlReader, poco.OwnedCommunicationLinks);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedCommunicationLinks.Add((Auriga.Model.Information.Communication.ICommunicationLink)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedComponentExchangeCategories":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedComponentExchangeCategories", href, xmlReader, poco.OwnedComponentExchangeCategories);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedComponentExchangeCategories.Add((Auriga.Model.Fa.IComponentExchangeCategory)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedComponentExchanges":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedComponentExchanges", href, xmlReader, poco.OwnedComponentExchanges);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedComponentExchanges.Add((Auriga.Model.Fa.IComponentExchange)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedComponentRealizations":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedComponentRealizations", href, xmlReader, poco.OwnedComponentRealizations);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedComponentRealizations.Add((Auriga.Model.Cs.IComponentRealization)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedConfigurationItemPkgs":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedConfigurationItemPkgs", href, xmlReader, poco.OwnedConfigurationItemPkgs);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedConfigurationItemPkgs.Add((Auriga.Model.Epbs.IConfigurationItemPkg)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedConfigurationItems":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedConfigurationItems", href, xmlReader, poco.OwnedConfigurationItems);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedConfigurationItems.Add((Auriga.Model.Epbs.IConfigurationItem)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedConstraints":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedConstraints", href, xmlReader, poco.OwnedConstraints);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedConstraints.Add((Auriga.Model.Modellingcore.IAbstractConstraint)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedDataPkg":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectSingleValueProxy(poco, "OwnedDataPkg", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedDataPkg = (Auriga.Model.Information.IDataPkg)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            case "ownedEnumerationPropertyTypes":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedEnumerationPropertyTypes", href, xmlReader, poco.OwnedEnumerationPropertyTypes);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedEnumerationPropertyTypes.Add((Auriga.Model.Capellacore.IEnumerationPropertyType)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedExtensions":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedExtensions", href, xmlReader, poco.OwnedExtensions);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedExtensions.Add((Auriga.Model.Emde.IElementExtension)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedFeatures":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedFeatures", href, xmlReader, poco.OwnedFeatures);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedFeatures.Add((Auriga.Model.Capellacore.IFeature)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedFunctionalAllocation":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedFunctionalAllocation", href, xmlReader, poco.OwnedFunctionalAllocation);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedFunctionalAllocation.Add((Auriga.Model.Fa.IComponentFunctionalAllocation)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedGeneralizations":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedGeneralizations", href, xmlReader, poco.OwnedGeneralizations);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedGeneralizations.Add((Auriga.Model.Capellacore.IGeneralization)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedInterfaceAllocations":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedInterfaceAllocations", href, xmlReader, poco.OwnedInterfaceAllocations);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedInterfaceAllocations.Add((Auriga.Model.Cs.IInterfaceAllocation)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedInterfaceImplementations":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedInterfaceImplementations", href, xmlReader, poco.OwnedInterfaceImplementations);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedInterfaceImplementations.Add((Auriga.Model.Cs.IInterfaceImplementation)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedInterfacePkg":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectSingleValueProxy(poco, "OwnedInterfacePkg", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedInterfacePkg = (Auriga.Model.Cs.IInterfacePkg)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            case "ownedInterfaceUses":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedInterfaceUses", href, xmlReader, poco.OwnedInterfaceUses);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedInterfaceUses.Add((Auriga.Model.Cs.IInterfaceUse)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedMigratedElements":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedMigratedElements", href, xmlReader, poco.OwnedMigratedElements);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedMigratedElements.Add((Auriga.Model.Modellingcore.IModelElement)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedPhysicalArtifactRealizations":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedPhysicalArtifactRealizations", href, xmlReader, poco.OwnedPhysicalArtifactRealizations);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedPhysicalArtifactRealizations.Add((Auriga.Model.Epbs.IPhysicalArtifactRealization)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedPhysicalLinkCategories":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedPhysicalLinkCategories", href, xmlReader, poco.OwnedPhysicalLinkCategories);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedPhysicalLinkCategories.Add((Auriga.Model.Cs.IPhysicalLinkCategory)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedPhysicalLinks":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedPhysicalLinks", href, xmlReader, poco.OwnedPhysicalLinks);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedPhysicalLinks.Add((Auriga.Model.Cs.IPhysicalLink)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedPhysicalPath":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedPhysicalPath", href, xmlReader, poco.OwnedPhysicalPath);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedPhysicalPath.Add((Auriga.Model.Cs.IPhysicalPath)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedPropertyValueGroups":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedPropertyValueGroups", href, xmlReader, poco.OwnedPropertyValueGroups);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedPropertyValueGroups.Add((Auriga.Model.Capellacore.IPropertyValueGroup)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedPropertyValues":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedPropertyValues", href, xmlReader, poco.OwnedPropertyValues);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedPropertyValues.Add((Auriga.Model.Capellacore.IAbstractPropertyValue)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedStateMachines":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedStateMachines", href, xmlReader, poco.OwnedStateMachines);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedStateMachines.Add((Auriga.Model.Capellacommon.IStateMachine)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "ownedTraces":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "OwnedTraces", href, xmlReader, poco.OwnedTraces);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.OwnedTraces.Add((Auriga.Model.Capellacore.ITrace)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "status":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectSingleValueProxy(poco, "Status", href, xmlReader);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+
+                                    break;
+                                }
+                            default:
+                                if (this.XmiReaderSettings.UseStrictReading)
+                                {
+                                    throw new NotSupportedException($"ConfigurationItemReader: {xmlReader.LocalName} at line:position {xmlLineInfo?.LineNumber}:{xmlLineInfo?.LinePosition}");
+                                }
+
+                                // Not part of the metamodel — an element of a package Auriga does not
+                                // vendor, say — so it is retained verbatim rather than discarded, and the
+                                // writer re-emits it unchanged.
+                                await this.CaptureUninterpretedElementAsync(poco, xmlReader, cancellationToken).ConfigureAwait(false);
+                                isOnNextNode = true;
+                                break;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                this.Logger.LogWarning("Expected an element to read ConfigurationItem but found {NodeType} at line {Line}:{Position}", xmlReader.NodeType, xmlLineInfo?.LineNumber ?? -1, xmlLineInfo?.LinePosition ?? -1);
+            }
+
+            return poco;
+        }
+
+        /// <summary>
+        /// Reads what the start tag of the element at the cursor holds, its identity and its attributes, and
+        /// registers the element.
+        /// </summary>
+        /// <param name="poco">the element that is being read</param>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="xmlLineInfo">the line info of the element being read, when available</param>
+        /// <returns>the namespace URI in scope for the children of the element</returns>
+        private string ReadStartTag(Auriga.Model.Epbs.ConfigurationItem poco, XmlReader xmlReader, string documentName, string namespaceUri, IXmlLineInfo xmlLineInfo)
+        {
+            this.Logger.LogTrace("reading ConfigurationItem at line:position {LineNumber}:{LinePosition}", xmlLineInfo?.LineNumber, xmlLineInfo?.LinePosition);
+
+            // The element's own namespace becomes the in-scope namespace threaded to its children. A
+            // document root carries the document namespace; a nested element may narrow it.
+            if (!string.IsNullOrEmpty(xmlReader.NamespaceURI))
+            {
+                namespaceUri = xmlReader.NamespaceURI;
+            }
+
+            // Capture the declared xsi:type verbatim (null on a document root, whose type is fixed by
+            // its element tag) as round-trip groundwork. Type-correctness is already guaranteed by the
+            // facade's dispatch, so the reader does not re-validate it.
+            poco.XsiType = xmlReader.GetAttribute("type", XsiNamespace);
+            poco.XmiNamespaceUri = namespaceUri;
+
+            // The element identity is a bare id (as Capella serializes it), an xmi:id (as GMF notation
+            // does) or a uid (as the Sirius representation model does); take the first present so every
+            // element is cached and its cross-references resolve regardless of the serialization.
+            poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
+            poco.SourceDocument = documentName;
+            {
+                var raw = xmlReader.GetAttribute("abstract");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (bool.TryParse(raw, out var parsed))
+                    {
+                        poco.Abstract = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "abstract", raw, "boolean", xmlLineInfo);
+                    }
+                }
+            }
+            {
+                var raw = xmlReader.GetAttribute("actor");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (bool.TryParse(raw, out var parsed))
+                    {
+                        poco.Actor = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "actor", raw, "boolean", xmlLineInfo);
+                    }
+                }
+            }
+            this.CollectMultiValueReferences(poco, "AppliedPropertyValueGroups", xmlReader.GetAttribute("appliedPropertyValueGroups"), xmlReader);
+            this.CollectMultiValueReferences(poco, "AppliedPropertyValues", xmlReader.GetAttribute("appliedPropertyValues"), xmlReader);
+            poco.Description = xmlReader.GetAttribute("description");
+            this.CollectMultiValueReferences(poco, "Features", xmlReader.GetAttribute("features"), xmlReader);
+            {
+                var raw = xmlReader.GetAttribute("human");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (bool.TryParse(raw, out var parsed))
+                    {
+                        poco.Human = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "human", raw, "boolean", xmlLineInfo);
+                    }
+                }
+            }
+            this.CollectMultiValueReferences(poco, "InExchangeLinks", xmlReader.GetAttribute("inExchangeLinks"), xmlReader);
+            poco.ItemIdentifier = xmlReader.GetAttribute("itemIdentifier");
+            {
+                var raw = xmlReader.GetAttribute("kind");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (Auriga.Extensions.ConfigurationItemKindProvider.TryParse(raw.AsSpan(), out var parsed))
+                    {
+                        poco.Kind = parsed;
+                    }
+                    else
+                    {
+                        this.HandleUnknownEnumLiteral(poco, "ConfigurationItemKind", "kind", raw, xmlLineInfo);
+                    }
+                }
+            }
+            poco.Name = xmlReader.GetAttribute("name");
+            this.CollectMultiValueReferences(poco, "OutExchangeLinks", xmlReader.GetAttribute("outExchangeLinks"), xmlReader);
+            poco.Review = xmlReader.GetAttribute("review");
+            poco.Sid = xmlReader.GetAttribute("sid");
+            this.CollectSingleValueReference(poco, "Status", xmlReader.GetAttribute("status"), xmlReader);
+            poco.Summary = xmlReader.GetAttribute("summary");
+            {
+                var raw = xmlReader.GetAttribute("visibleInDoc");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (bool.TryParse(raw, out var parsed))
+                    {
+                        poco.VisibleInDoc = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "visibleInDoc", raw, "boolean", xmlLineInfo);
+                    }
+                }
+            }
+            {
+                var raw = xmlReader.GetAttribute("visibleInLM");
+                if (!string.IsNullOrEmpty(raw))
+                {
+                    if (bool.TryParse(raw, out var parsed))
+                    {
+                        poco.VisibleInLM = parsed;
+                    }
+                    else
+                    {
+                        this.HandleInvalidValue(poco, "visibleInLM", raw, "boolean", xmlLineInfo);
+                    }
+                }
+            }
+
+            // Any attribute the metamodel does not declare is retained verbatim so a write can
+            // re-emit it, rather than being silently dropped.
+            CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
+
+            this.RegisterElement(poco, xmlLineInfo);
+
+            return namespaceUri;
         }
     }
 }

@@ -12,6 +12,8 @@ namespace Auriga.Xmi
     using System;
     using System.IO;
     using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     using Auriga.Xmi.Core.Readers;
     using Auriga.Xmi.Sources;
@@ -136,6 +138,74 @@ namespace Auriga.Xmi
         /// <returns>the fully resolved object graph</returns>
         public XmiReaderResult Load(IDocumentSource source, string path)
         {
+            var diagramFile = FindDiagramFile(source, path);
+
+            if (diagramFile == null)
+            {
+                var mainModel = WorkspaceFolder.SearchesBelow(source)
+                    ? this.mainModelLocator.Find(source, source.GetFullPath(path), SemanticModelExtensions)
+                    : null;
+
+                diagramFile = FindDiagramFileBesideMainModel(source, path, mainModel);
+            }
+
+            this.logger.LogInformation("Loading Sirius diagram model (and its referenced semantic documents) from {File}", diagramFile);
+
+            return this.reader.Read(source, diagramFile, SemanticCoLoadExtensions);
+        }
+
+        /// <summary>
+        /// Loads the Sirius diagram model identified by <paramref name="path"/> as <see cref="Load(string)"/>
+        /// does, asynchronously.
+        /// </summary>
+        /// <param name="path">the <c>.aird</c> file path, or the project directory path</param>
+        /// <param name="cancellationToken">the token that cancels the load</param>
+        /// <returns>a task that completes with the fully resolved object graph</returns>
+        public Task<XmiReaderResult> LoadAsync(string path, CancellationToken cancellationToken = default)
+        {
+            return this.LoadAsync(FileSystemDocumentSource.Instance, path, cancellationToken);
+        }
+
+        /// <summary>
+        /// Loads the Sirius diagram model at <paramref name="path"/> in a document source as
+        /// <see cref="Load(IDocumentSource, string)"/> does, asynchronously.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the model file path, or the project directory path, in the source</param>
+        /// <param name="cancellationToken">the token that cancels the load</param>
+        /// <returns>a task that completes with the fully resolved object graph</returns>
+        public async Task<XmiReaderResult> LoadAsync(IDocumentSource source, string path, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var diagramFile = FindDiagramFile(source, path);
+
+            if (diagramFile == null)
+            {
+                var mainModel = WorkspaceFolder.SearchesBelow(source)
+                    ? await this.mainModelLocator.FindAsync(source, source.GetFullPath(path), SemanticModelExtensions, cancellationToken).ConfigureAwait(false)
+                    : null;
+
+                diagramFile = FindDiagramFileBesideMainModel(source, path, mainModel);
+            }
+
+            this.logger.LogInformation("Loading Sirius diagram model (and its referenced semantic documents) from {File}", diagramFile);
+
+            return await this.reader.ReadAsync(source, diagramFile, SemanticCoLoadExtensions, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Resolves the supplied path to the absolute path of an existing <c>.aird</c> file: the file
+        /// itself when it is one, or the single <c>.aird</c> directly in a project directory.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the <c>.aird</c> file path, or the project directory path</param>
+        /// <returns>
+        /// the absolute path of the diagram file to read, or <c>null</c> when the path is a directory with no
+        /// such file directly in it
+        /// </returns>
+        private static string? FindDiagramFile(IDocumentSource source, string path)
+        {
             if (source == null)
             {
                 throw new ArgumentNullException(nameof(source));
@@ -146,25 +216,9 @@ namespace Auriga.Xmi
                 throw new ArgumentException("The path must be provided.", nameof(path));
             }
 
-            var diagramFile = this.ResolveDiagramFile(source, path);
-
-            this.logger.LogInformation("Loading Sirius diagram model (and its referenced semantic documents) from {File}", diagramFile);
-
-            return this.reader.Read(source, diagramFile, SemanticCoLoadExtensions);
-        }
-
-        /// <summary>
-        /// Resolves the supplied path to the absolute path of an existing <c>.aird</c> file: the file
-        /// itself when it is one, or the single <c>.aird</c> in a project directory.
-        /// </summary>
-        /// <param name="source">the source the documents are read from</param>
-        /// <param name="path">the <c>.aird</c> file path, or the project directory path</param>
-        /// <returns>the absolute path of the diagram file to read</returns>
-        private string ResolveDiagramFile(IDocumentSource source, string path)
-        {
             if (source.DirectoryExists(path))
             {
-                return this.ResolveDiagramFileInDirectory(source, path);
+                return FindDiagramFileInDirectory(source, path);
             }
 
             if (source.FileExists(path))
@@ -184,30 +238,21 @@ namespace Auriga.Xmi
         }
 
         /// <summary>
-        /// Finds the single <c>.aird</c> file directly in the supplied project directory, or, when it holds
-        /// none and the source is not the file system, the one beside the main Capella model of the
-        /// workspace below it.
+        /// Finds the single <c>.aird</c> file beside the main Capella model of a workspace folder, in a source
+        /// such as an archive. This is looked for once only: when the main model's own folder holds no
+        /// <c>.aird</c> either, the model has no diagrams.
         /// </summary>
         /// <param name="source">the source the documents are read from</param>
-        /// <param name="directory">the project directory</param>
+        /// <param name="directory">the workspace folder</param>
+        /// <param name="mainModel">
+        /// the absolute path of the main model, or <c>null</c> when there is none. On the file system it is not
+        /// looked for: the load stops at the folder given
+        /// </param>
         /// <returns>the absolute path of the diagram file</returns>
         /// <exception cref="FileNotFoundException">thrown when no <c>.aird</c> file is found</exception>
-        /// <exception cref="InvalidDataException">thrown when the directory holds more than one, or no single model below it is the main one</exception>
-        private string ResolveDiagramFileInDirectory(IDocumentSource source, string directory)
+        /// <exception cref="InvalidDataException">thrown when the directory of the main model holds more than one</exception>
+        private static string FindDiagramFileBesideMainModel(IDocumentSource source, string directory, string? mainModel)
         {
-            var diagramFile = FindDiagramFile(source, directory);
-            if (diagramFile != null)
-            {
-                return diagramFile;
-            }
-
-            // A workspace folder in a source such as an archive: take the .aird beside the main Capella
-            // model. This is looked for once only: when the main model's own folder holds no .aird
-            // either, the model has no diagrams. On the file system the load stops at the folder given.
-            var mainModel = WorkspaceFolder.SearchesBelow(source)
-                ? this.mainModelLocator.Find(source, source.GetFullPath(directory), SemanticModelExtensions)
-                : null;
-
             if (mainModel == null)
             {
                 throw new FileNotFoundException(
@@ -217,7 +262,7 @@ namespace Auriga.Xmi
 
             var mainModelDirectory = source.GetDirectoryName(mainModel)!;
 
-            return FindDiagramFile(source, mainModelDirectory)
+            return FindDiagramFileInDirectory(source, mainModelDirectory)
                 ?? throw new FileNotFoundException(
                     $"No Sirius diagram file (a {DiagramModelExtension} file) lies beside the main model '{mainModel}' of the directory '{directory}'.",
                     mainModel);
@@ -230,7 +275,7 @@ namespace Auriga.Xmi
         /// <param name="directory">the directory</param>
         /// <returns>the absolute path of the diagram file, or <c>null</c> when the directory holds none</returns>
         /// <exception cref="InvalidDataException">thrown when the directory holds more than one</exception>
-        private static string? FindDiagramFile(IDocumentSource source, string directory)
+        private static string? FindDiagramFileInDirectory(IDocumentSource source, string directory)
         {
             // Enumerate every file and match the extension explicitly rather than passing a "*.aird"
             // search pattern, whose legacy 8.3 short-name matching on Windows would also match unrelated

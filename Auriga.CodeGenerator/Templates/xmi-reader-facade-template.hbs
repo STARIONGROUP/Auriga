@@ -19,6 +19,8 @@ namespace {{ReaderFacadeNamespace}}
     using System.Collections.Generic;
     using System.IO;
     using System.Runtime.CompilerServices;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml;
 
     using Auriga.Core;
@@ -44,6 +46,13 @@ namespace {{ReaderFacadeNamespace}}
 
         private const string EcoreAnnotationTypeKey = "ecore:EAnnotation";
 
+        /// <summary>
+        /// The deepest nesting an asynchronous read accepts. After it waited for the document it continues on
+        /// an empty stack, so the stack does not limit it, while an exception gets slower with every level it
+        /// passes. The models Auriga is tested with nest at most 17 levels.
+        /// </summary>
+        private const int MaximumAsyncDepth = 1000;
+
         private readonly IXmiElementCache cache;
 
         private readonly INamespaceResolver namespaceResolver;
@@ -54,7 +63,7 @@ namespace {{ReaderFacadeNamespace}}
 
         private readonly Dictionary<string, string> prefixToNamespace = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        private readonly Dictionary<string, Func<XmlReader, string, string, IAurigaElement>> readerFactories;
+        private readonly Dictionary<string, Func<IXmiElementReader<IAurigaElement>>> readerFactories;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="XmiReaderFacade"/> class.
@@ -69,7 +78,7 @@ namespace {{ReaderFacadeNamespace}}
             this.namespaceResolver = namespaceResolver;
             this.settings = settings ?? new XmiReaderSettings();
             this.loggerFactory = loggerFactory;
-            this.readerFactories = new Dictionary<string, Func<XmlReader, string, string, IAurigaElement>>(StringComparer.Ordinal)
+            this.readerFactories = new Dictionary<string, Func<IXmiElementReader<IAurigaElement>>>(StringComparer.Ordinal)
             {
                 {{#each this}}
                 {{FacadeEntry this}}
@@ -80,14 +89,14 @@ namespace {{ReaderFacadeNamespace}}
             // child elements carrying key / value attributes (e.g. a Sirius DAnnotation's details). The
             // built-in Ecore map-entry type belongs to no vendored metamodel package, so its type key is
             // routed to the shared runtime reader and its namespace registered here rather than generated.
-            this.readerFactories[EcoreMapEntryTypeKey] = (xmlReader, documentName, namespaceUri) => new EStringToStringMapEntryReader(this.cache, this, this.settings, this.loggerFactory).Read(xmlReader, documentName, namespaceUri);
+            this.readerFactories[EcoreMapEntryTypeKey] = () => new EStringToStringMapEntryReader(this.cache, this, this.settings, this.loggerFactory);
 
             // EMF serializes an EAnnotation-typed feature inline as an ecore:EAnnotation element carrying a
             // source attribute and details map entries. Capella add-ons use it as an extension point (e.g.
             // the Requirements viewpoint's queries under a DAnalysisCustomData), so it appears as the
             // payload of a feature whose declared type is resolved from xsi:type. Like the map-entry type
             // it belongs to no vendored metamodel package, so it is routed to the shared runtime reader.
-            this.readerFactories[EcoreAnnotationTypeKey] = (xmlReader, documentName, namespaceUri) => new EAnnotationReader(this.cache, this, this.settings, this.loggerFactory).Read(xmlReader, documentName, namespaceUri);
+            this.readerFactories[EcoreAnnotationTypeKey] = () => new EAnnotationReader(this.cache, this, this.settings, this.loggerFactory);
 
             this.namespaceResolver.RegisterNamespace(EcoreNamespaceUri, "ecore");
         }
@@ -133,6 +142,46 @@ namespace {{ReaderFacadeNamespace}}
         /// </exception>
         public IAurigaElement QueryElement(XmlReader xmlReader, string documentName, string namespaceUri, string explicitTypeKey = null)
         {
+            return this.CreateReader(xmlReader, documentName, explicitTypeKey).Read(xmlReader, documentName, namespaceUri);
+        }
+
+        /// <summary>
+        /// Reads the element at the cursor of <paramref name="xmlReader"/> as
+        /// <see cref="QueryElement(XmlReader, string, string, string)"/> does, asynchronously.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element to read, created with <see cref="XmlReaderSettings.Async"/></param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="explicitTypeKey">
+        /// the package-qualified type key (<c>package:TypeName</c>) to use instead of the element's
+        /// <c>xsi:type</c>, or <c>null</c> to resolve the type from <c>xsi:type</c>
+        /// </param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the instantiated, populated element</returns>
+        /// <exception cref="InsufficientExecutionStackException">
+        /// the document nests its elements too deep for the stack of the current thread, or more than 1000 levels
+        /// </exception>
+        public Task<IAurigaElement> QueryElementAsync(XmlReader xmlReader, string documentName, string namespaceUri, string explicitTypeKey = null, CancellationToken cancellationToken = default)
+        {
+            if (xmlReader.Depth > MaximumAsyncDepth)
+            {
+                throw CreateNestedTooDeepException(xmlReader, documentName);
+            }
+
+            var reader = (IXmiElementAsyncReader)this.CreateReader(xmlReader, documentName, explicitTypeKey);
+
+            return reader.ReadAsync(xmlReader, documentName, namespaceUri, cancellationToken);
+        }
+
+        /// <summary>
+        /// Creates the reader for the element at the cursor.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element to read</param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="explicitTypeKey">the type key of the element, or <c>null</c> to resolve it from <c>xsi:type</c></param>
+        /// <returns>the reader for the type of the element</returns>
+        private IXmiElementReader<IAurigaElement> CreateReader(XmlReader xmlReader, string documentName, string explicitTypeKey)
+        {
             var typeKey = explicitTypeKey ?? this.ResolveTypeKey(xmlReader);
 
             if (!this.readerFactories.TryGetValue(typeKey, out var factory))
@@ -144,11 +193,23 @@ namespace {{ReaderFacadeNamespace}}
             // a document can nest its elements.
             if (!RuntimeHelpers.TryEnsureSufficientExecutionStack())
             {
-                var lineInfo = xmlReader as IXmlLineInfo;
-                throw new InsufficientExecutionStackException($"The document '{documentName}' nests its elements too deep to be read on the current thread: depth {xmlReader.Depth} at line {lineInfo?.LineNumber ?? -1}:{lineInfo?.LinePosition ?? -1}.");
+                throw CreateNestedTooDeepException(xmlReader, documentName);
             }
 
-            return factory(xmlReader, documentName, namespaceUri);
+            return factory();
+        }
+
+        /// <summary>
+        /// Creates the exception for a document that nests its elements too deep.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element that is too deep</param>
+        /// <param name="documentName">the document being read</param>
+        /// <returns>the exception to throw</returns>
+        private static InsufficientExecutionStackException CreateNestedTooDeepException(XmlReader xmlReader, string documentName)
+        {
+            var lineInfo = xmlReader as IXmlLineInfo;
+
+            return new InsufficientExecutionStackException($"The document '{documentName}' nests its elements too deep to be read on the current thread: depth {xmlReader.Depth} at line {lineInfo?.LineNumber ?? -1}:{lineInfo?.LinePosition ?? -1}.");
         }
 
         /// <summary>

@@ -14,6 +14,8 @@ namespace Auriga.Xmi.Sources
     using System.IO;
     using System.IO.Compression;
     using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// The <see cref="IDocumentSource"/> over a zip archive, for a project received as a zip, such as an
@@ -239,6 +241,23 @@ namespace Auriga.Xmi.Sources
         }
 
         /// <summary>
+        /// Opens the document at an absolute path for asynchronous reading, with the same limit on its size
+        /// as <see cref="OpenRead"/>. Finding the content of the entry in the archive is a short synchronous
+        /// read of the stream the <see cref="ZipArchive"/> is opened over; the content itself is read
+        /// asynchronously.
+        /// </summary>
+        /// <param name="path">the absolute path</param>
+        /// <param name="cancellationToken">the token that cancels the opening</param>
+        /// <returns>a task that completes with the stream</returns>
+        /// <exception cref="FileNotFoundException">thrown when the archive holds no document at the path</exception>
+        public Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(this.OpenRead(path));
+        }
+
+        /// <summary>
         /// Gets the absolute paths of the documents directly in a directory.
         /// </summary>
         /// <param name="directory">the absolute directory</param>
@@ -420,7 +439,45 @@ namespace Auriga.Xmi.Sources
             /// <exception cref="InvalidDataException">thrown when the entry is larger than declared</exception>
             public override int Read(byte[] buffer, int offset, int count)
             {
-                var bytes = this.inner.Read(buffer, offset, count);
+                return this.Count(this.inner.Read(buffer, offset, count));
+            }
+
+            /// <summary>
+            /// Reads decompressed bytes asynchronously, failing once the entry yields more than its declared
+            /// size.
+            /// </summary>
+            /// <param name="buffer">the buffer to read into</param>
+            /// <param name="offset">the offset in the buffer at which to start writing</param>
+            /// <param name="count">the most bytes to read</param>
+            /// <param name="cancellationToken">the token that cancels the read</param>
+            /// <returns>a task that completes with the number of bytes read; 0 at the end of the entry</returns>
+            /// <exception cref="InvalidDataException">thrown when the entry is larger than declared</exception>
+            public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+            {
+                return this.ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+            }
+
+            /// <summary>
+            /// Reads decompressed bytes asynchronously, failing once the entry yields more than its declared
+            /// size.
+            /// </summary>
+            /// <param name="buffer">the buffer to read into</param>
+            /// <param name="cancellationToken">the token that cancels the read</param>
+            /// <returns>a task that completes with the number of bytes read; 0 at the end of the entry</returns>
+            /// <exception cref="InvalidDataException">thrown when the entry is larger than declared</exception>
+            public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+            {
+                return this.Count(await this.inner.ReadAsync(buffer, cancellationToken).ConfigureAwait(false));
+            }
+
+            /// <summary>
+            /// Adds the bytes of a read to those read before, and checks them against the declared size.
+            /// </summary>
+            /// <param name="bytes">the number of bytes read</param>
+            /// <returns>the same number</returns>
+            /// <exception cref="InvalidDataException">thrown when the entry is larger than declared</exception>
+            private int Count(int bytes)
+            {
                 this.read += bytes;
 
                 if (this.read > this.declaredLength)

@@ -2,6 +2,8 @@
 
     <PropertyGroup>
         <AssemblyName>Auriga.Xmi.Tests</AssemblyName>
+        <!-- The tests read large models at the same time, which is about three times faster with this collector. -->
+        <ServerGarbageCollection>true</ServerGarbageCollection>
     </PropertyGroup>
 
     <ItemGroup>

@@ -9,8 +9,11 @@
 
 namespace Auriga.Xmi.Core.Readers
 {
-    using Auriga.Core;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml;
+
+    using Auriga.Core;
 
     /// <summary>
     /// Resolves the concrete <see cref="IXmiElementReader{T}"/> for the element at the cursor of an
@@ -63,5 +66,27 @@ namespace Auriga.Xmi.Core.Readers
         /// </param>
         /// <returns>the instantiated, populated element</returns>
         IAurigaElement QueryElement(XmlReader xmlReader, string documentName, string namespaceUri, string? explicitTypeKey = null);
+
+        /// <summary>
+        /// Reads the element at the cursor of <paramref name="xmlReader"/> as <see cref="QueryElement"/>
+        /// does, asynchronously. An implementation that does not have this method reads synchronously.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element to read, created with
+        /// <see cref="XmlReaderSettings.Async"/></param>
+        /// <param name="documentName">the document being read, relative to the model's main file; recorded
+        /// as the element's source and used to build its document-scoped cache key</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="explicitTypeKey">
+        /// the package-qualified type key (<c>package:TypeName</c>) to use instead of the element's
+        /// <c>xsi:type</c>, or <c>null</c> to resolve the type from <c>xsi:type</c>
+        /// </param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the instantiated, populated element</returns>
+        Task<IAurigaElement> QueryElementAsync(XmlReader xmlReader, string documentName, string namespaceUri, string? explicitTypeKey = null, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(this.QueryElement(xmlReader, documentName, namespaceUri, explicitTypeKey));
+        }
     }
 }

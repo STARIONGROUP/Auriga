@@ -13,6 +13,8 @@ namespace Auriga.Xmi
     using System.Collections.Generic;
     using System.IO;
     using System.Linq;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     using Auriga.Xmi.Core.Readers;
     using Auriga.Xmi.Sources;
@@ -109,6 +111,77 @@ namespace Auriga.Xmi
         /// <returns>the fully resolved object graph</returns>
         public XmiReaderResult Load(IDocumentSource source, string path)
         {
+            var modelFile = FindModelFile(source, path);
+
+            if (modelFile == null && WorkspaceFolder.SearchesBelow(source))
+            {
+                modelFile = this.mainModelLocator.Find(source, source.GetFullPath(path), SemanticModelExtensions);
+            }
+
+            if (modelFile == null)
+            {
+                throw CreateNoModelFileException(source, path);
+            }
+
+            this.logger.LogInformation("Loading Capella project from semantic model file {File}", modelFile);
+
+            return this.reader.Read(source, modelFile);
+        }
+
+        /// <summary>
+        /// Loads the Capella project identified by <paramref name="path"/> as <see cref="Load(string)"/> does,
+        /// asynchronously.
+        /// </summary>
+        /// <param name="path">the semantic model file path, or the project directory path</param>
+        /// <param name="cancellationToken">the token that cancels the load</param>
+        /// <returns>a task that completes with the fully resolved object graph, including any referenced fragments</returns>
+        public Task<XmiReaderResult> LoadAsync(string path, CancellationToken cancellationToken = default)
+        {
+            return this.LoadAsync(FileSystemDocumentSource.Instance, path, cancellationToken);
+        }
+
+        /// <summary>
+        /// Loads the Capella project at <paramref name="path"/> in a document source as
+        /// <see cref="Load(IDocumentSource, string)"/> does, asynchronously.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the model file path, or the project directory path, in the source</param>
+        /// <param name="cancellationToken">the token that cancels the load</param>
+        /// <returns>a task that completes with the fully resolved object graph</returns>
+        public async Task<XmiReaderResult> LoadAsync(IDocumentSource source, string path, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var modelFile = FindModelFile(source, path);
+
+            if (modelFile == null && WorkspaceFolder.SearchesBelow(source))
+            {
+                modelFile = await this.mainModelLocator.FindAsync(source, source.GetFullPath(path), SemanticModelExtensions, cancellationToken).ConfigureAwait(false);
+            }
+
+            if (modelFile == null)
+            {
+                throw CreateNoModelFileException(source, path);
+            }
+
+            this.logger.LogInformation("Loading Capella project from semantic model file {File}", modelFile);
+
+            return await this.reader.ReadAsync(source, modelFile, cancellationToken).ConfigureAwait(false);
+        }
+
+        /// <summary>
+        /// Resolves the supplied path to the absolute path of an existing semantic model file: the file
+        /// itself when it is one, or the single semantic model file directly in a project directory.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the semantic model file path, or the project directory path</param>
+        /// <returns>
+        /// the absolute path of the semantic model file to read, or <c>null</c> when the path is a directory
+        /// with no such file directly in it. When the source is not the file system, the main model of the
+        /// workspace below it is then loaded
+        /// </returns>
+        private static string? FindModelFile(IDocumentSource source, string path)
+        {
             if (source == null)
             {
                 throw new ArgumentNullException(nameof(source));
@@ -119,25 +192,9 @@ namespace Auriga.Xmi
                 throw new ArgumentException("The path must be provided.", nameof(path));
             }
 
-            var modelFile = this.ResolveModelFile(source, path);
-
-            this.logger.LogInformation("Loading Capella project from semantic model file {File}", modelFile);
-
-            return this.reader.Read(source, modelFile);
-        }
-
-        /// <summary>
-        /// Resolves the supplied path to the absolute path of an existing semantic model file: the file
-        /// itself when it is one, or the single semantic model file in a project directory.
-        /// </summary>
-        /// <param name="source">the source the documents are read from</param>
-        /// <param name="path">the semantic model file path, or the project directory path</param>
-        /// <returns>the absolute path of the semantic model file to read</returns>
-        private string ResolveModelFile(IDocumentSource source, string path)
-        {
             if (source.DirectoryExists(path))
             {
-                return this.ResolveModelFileInDirectory(source, path);
+                return FindModelFileInDirectory(source, path);
             }
 
             if (source.FileExists(path))
@@ -157,15 +214,13 @@ namespace Auriga.Xmi
         }
 
         /// <summary>
-        /// Finds the single semantic model file directly in the supplied project directory, or, when it
-        /// holds none and the source is not the file system, the main model of the workspace below it.
+        /// Finds the single semantic model file directly in the supplied project directory.
         /// </summary>
         /// <param name="source">the source the documents are read from</param>
         /// <param name="directory">the project directory</param>
-        /// <returns>the absolute path of the semantic model file</returns>
-        /// <exception cref="FileNotFoundException">thrown when no semantic model is found</exception>
-        /// <exception cref="InvalidDataException">thrown when the directory holds more than one, or no single model below it is the main one</exception>
-        private string ResolveModelFileInDirectory(IDocumentSource source, string directory)
+        /// <returns>the absolute path of the semantic model file, or <c>null</c> when the directory holds none</returns>
+        /// <exception cref="InvalidDataException">thrown when the directory holds more than one</exception>
+        private static string? FindModelFileInDirectory(IDocumentSource source, string directory)
         {
             // Enumerate every file and match the extension explicitly rather than passing a "*.capella"
             // search pattern, whose legacy 8.3 short-name matching on Windows would also match unrelated
@@ -174,22 +229,6 @@ namespace Auriga.Xmi
                 .Where(file => SemanticModelExtensions.Contains(Path.GetExtension(file), StringComparer.OrdinalIgnoreCase))
                 .ToList();
 
-            if (candidates.Count == 0)
-            {
-                if (WorkspaceFolder.SearchesBelow(source))
-                {
-                    var mainModel = this.mainModelLocator.Find(source, source.GetFullPath(directory), SemanticModelExtensions);
-                    if (mainModel != null)
-                    {
-                        return mainModel;
-                    }
-                }
-
-                throw new FileNotFoundException(
-                    $"The directory '{directory}' contains no Capella semantic model file (a {DescribeExtensions()} file)."
-                    + WorkspaceFolder.Hint(source, directory, SemanticModelExtensions));
-            }
-
             if (candidates.Count > 1)
             {
                 var names = string.Join(", ", candidates.Select(Path.GetFileName));
@@ -197,7 +236,20 @@ namespace Auriga.Xmi
                     $"The directory '{directory}' contains more than one Capella semantic model file ({names}); load one by its file path.");
             }
 
-            return candidates[0];
+            return candidates.Count == 0 ? null : candidates[0];
+        }
+
+        /// <summary>
+        /// Creates the exception for a directory in which no semantic model file is found.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="directory">the directory</param>
+        /// <returns>the exception to throw</returns>
+        private static FileNotFoundException CreateNoModelFileException(IDocumentSource source, string directory)
+        {
+            return new FileNotFoundException(
+                $"The directory '{directory}' contains no Capella semantic model file (a {DescribeExtensions()} file)."
+                + WorkspaceFolder.Hint(source, directory, SemanticModelExtensions));
         }
 
         /// <summary>

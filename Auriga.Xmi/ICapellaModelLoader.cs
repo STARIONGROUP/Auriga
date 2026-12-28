@@ -9,6 +9,9 @@
 
 namespace Auriga.Xmi
 {
+    using System.Threading;
+    using System.Threading.Tasks;
+
     using Auriga.Xmi.Core.Readers;
     using Auriga.Xmi.Sources;
 
@@ -45,5 +48,37 @@ namespace Auriga.Xmi
         /// <param name="path">the model file path, or the project directory path, in the source</param>
         /// <returns>the fully resolved object graph</returns>
         XmiReaderResult Load(IDocumentSource source, string path);
+
+        /// <summary>
+        /// Loads the Capella project identified by <paramref name="path"/> as <see cref="Load(string)"/> does, asynchronously. An
+        /// implementation that does not have this method loads it synchronously.
+        /// </summary>
+        /// <param name="path">the model file path, or the project directory path</param>
+        /// <param name="cancellationToken">the token that cancels the load</param>
+        /// <returns>a task that completes with the fully resolved object graph</returns>
+        /// <exception cref="System.OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        Task<XmiReaderResult> LoadAsync(string path, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(this.Load(path));
+        }
+
+        /// <summary>
+        /// Loads the Capella project at <paramref name="path"/> in a document source as
+        /// <see cref="Load(IDocumentSource, string)"/> does, asynchronously. An implementation that does not
+        /// have this method loads it synchronously.
+        /// </summary>
+        /// <param name="source">the source the documents are read from</param>
+        /// <param name="path">the model file path, or the project directory path, in the source</param>
+        /// <param name="cancellationToken">the token that cancels the load</param>
+        /// <returns>a task that completes with the fully resolved object graph</returns>
+        /// <exception cref="System.OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        Task<XmiReaderResult> LoadAsync(IDocumentSource source, string path, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult(this.Load(source, path));
+        }
     }
 }

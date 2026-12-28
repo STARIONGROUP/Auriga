@@ -11,6 +11,8 @@ namespace Auriga.Xmi.Sources
 {
     using System.Collections.Generic;
     using System.IO;
+    using System.Threading;
+    using System.Threading.Tasks;
 
     /// <summary>
     /// The <see cref="IDocumentSource"/> over the file system, where paths are the operating system's
@@ -18,6 +20,11 @@ namespace Auriga.Xmi.Sources
     /// </summary>
     public sealed class FileSystemDocumentSource : IDocumentSource
     {
+        /// <summary>
+        /// The size of the buffer of a file that is opened for asynchronous reading.
+        /// </summary>
+        private const int AsyncBufferSize = 65536;
+
         /// <summary>
         /// Gets the shared instance; the source holds no state.
         /// </summary>
@@ -75,6 +82,19 @@ namespace Auriga.Xmi.Sources
         /// <param name="path">the absolute path</param>
         /// <returns>the stream</returns>
         public Stream OpenRead(string path) => File.OpenRead(path);
+
+        /// <summary>
+        /// Opens the file at an absolute path for asynchronous reading.
+        /// </summary>
+        /// <param name="path">the absolute path</param>
+        /// <param name="cancellationToken">the token that cancels the opening</param>
+        /// <returns>a task that completes with the stream</returns>
+        public Task<Stream> OpenReadAsync(string path, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            return Task.FromResult<Stream>(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, AsyncBufferSize, FileOptions.Asynchronous | FileOptions.SequentialScan));
+        }
 
         /// <summary>
         /// Gets the absolute paths of the files directly in a directory.

@@ -83,6 +83,18 @@ var writer = XmiWriterBuilder.Create().Build();
 writer.Write(project.Project!, "out/In-Flight Entertainment System.capella");
 ```
 
+Read a model asynchronously, for example in a web application. A reader reads one model at a time, so create a loader
+for each model with an `XmiReaderFactory`, which can be shared by the whole application:
+
+```csharp
+using Auriga.Xmi;
+
+using var factory = new XmiReaderFactory();
+
+// Cancelling the token stops the read with an OperationCanceledException.
+var model = await factory.CreateCapellaModelLoader().LoadAsync("In-Flight Entertainment System", cancellationToken);
+```
+
 Render the diagrams of a Sirius `.aird` session to SVG, PNG and Excel:
 
 ```csharp

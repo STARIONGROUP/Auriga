@@ -15,6 +15,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
     using System.Collections.Generic;
     using System.Linq;
     using System.Reflection;
+    using System.Threading;
 
     using Auriga.Xmi.Core.Cache;
 
@@ -68,6 +69,19 @@ namespace Auriga.Xmi.Core.ReferenceResolver
         /// <returns>the dangling references; empty when every reference resolved</returns>
         public IReadOnlyList<UnresolvedReference> Resolve(IXmiElementCache cache)
         {
+            return this.Resolve(cache, CancellationToken.None);
+        }
+
+        /// <summary>
+        /// Resolves the references as <see cref="Resolve(IXmiElementCache)"/> does, until the token is
+        /// cancelled.
+        /// </summary>
+        /// <param name="cache">the cache holding all instantiated elements</param>
+        /// <param name="cancellationToken">the token that cancels the resolution</param>
+        /// <returns>the dangling references; empty when every reference resolved</returns>
+        /// <exception cref="OperationCanceledException">thrown when <paramref name="cancellationToken"/> is cancelled</exception>
+        public IReadOnlyList<UnresolvedReference> Resolve(IXmiElementCache cache, CancellationToken cancellationToken)
+        {
             if (cache == null)
             {
                 throw new ArgumentNullException(nameof(cache));
@@ -77,6 +91,7 @@ namespace Auriga.Xmi.Core.ReferenceResolver
 
             foreach (var element in cache.AllElements)
             {
+                cancellationToken.ThrowIfCancellationRequested();
                 this.ResolveSingleValued(pass, element);
                 this.ResolveMultiValued(pass, element);
             }

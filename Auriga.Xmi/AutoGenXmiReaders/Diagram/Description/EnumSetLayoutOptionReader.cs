@@ -16,8 +16,11 @@
 namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
 {
     using System;
+    using System.Threading;
+    using System.Threading.Tasks;
     using System.Xml;
 
+    using Auriga.Core;
     using Auriga.Xmi.Core.Cache;
     using Auriga.Xmi.Core.Readers;
 
@@ -28,7 +31,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
     /// XMI representation. Contained elements are read recursively; cross-references are collected for the
     /// reference-resolution pass.
     /// </summary>
-    public class EnumSetLayoutOptionReader : XmiElementReader, IXmiElementReader<Auriga.Diagram.Diagram.Description.IEnumSetLayoutOption>
+    public class EnumSetLayoutOptionReader : XmiElementReader, IXmiElementReader<Auriga.Diagram.Diagram.Description.IEnumSetLayoutOption>, IXmiElementAsyncReader
     {
         /// <summary>
         /// Initializes a new instance of the <see cref="EnumSetLayoutOptionReader"/> class.
@@ -60,20 +63,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
         /// <returns>the populated <see cref="Auriga.Diagram.Diagram.Description.IEnumSetLayoutOption"/></returns>
         public Auriga.Diagram.Diagram.Description.IEnumSetLayoutOption Read(XmlReader xmlReader, string documentName, string namespaceUri)
         {
-            if (xmlReader == null)
-            {
-                throw new ArgumentNullException(nameof(xmlReader));
-            }
-
-            if (string.IsNullOrEmpty(documentName))
-            {
-                throw new ArgumentException("The document name is required.", nameof(documentName));
-            }
-
-            if (string.IsNullOrEmpty(namespaceUri))
-            {
-                throw new ArgumentException("The namespace URI is required.", nameof(namespaceUri));
-            }
+            CheckReadArguments(xmlReader, documentName, namespaceUri);
 
             var poco = new Auriga.Diagram.Diagram.Description.EnumSetLayoutOption();
 
@@ -81,43 +71,7 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
 
             if (xmlReader.MoveToContent() == XmlNodeType.Element)
             {
-                this.Logger.LogTrace("reading EnumSetLayoutOption at line:position {LineNumber}:{LinePosition}", xmlLineInfo?.LineNumber, xmlLineInfo?.LinePosition);
-
-                // The element's own namespace becomes the in-scope namespace threaded to its children. A
-                // document root carries the document namespace; a nested element may narrow it.
-                if (!string.IsNullOrEmpty(xmlReader.NamespaceURI))
-                {
-                    namespaceUri = xmlReader.NamespaceURI;
-                }
-
-                // Capture the declared xsi:type verbatim (null on a document root, whose type is fixed by
-                // its element tag) as round-trip groundwork. Type-correctness is already guaranteed by the
-                // facade's dispatch, so the reader does not re-validate it.
-                poco.XsiType = xmlReader.GetAttribute("type", XsiNamespace);
-                poco.XmiNamespaceUri = namespaceUri;
-
-                // The element identity is a bare id (as Capella serializes it), an xmi:id (as GMF notation
-                // does) or a uid (as the Sirius representation model does); take the first present so every
-                // element is cached and its cross-references resolve regardless of the serialization.
-                poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
-                poco.SourceDocument = documentName;
-                foreach (var token in (xmlReader.GetAttribute("targets") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
-                {
-                    if (Auriga.Extensions.LayoutOptionTargetProvider.TryParse(token.AsSpan(), out var parsed))
-                    {
-                        poco.Targets.Add(parsed);
-                    }
-                    else
-                    {
-                        this.HandleUnknownEnumLiteral(poco, "LayoutOptionTarget", "targets", token, xmlLineInfo);
-                    }
-                }
-
-                // Any attribute the metamodel does not declare is retained verbatim so a write can
-                // re-emit it, rather than being silently dropped.
-                CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
-
-                this.RegisterElement(poco, xmlLineInfo);
+                namespaceUri = this.ReadStartTag(poco, xmlReader, documentName, namespaceUri, xmlLineInfo);
 
                 if (!xmlReader.IsEmptyElement)
                 {
@@ -196,6 +150,161 @@ namespace Auriga.Xmi.Diagram.AutoGenXmiReaders.Diagram.Description
             }
 
             return poco;
+        }
+
+        /// <summary>
+        /// Reads an <c>EnumSetLayoutOption</c> from the element at the cursor of the supplied reader,
+        /// asynchronously.
+        /// </summary>
+        /// <param name="xmlReader">the reader positioned on the element, created with <see cref="XmlReaderSettings.Async"/></param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="cancellationToken">the token that cancels the read</param>
+        /// <returns>a task that completes with the populated <see cref="Auriga.Diagram.Diagram.Description.IEnumSetLayoutOption"/></returns>
+        public async Task<IAurigaElement> ReadAsync(XmlReader xmlReader, string documentName, string namespaceUri, CancellationToken cancellationToken = default)
+        {
+            CheckReadArguments(xmlReader, documentName, namespaceUri);
+
+            var poco = new Auriga.Diagram.Diagram.Description.EnumSetLayoutOption();
+
+            var xmlLineInfo = xmlReader as IXmlLineInfo;
+
+            if (await xmlReader.MoveToContentAsync().ConfigureAwait(false) == XmlNodeType.Element)
+            {
+                namespaceUri = this.ReadStartTag(poco, xmlReader, documentName, namespaceUri, xmlLineInfo);
+
+                if (!xmlReader.IsEmptyElement)
+                {
+                    var depth = xmlReader.Depth;
+                    var isOnNextNode = false;
+
+                    while (await MoveToNextChildElementAsync(xmlReader, depth, isOnNextNode, cancellationToken).ConfigureAwait(false))
+                    {
+                        isOnNextNode = false;
+
+                        switch (xmlReader.LocalName)
+                        {
+                            case "choices":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "Choices", href, xmlReader, poco.Choices);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.Choices.Add((Auriga.Diagram.Diagram.Description.IEnumLayoutValue)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            case "targets":
+                                {
+                                    var place = new ElementLineInfo(xmlLineInfo);
+                                    var isNil = IsNil(xmlReader);
+                                    var text = await ReadElementTextAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    if (Auriga.Extensions.LayoutOptionTargetProvider.TryParse(text.AsSpan(), out var parsed))
+                                    {
+                                        poco.Targets.Add(parsed);
+                                    }
+                                    else if (!isNil)
+                                    {
+                                        this.HandleUnknownEnumLiteral(poco, "LayoutOptionTarget", "targets", text, place);
+                                    }
+
+                                    break;
+                                }
+                            case "values":
+                                {
+                                    var href = xmlReader.GetAttribute("href");
+                                    if (!string.IsNullOrEmpty(href))
+                                    {
+                                        this.CollectContainedProxy(poco, "Values", href, xmlReader, poco.Values);
+                                        await this.SkipElementAsync(xmlReader, cancellationToken).ConfigureAwait(false);
+                                    }
+                                    else
+                                    {
+                                        poco.Values.Add((Auriga.Diagram.Diagram.Description.IEnumLayoutValue)await this.Facade.QueryElementAsync(xmlReader, documentName, namespaceUri, cancellationToken: cancellationToken).ConfigureAwait(false));
+                                    }
+
+                                    break;
+                                }
+                            default:
+                                if (this.XmiReaderSettings.UseStrictReading)
+                                {
+                                    throw new NotSupportedException($"EnumSetLayoutOptionReader: {xmlReader.LocalName} at line:position {xmlLineInfo?.LineNumber}:{xmlLineInfo?.LinePosition}");
+                                }
+
+                                // Not part of the metamodel — an element of a package Auriga does not
+                                // vendor, say — so it is retained verbatim rather than discarded, and the
+                                // writer re-emits it unchanged.
+                                await this.CaptureUninterpretedElementAsync(poco, xmlReader, cancellationToken).ConfigureAwait(false);
+                                isOnNextNode = true;
+                                break;
+                        }
+                    }
+                }
+            }
+            else
+            {
+                this.Logger.LogWarning("Expected an element to read EnumSetLayoutOption but found {NodeType} at line {Line}:{Position}", xmlReader.NodeType, xmlLineInfo?.LineNumber ?? -1, xmlLineInfo?.LinePosition ?? -1);
+            }
+
+            return poco;
+        }
+
+        /// <summary>
+        /// Reads what the start tag of the element at the cursor holds, its identity and its attributes, and
+        /// registers the element.
+        /// </summary>
+        /// <param name="poco">the element that is being read</param>
+        /// <param name="xmlReader">the reader positioned on the element</param>
+        /// <param name="documentName">the document being read, relative to the model's main file</param>
+        /// <param name="namespaceUri">the namespace URI in scope for the document being read</param>
+        /// <param name="xmlLineInfo">the line info of the element being read, when available</param>
+        /// <returns>the namespace URI in scope for the children of the element</returns>
+        private string ReadStartTag(Auriga.Diagram.Diagram.Description.EnumSetLayoutOption poco, XmlReader xmlReader, string documentName, string namespaceUri, IXmlLineInfo xmlLineInfo)
+        {
+            this.Logger.LogTrace("reading EnumSetLayoutOption at line:position {LineNumber}:{LinePosition}", xmlLineInfo?.LineNumber, xmlLineInfo?.LinePosition);
+
+            // The element's own namespace becomes the in-scope namespace threaded to its children. A
+            // document root carries the document namespace; a nested element may narrow it.
+            if (!string.IsNullOrEmpty(xmlReader.NamespaceURI))
+            {
+                namespaceUri = xmlReader.NamespaceURI;
+            }
+
+            // Capture the declared xsi:type verbatim (null on a document root, whose type is fixed by
+            // its element tag) as round-trip groundwork. Type-correctness is already guaranteed by the
+            // facade's dispatch, so the reader does not re-validate it.
+            poco.XsiType = xmlReader.GetAttribute("type", XsiNamespace);
+            poco.XmiNamespaceUri = namespaceUri;
+
+            // The element identity is a bare id (as Capella serializes it), an xmi:id (as GMF notation
+            // does) or a uid (as the Sirius representation model does); take the first present so every
+            // element is cached and its cross-references resolve regardless of the serialization.
+            poco.Id = xmlReader.GetAttribute("id") ?? xmlReader.GetAttribute("id", XmiNamespace) ?? xmlReader.GetAttribute("uid");
+            poco.SourceDocument = documentName;
+            foreach (var token in (xmlReader.GetAttribute("targets") ?? string.Empty).Split(WhitespaceSeparator, System.StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (Auriga.Extensions.LayoutOptionTargetProvider.TryParse(token.AsSpan(), out var parsed))
+                {
+                    poco.Targets.Add(parsed);
+                }
+                else
+                {
+                    this.HandleUnknownEnumLiteral(poco, "LayoutOptionTarget", "targets", token, xmlLineInfo);
+                }
+            }
+
+            // Any attribute the metamodel does not declare is retained verbatim so a write can
+            // re-emit it, rather than being silently dropped.
+            CaptureUninterpretedAttributes(poco, xmlReader, KnownAttributes);
+
+            this.RegisterElement(poco, xmlLineInfo);
+
+            return namespaceUri;
         }
     }
 }
