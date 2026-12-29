@@ -17,12 +17,8 @@
         <PackageTags>Capella Arcadia Sirius Aird Diagram SVG PNG CLI dotnet-tool MBSE modeltopia</PackageTags>
         <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
         <PackageReleaseNotes>
-            [ADD] validate checks a model against the design rules of Capella and ends with exit code 1 when it finds an error. It shows the number of results of each rule, every result with --details, and writes them to a JSON or CSV file with --output; --enable and --disable switch rules and categories, --min-severity leaves lower results out of what is shown and written, and --fail-on sets what makes the exit code 1. --diagrams reads the diagram files as well and validates them with the model, which is off by default; the model is then not validated when its .aird file cannot be read, and is validated without diagrams, with a warning, when it has none. It says so when references in the model point to elements that were not found, since the results can then be incomplete
-            [ADD] rules lists the rules that validate checks, with their severity, default and category
-            [ADD] export and list take a .zip archive of a Capella project, with its fragments, library projects and .aird, and read it without extracting it. The main model is looked for from the archive's root; --entry names the .aird, or the project folder that holds it, inside the archive instead. An archive that is not a zip, or holds an entry outside the archive, is reported as a problem
-            [FIX] export and list report a model that breaks a rule, or that nests its elements too deep, as a problem with the model
-            [CHG] export and list report a model with an invalid value, or a Capella model file with two elements that have the same ID, as a problem with the model. Such a model was exported before, with a value or a reference that differs from the file
-            [FIX] export and list stop when they are cancelled with Ctrl+C, with a message; export first finishes the picture it is writing, and keeps those it already wrote; a second Ctrl+C ends it at once
+            [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify &lt;package&gt;.nupkg --repo STARIONGROUP/Auriga`
+            [ADD] each standalone aurigatools executable has a CycloneDX SBOM, attached to the GitHub release and held by its zip, with a signed attestation; verify it with `gh attestation verify &lt;file&gt; --repo STARIONGROUP/Auriga --predicate-type https://cyclonedx.org/bom`
         </PackageReleaseNotes>
     </PropertyGroup>
 

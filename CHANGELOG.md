@@ -15,6 +15,8 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+## [3.0.1] - 2026-12-29
+
 ### mbse.Auriga
 
 - [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify <package>.nupkg --repo STARIONGROUP/Auriga`

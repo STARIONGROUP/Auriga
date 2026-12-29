@@ -14,13 +14,7 @@
         <PackageTags>Capella Arcadia Ecore MBSE modeltopia</PackageTags>
         <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
         <PackageReleaseNotes>
-            [FIX] LayoutDirectionProvider reads and writes topToBottom and bottomToTop, the values Sirius uses for the direction of a CompositeLayout. It expected and wrote TopToBottom and BottomToTop
-            [ADD] ModelIndex, made with ModelIndex.Create from a project or from the roots of a model, answers what one element cannot: the elements of a type, and the elements that refer to an element. The queries below that need the whole model take it as an IModelIndex. Make a new one after the model is changed
-            [ADD] a query for each derived feature of the metamodel, except those of the add-ons Mass and Cybersecurity, such as QueryAllocatedFunctions, QueryIncomingTraces and QueryContainedParts. The property itself, such as AllocatedFunctions, is always empty
-            [ADD] queries for the engineering level of an element and the levels around it, for libraries, and for components, parts, functions, functional chains, exchanges, physical links and paths, interfaces, capabilities, scenarios, states and the data model
-            [ADD] ReferenceEnd, and queries such as QueryEnd, QueryEnds and LeadsToUnloaded, tell a reference that is not set from a reference to an element in a file that is not loaded, such as a library, and give the class the file names for that element
-            [ADD] ElementPath, the path of an element in its model for a message, such as /Project/System Analysis/Function
-            [FIX] QuerySourceFunction and QueryTargetFunction give the operational activity at the end of an exchange between activities; they gave the activity that contains it, or null
+            [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify &lt;package&gt;.nupkg --repo STARIONGROUP/Auriga`
         </PackageReleaseNotes>
     </PropertyGroup>
 
