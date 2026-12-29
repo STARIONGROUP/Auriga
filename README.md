@@ -42,7 +42,7 @@ aurigatools export project.zip --entry "MyProject"
 
 `list` shows the diagrams and tables of a model, `export` writes them, `validate` checks the model against the design rules of Capella and ends with exit code 1 when it finds an error, and `rules` lists the rules. The model is an `.aird` or, for `validate`, a `.capella` file, the project folder, or a zip archive. See [Command Line](https://github.com/STARIONGROUP/Auriga/wiki/Command-Line) for the options and the exit codes.
 
-Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each zip also holds `THIRD-PARTY-NOTICES.txt`, the license notices of everything the executable bundles. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
+Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each zip also holds `THIRD-PARTY-NOTICES.txt`, the license notices of everything the executable bundles, and from the release after 3.0.0 a CycloneDX SBOM of the executable. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
 
 ## Auriga.CodeGenerator
 
@@ -285,11 +285,19 @@ gh attestation verify aurigatools-2.1.0-win-x64.zip --repo STARIONGROUP/Auriga
 
 The command fails if the file doesn't match an attestation created by this repository. The SHA256 of each zip is also listed in the release notes.
 
+From the release after 3.0.0, each executable has a CycloneDX SBOM of its own (`aurigatools-<version>-<rid>.cdx.json`), attached to the release and held by the zip, that lists the NuGet packages of `aurigatools`, the Auriga libraries and the .NET runtime it bundles. A signed attestation binds the zip and the executable to it:
+
+```
+gh attestation verify aurigatools-x.y.z-win-x64.zip --repo STARIONGROUP/Auriga --predicate-type https://cyclonedx.org/bom
+```
+
 The NuGet packages attached to a GitHub release (from release 2.1.0) have a signed SBOM attestation, binding each package to the CycloneDX SBOM of the release:
 
 ```
 gh attestation verify mbse.Auriga.x.y.z.nupkg --repo STARIONGROUP/Auriga --predicate-type https://cyclonedx.org/bom
 ```
+
+From the release after 3.0.0, those packages have a signed build provenance attestation as well (the same command without `--predicate-type`).
 
 nuget.org adds its own repository signature to every package it receives, which changes the file, so verify the `.nupkg` attached to the GitHub release; the integrity of a package downloaded from nuget.org is covered by that NuGet signature. The packages are built deterministically with [Source Link](https://github.com/dotnet/sourcelink), so the sources in the debug symbols map to the exact commit on GitHub.
 

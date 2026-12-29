@@ -32,6 +32,9 @@ Each release can be checked for known vulnerabilities:
   ```
 
 - The standalone `aurigatools` zips, and the executables inside them, have a signed build provenance attestation (`gh attestation verify aurigatools-x.y.z-win-x64.zip --repo STARIONGROUP/Auriga`), and the release has `THIRD-PARTY-NOTICES.txt` for the components they bundle.
+- From the release after `3.0.0`:
+  - each standalone executable has a CycloneDX SBOM of its own (`aurigatools-x.y.z-<rid>.cdx.json`), attached to the release and held by its zip, and a signed attestation binding the zip and the executable to it (`gh attestation verify aurigatools-x.y.z-win-x64.zip --repo STARIONGROUP/Auriga --predicate-type https://cyclonedx.org/bom`);
+  - each `.nupkg` of the GitHub release has a signed build provenance attestation (`gh attestation verify mbse.Auriga.x.y.z.nupkg --repo STARIONGROUP/Auriga`).
 
 Releases are immutable: once a release is published, its files cannot be added, changed or removed, its tag cannot be moved or deleted while the release exists, and the tag name cannot be reused after the release is deleted. GitHub signs an attestation for each published release, so a release and any file downloaded from it can be checked:
 
