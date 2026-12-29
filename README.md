@@ -285,7 +285,7 @@ gh attestation verify aurigatools-2.1.0-win-x64.zip --repo STARIONGROUP/Auriga
 
 The command fails if the file doesn't match an attestation created by this repository. The SHA256 of each zip is also listed in the release notes.
 
-From the release after 3.0.0, each executable has a CycloneDX SBOM of its own (`aurigatools-<version>-<rid>.cdx.json`), attached to the release and held by the zip, that lists what the executable bundles: the NuGet packages, the Auriga libraries and the .NET runtime. A signed attestation binds the zip and the executable to it:
+From the release after 3.0.0, each executable has a CycloneDX SBOM of its own (`aurigatools-<version>-<rid>.cdx.json`), attached to the release and held by the zip, that lists the NuGet packages of `aurigatools`, the Auriga libraries and the .NET runtime it bundles. A signed attestation binds the zip and the executable to it:
 
 ```
 gh attestation verify aurigatools-x.y.z-win-x64.zip --repo STARIONGROUP/Auriga --predicate-type https://cyclonedx.org/bom

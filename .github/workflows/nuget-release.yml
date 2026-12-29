@@ -274,18 +274,35 @@ jobs:
               -p:PublishSingleFile=true -p:Version="${VERSION}" \
               -o "standalone/${RID}"
 
-            SBOM="aurigatools-${VERSION}-${RID}.cdx.json"
+            SBOM="standalone/sboms/aurigatools-${VERSION}-${RID}.cdx.json"
             dotnet-CycloneDX Auriga.Tools/Auriga.Tools.csproj \
               --runtime "$RID" \
+              --exclude-dev \
+              --include-project-references \
               --output standalone/sboms \
-              --filename "$SBOM" \
+              --filename "$(basename "$SBOM")" \
               --output-format Json \
               --set-name aurigatools \
               --set-version "$VERSION" \
               --set-type Application \
               --disable-package-restore
-            dotnet run tools/StandaloneSbom.cs -- "standalone/sboms/${SBOM}" \
-              "Auriga.Tools/bin/Release/net10.0/${RID}/Auriga.Tools.deps.json"
+
+            # The executable also bundles the .NET runtime, which is no PackageReference and so is
+            # not listed by CycloneDX; the publish records its version in the .deps.json.
+            RUNTIME="Microsoft.NETCore.App.Runtime.${RID}"
+            RUNTIME_VERSION="$(jq -r --arg prefix "runtimepack.${RUNTIME}/" '.libraries | keys[] | select(startswith($prefix)) | ltrimstr($prefix)' \
+              "Auriga.Tools/bin/Release/net10.0/${RID}/Auriga.Tools.deps.json")"
+            if [ -z "$RUNTIME_VERSION" ]; then
+              echo "::error::The publish of ${RID} records no .NET runtime."
+              exit 1
+            fi
+            jq --arg name "$RUNTIME" --arg version "$RUNTIME_VERSION" '
+              "pkg:nuget/\($name)@\($version)" as $purl
+              | .components += [{type: "framework", "bom-ref": $purl, name: $name, version: $version, purl: $purl}]
+              | (.metadata.component["bom-ref"]) as $root
+              | .dependencies |= map(if .ref == $root then .dependsOn += [$purl] else . end) + [{ref: $purl}]
+            ' "$SBOM" > "${SBOM}.tmp"
+            mv "${SBOM}.tmp" "$SBOM"
           done
 
       - name: Generate THIRD-PARTY-NOTICES.txt for the standalone executables
