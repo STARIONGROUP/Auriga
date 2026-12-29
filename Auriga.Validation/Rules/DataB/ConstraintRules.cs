@@ -9,6 +9,7 @@
 
 namespace Auriga.Validation.Rules.DataB
 {
+    using System;
     using System.Collections.Generic;
     using System.Linq;
     using System.Text.RegularExpressions;
@@ -36,7 +37,7 @@ namespace Auriga.Validation.Rules.DataB
         /// <summary>
         /// A link in such a text; the first group is the identifier of the element it leads to.
         /// </summary>
-        private static readonly Regex Link = new Regex("<a href=\"([^\"]*)\"/>", RegexOptions.CultureInvariant);
+        private static readonly Regex Link = new Regex("<a href=\"([^\"]*)\"/>", RegexOptions.CultureInvariant, TimeSpan.FromSeconds(5));
 
         /// <summary>
         /// DWF_D_48: every link in the text of an opaque expression leads to an element of the model.
