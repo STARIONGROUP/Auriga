@@ -15,6 +15,8 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-29
+
 ### mbse.Auriga
 
 - [FIX] an element cannot be contained in itself, directly or through the elements it contains: setting IAurigaElement.Container, adding to a containment list or setting a containment property throws an InvalidOperationException, and the model stays as it was

@@ -14,7 +14,18 @@
         <PackageTags>Capella Arcadia Sirius GMF Aird Ecore MBSE modeltopia</PackageTags>
         <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
         <PackageReleaseNotes>
-            [CHG] released at 2.1.0 together with the other Auriga packages; no changes
+            [FIX] an element cannot be contained in itself, directly or through the elements it contains: setting IAurigaElement.Container, adding to a containment list or setting a containment property throws an InvalidOperationException, and the model stays as it was
+            [FIX] an element that is replaced in, or removed from, a single-valued containment property no longer has the former owner as its IAurigaElement.Container
+            [FIX] IAurigaElement.QueryAllContainedElements lists the elements of a model of any depth, and throws an InvalidOperationException when an element is contained in itself
+            [CHG] an element that is set on a containment property or added to a containment list is moved there: it is removed from the property or list that held it, as in EMF. Before, a property left it in both places, and a list threw an InvalidOperationException when the element had another container. A list still refuses an element it already contains
+            [CHG] IContainerList.AddRange moves the elements of another containment list, and so does the constructor of ContainerList with updateContaineeContainer. When AddRange cannot add one of the elements, it adds and moves none of them. A loop that adds the elements of one list to another has to go through a copy, such as ToList(), because the first list changes
+            [CHG] an element that is removed from its container, which includes moving it, is no longer in the document of that container: its IAurigaElement.SourceDocument, and that of the elements it contains, is null. It is in the document of the container it gets next. The root of a fragment keeps its own document, as in EMF
+            [ADD] IAurigaElement.QueryDocument, the document an element is in: its SourceDocument or, when that is null, that of the closest container that has one. An existing implementation of the interface does not have to add it
+            [ADD] IAurigaElement.OriginalDocument, the document an element was read from, also after it was moved to another one. An existing implementation of the interface does not have to add it
+            [CHG] IAurigaElement gains ResolvedReferences, the references that resolved when the element was read, each with the element it resolved to; a class that implements the interface itself must add it
+            [CHG] IAurigaElement gains ReferenceTypes, the types a file gives for the targets of references to other documents, as a ReferenceType with the namespace and the name; a class that implements the interface itself must add it
+            [CHG] IAurigaElement gains ExplicitlyEmptyReferences, the references that are explicitly empty instead of not set. Add "Element" to it when you create a note, a text or the attachment of a note in a diagram, and to the views inside it: Sirius expects that. A class that implements the interface itself must add it
+            [CHG] IAurigaElement gains ReferencePredecessors, the element that comes before each reference to another document, such as a fragment, in a containment list. A class that implements the interface itself must add it
         </PackageReleaseNotes>
     </PropertyGroup>
 

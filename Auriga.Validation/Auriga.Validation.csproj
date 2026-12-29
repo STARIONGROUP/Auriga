@@ -14,6 +14,10 @@
         <PackageTags>Capella Arcadia Validation Rules MBSE modeltopia</PackageTags>
         <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
         <PackageReleaseNotes>
+            [ADD] a new package that checks a Capella model against the design rules of Capella, without Capella: IModelValidator.Validate gives for each broken rule its identifier, severity, the element and what is wrong with it. The rules have the identifiers, severities and defaults of Capella. The diagram files are validated together with the model when their roots are given to Validate next to the project: I_44 then also reports the attributes in those files that the metamodel does not know
+            [ADD] ValidationSettings switches rules and categories on and off, changes the severity of a rule, and holds the preferences of Capella that some rules read
+            [ADD] IRuleCatalogue lists every rule of Capella with its name, description, category and severity, and says for a rule that is not supported why not
+            [ADD] rules of your own: a RuleChecker with methods that carry the Rule attribute, added with ValidationBuilder.AddRule and AddRuleChecker
         </PackageReleaseNotes>
     </PropertyGroup>
 
