@@ -12,17 +12,19 @@ The core library: shared base types (`Auriga.Core`) plus two generated object mo
 
 XMI readers for Capella semantic files (`.capella` / `.melodymodeller`) and Sirius diagram files (`.aird`), resolving intra-file and cross-file (`.capellafragment`) references into one graph, plus a writer that serializes back to Capella-faithful XMI. See [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer).
 
+A project can also be read from a zip archive without extracting it, asynchronously, and with a `CancellationToken`; see [Fragment Loading](https://github.com/STARIONGROUP/Auriga/wiki/Fragment-Loading). An invalid value or a duplicate ID stops the read with an `InvalidModelException`, unless `ReadInvalidModels` is set; see [Round-trip Validation](https://github.com/STARIONGROUP/Auriga/wiki/Round-trip-Validation).
+
 ## Auriga.Extensions
 
 LINQ-style query extensions over the object graph — containment navigation, component/function allocation, ports, exchanges, and cross-layer realization. With a `ModelIndex` of the model they also give the derived features of the metamodel, such as the traces that arrive at an element, whose properties are always empty. See [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions).
 
 ## Auriga.Reporting
 
-Renders a model's diagrams and tables to SVG, PNG/JPEG and Excel, over an intermediate `Diagram` model whose layout comes from the persisted Sirius/GMF geometry — never computed. Rendering degrades rather than throws; enable `Debug` logging to see what an export couldn't resolve. See [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird).
+Renders a model's diagrams and tables to SVG, PNG/JPEG and Excel, over an intermediate `Diagram` model whose layout comes from the persisted Sirius/GMF geometry; only what the file leaves out, such as a default size, is filled in as Capella does. The services that measure text, route edges and place names can be replaced, and an export can be cancelled. Rendering degrades rather than throws; enable `Debug` logging to see what an export couldn't resolve. See [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird).
 
 ## Auriga.Validation
 
-Checks a model against the design rules of Capella, the ones behind *Validate Model* in Capella, without Capella: completeness, well-formedness, integrity, and the consistency and justification of the transitions between the engineering levels. Each result names the rule, its severity, the element and what is wrong with it. The rules have the identifiers, severities and defaults of Capella, and can be switched on and off one by one or by category; `IModelValidator.Catalogue` lists them, and says for the few that are not supported why not. The diagram files are validated together with the model when their roots, the elements without a container that the `.aird` loader returns, are given to `IModelValidator.Validate` next to the project.
+Checks a model against the design rules of Capella, the ones behind *Validate Model* in Capella, without Capella: completeness, well-formedness, integrity, and the consistency and justification of the transitions between the engineering levels. Each result names the rule, its severity, the element and what is wrong with it. The rules have the identifiers, severities and defaults of Capella, and can be switched on and off one by one or by category; `IModelValidator.Catalogue` lists them, and says for the few that are not supported why not. The diagram files are validated together with the model when their roots, the elements without a container that the `.aird` loader returns, are given to `IModelValidator.Validate` next to the project. See [Design Rules](https://github.com/STARIONGROUP/Auriga/wiki/Design-Rules).
 
 ## Auriga.Tools
 
@@ -35,9 +37,12 @@ aurigatools list "In-Flight Entertainment System.aird"
 aurigatools export "In-Flight Entertainment System.aird" -o out --format svg,png --scale 2
 aurigatools validate "In-Flight Entertainment System.capella" --details --output results.json
 aurigatools rules --category design/completeness
+aurigatools export project.zip --entry "MyProject"
 ```
 
-`list` shows the representations a model holds; `export` writes them (`--format svg|png|jpeg|xlsx`, `--scale`/`--dpi`, `--name` to filter by wildcard). `validate` checks the model against the design rules of Capella and ends with exit code 1 when it finds an error (`--enable`/`--disable` for rules and categories, `--min-severity`, `--fail-on`, `--details`, `--output` for a JSON or CSV file, `--diagrams` to read and validate the diagram files as well); `rules` lists the rules. Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each zip also holds `THIRD-PARTY-NOTICES.txt`, the license notices of everything the executable bundles. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
+`list` shows the diagrams and tables of a model, `export` writes them, `validate` checks the model against the design rules of Capella and ends with exit code 1 when it finds an error, and `rules` lists the rules. The model is an `.aird` or, for `validate`, a `.capella` file, the project folder, or a zip archive. See [Command Line](https://github.com/STARIONGROUP/Auriga/wiki/Command-Line) for the options and the exit codes.
+
+Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each zip also holds `THIRD-PARTY-NOTICES.txt`, the license notices of everything the executable bundles. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
 
 ## Auriga.CodeGenerator
 
@@ -178,8 +183,8 @@ foreach (var result in report.Results)
 }
 ```
 
-See [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird), [ContainerList Design](https://github.com/STARIONGROUP/Auriga/wiki/Containment-List), [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions)
-and [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) for these APIs in depth.
+See [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird), [ContainerList Design](https://github.com/STARIONGROUP/Auriga/wiki/Containment-List), [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions),
+[XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) and [Design Rules](https://github.com/STARIONGROUP/Auriga/wiki/Design-Rules) for these APIs in depth.
 
 # Code Quality
 
@@ -216,7 +221,7 @@ The packages are available on NuGet under the `mbse.Auriga` prefix; the assembly
 
   - `mbse.Auriga` — the Capella object model (`Auriga.Model.*`) and the Sirius/GMF diagram object model (`Auriga.Diagram.*`)
   - `mbse.Auriga.Xmi` — the `.capella` / `.melodymodeller` / `.aird` readers and writers
-  - `mbse.Auriga.Extensions` — query extension methods
+  - `mbse.Auriga.Extensions` — queries over the object graph, the index of a model, and the derived features of the metamodel
   - `mbse.Auriga.Reporting` — the intermediate diagram model built from the persisted `.aird` layout, with SVG, PNG/JPEG and Excel exports
   - `mbse.Auriga.Validation` — the design rules of Capella, checked on a model that was read
   - `mbse.Auriga.Tools` — the `aurigatools` command-line application, installed with `dotnet tool install -g mbse.Auriga.Tools`
@@ -240,13 +245,15 @@ Background and design documentation lives in the [Auriga wiki](https://github.co
   - [ECoreNetto Validation](https://github.com/STARIONGROUP/Auriga/wiki/ECoreNetto-Validation) — proof that ECoreNetto loads the full Capella metamodel with fully resolved references
   - [Sirius ECoreNetto Validation](https://github.com/STARIONGROUP/Auriga/wiki/Sirius-ECoreNetto-Validation) — the same proof for the Sirius/GMF metamodel
   - [Auriga.CodeGenerator Design](https://github.com/STARIONGROUP/Auriga/wiki/Codegen-Design) — how the vendored `.ecore` files become the committed C# object model: the pipeline, the Handlebars templates, and the naming rules
-  - [Fragment Loading](https://github.com/STARIONGROUP/Auriga/wiki/Fragment-Loading) — how a model split across `.capellafragment` files is loaded and its cross-fragment `href`s resolved
+  - [Fragment Loading](https://github.com/STARIONGROUP/Auriga/wiki/Fragment-Loading) — how a model split across `.capellafragment` files is loaded and its cross-fragment `href`s resolved; reading asynchronously, and from a zip archive
   - [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird) — the two parallel trees an `.aird` carries, how they pair into the intermediate diagram model, and what the rendering does and does not promise
   - [Capella Metamodel HTML Report](https://github.com/STARIONGROUP/Auriga/wiki/Metamodel-Report) — building and hosting the browsable metamodel report (`Auriga.CodeGenerator`, with Docker build scripts)
-  - [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions) — the `Auriga.Extensions` LINQ query set for functions, components, ports, exchanges, and cross-layer allocation/realization
+  - [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions) — the `Auriga.Extensions` LINQ query set for functions, components, ports, exchanges, and cross-layer allocation/realization, the index of a model and the derived features
   - [ContainerList Design](https://github.com/STARIONGROUP/Auriga/wiki/Containment-List) — the non-bypassable `Collection<T>`-based containment collection and its exclusive ownership: an element that is added somewhere else moves there
   - [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) — serializing the object graph back to Capella-faithful XMI (`Auriga.Xmi`), fragment layout, and the fidelity model
-  - [Validation Against Real Capella Models](https://github.com/STARIONGROUP/Auriga/wiki/Validation) — the round-trip validation harness, per-model results, and exactly how out-of-scope content (other versions, add-on viewpoints, diagrams) is handled
+  - [Round-trip Validation Against Real Capella Models](https://github.com/STARIONGROUP/Auriga/wiki/Round-trip-Validation) — the round-trip validation harness, per-model results, and exactly how out-of-scope content (other versions, add-on viewpoints, diagrams) is handled
+  - [Design Rules](https://github.com/STARIONGROUP/Auriga/wiki/Design-Rules) — checking a model against the design rules of Capella with `Auriga.Validation`: the settings, rules of your own, and the rules without a check
+  - [Command Line](https://github.com/STARIONGROUP/Auriga/wiki/Command-Line) — the commands, options and exit codes of `aurigatools`
 
 # Capella and Arcadia Documentation
 
@@ -264,7 +271,7 @@ As part of our commitment to security and transparency, this project includes a 
 
 You can find the SBOM in the NuGet package itself (`_manifest/spdx_2.2/manifest.spdx.json`, SPDX), which is automatically generated and embedded during the build process.
 
-Starting with the release after 2.0.1, each [GitHub release](https://github.com/STARIONGROUP/Auriga/releases) also has a CycloneDX SBOM of all packages (`Auriga.<version>.cdx.json`), the packages themselves, and a signed attestation binding every `.nupkg` to that SBOM (see below).
+Starting with release 2.1.0, each [GitHub release](https://github.com/STARIONGROUP/Auriga/releases) also has a CycloneDX SBOM of all packages (`Auriga.<version>.cdx.json`), the packages themselves, and a signed attestation binding every `.nupkg` to that SBOM (see below).
 
 # Build Provenance (Artifact Attestation)
 
@@ -273,12 +280,12 @@ Starting with release 2.0.0, the standalone `aurigatools` executables attached t
 Verify a downloaded zip, or the executable unzipped from it, with the [GitHub CLI](https://cli.github.com/):
 
 ```
-gh attestation verify aurigatools-2.0.0-win-x64.zip --repo STARIONGROUP/Auriga
+gh attestation verify aurigatools-2.1.0-win-x64.zip --repo STARIONGROUP/Auriga
 ```
 
 The command fails if the file doesn't match an attestation created by this repository. The SHA256 of each zip is also listed in the release notes.
 
-The NuGet packages attached to a GitHub release (from the release after 2.0.1) have a signed SBOM attestation, binding each package to the CycloneDX SBOM of the release:
+The NuGet packages attached to a GitHub release (from release 2.1.0) have a signed SBOM attestation, binding each package to the CycloneDX SBOM of the release:
 
 ```
 gh attestation verify mbse.Auriga.x.y.z.nupkg --repo STARIONGROUP/Auriga --predicate-type https://cyclonedx.org/bom
@@ -306,7 +313,7 @@ That rendering is done by [`tools/SyncReleaseNotes.cs`](tools/SyncReleaseNotes.c
 dotnet run tools/SyncReleaseNotes.cs -- --version 1.1.0
 ```
 
-It rewrites `CHANGELOG.md`, the five packable `.csproj` files and `RELEASE_NOTES.md` in the working tree and commits nothing, so `git diff` shows the whole of what a release would change, and `git checkout .` undoes it.
+It rewrites `CHANGELOG.md`, the six packable `.csproj` files and `RELEASE_NOTES.md` in the working tree and commits nothing, so `git diff` shows the whole of what a release would change, and `git checkout .` undoes it.
 
 # Contributions
 
