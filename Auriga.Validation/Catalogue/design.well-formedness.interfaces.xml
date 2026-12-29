@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/well-formedness/interfaces">
+  <rule id="DWF_I_01" severity="Error" enabled="true">
+    <name>Element kinds of an exchange item</name>
+    <description>Checks that the elements of an exchange item have the kind that goes with its exchange mechanism: members for an operation, types for every other mechanism.</description>
+  </rule>
+  <rule id="DWF_I_04" severity="Error" enabled="true">
+    <name>Interface reachable by its components</name>
+    <description>Checks that the components that use or implement an interface are in the engineering level of the interface or in a lower one.</description>
+  </rule>
+  <rule id="DWF_I_05" severity="Error" enabled="true">
+    <name>No equivalent communication links</name>
+    <description>Checks that a component does not have two communication links of the same kind and protocol to the same exchange item.</description>
+  </rule>
+  <rule id="DWF_I_06" severity="Error" enabled="true">
+    <name>No interface package in the EPBS</name>
+    <description>Checks that an interface package is not placed directly in the EPBS architecture.</description>
+  </rule>
+  <rule id="DWF_I_07" severity="Error" enabled="true">
+    <name>Interfaces of a component from its level or above</name>
+    <description>Checks that the interfaces a component implements, uses, requires or provides are in the engineering level of the component or in a higher one.</description>
+  </rule>
+  <rule id="DWF_I_08" severity="Warning" enabled="true">
+    <name>Interfaces of a physical component port</name>
+    <description>Checks that a component port of the physical architecture provides and requires interfaces of its own architecture only. The rule applies when interfaces are carried over with the components in a transition.</description>
+  </rule>
+  <rule id="DWF_I_09" severity="Warning" enabled="true">
+    <name>Communication link kind and exchange mechanism</name>
+    <description>Checks that a communication link of a kind other than transmit and acquire refers to an exchange item with the exchange mechanism of that kind.</description>
+  </rule>
+  <rule id="DWF_I_10" severity="Warning" enabled="true">
+    <name>Communication link protocol and kind</name>
+    <description>Checks that the protocol of a communication link is one of the protocols of its kind.</description>
+  </rule>
+  <rule id="DWF_I_11" severity="Error" enabled="true">
+    <name>Exchange item allocation has an item</name>
+    <description>Checks that an exchange item allocation allocates an exchange item.</description>
+  </rule>
+  <rule id="DWF_I_12" severity="Warning" enabled="true">
+    <name>Allocated exchange item from the level or above</name>
+    <description>Checks that an exchange item allocation allocates an exchange item of its own engineering level or of a higher one.</description>
+  </rule>
+  <rule id="DWF_I_13" severity="Warning" enabled="true">
+    <name>Linked interfaces and exchange items within reach</name>
+    <description>Checks that the interfaces a component implements or uses, the interfaces its ports provide or require and the exchange items of its communication links are defined in a place the component can reach, and not, for instance, inside another component. An interface or exchange item of a library the model refers to can be reached when it is at the engineering level of the component in that library; for a port and for a communication link, also when it is at a level above.</description>
+  </rule>
+  <rule id="DWF_I_14" severity="Warning" enabled="true">
+    <name>Technical interface covers the communication links</name>
+    <description>Checks that a technical interface between two components allocates every exchange item that the using component sends and the implementing component receives through communication links.</description>
+  </rule>
+  <rule id="DWF_I_15" severity="Warning" enabled="true">
+    <name>Allocation of a technical interface has communication links</name>
+    <description>Checks that for each exchange item a technical interface allocates, the component that uses the interface and the component that implements it have matching communication links to that item.</description>
+  </rule>
+  <rule id="DWF_I_16" severity="Warning" enabled="true">
+    <name>Technical interface not provided or required</name>
+    <description>Checks that a technical interface is not provided or required by a component port.</description>
+  </rule>
+  <rule id="DWF_I_17" severity="Warning" enabled="true">
+    <name>One technical interface between two components</name>
+    <description>Checks that there is at most one technical interface from a using component to an implementing component.</description>
+  </rule>
+  <rule id="DWF_I_18" severity="Warning" enabled="true">
+    <name>Technical interface used by one component</name>
+    <description>Checks that a technical interface is used by at most one component.</description>
+  </rule>
+  <rule id="DWF_I_19" severity="Warning" enabled="true">
+    <name>Technical interface implemented by one component</name>
+    <description>Checks that a technical interface is implemented by at most one component.</description>
+  </rule>
+  <rule id="DWF_I_20" severity="Warning" enabled="true">
+    <name>No equivalent exchange item allocations</name>
+    <description>Checks that an interface does not allocate the same exchange item twice with the same send and receive protocols.</description>
+  </rule>
+  <rule id="DWF_I_21" severity="Error" enabled="true">
+    <name>Allocation protocols and exchange mechanism</name>
+    <description>Checks that the send and receive protocols of an exchange item allocation go with the exchange mechanism of the allocated exchange item.</description>
+  </rule>
+  <rule id="DWF_I_22" severity="Warning" enabled="true">
+    <name>Allocation protocols and sequence messages</name>
+    <description>Checks that the send and receive protocols of an exchange item allocation go with the sequence messages that invoke it: their kind, and whether they have a reply.</description>
+  </rule>
+  <rule id="DWF_I_23" severity="Error" enabled="true">
+    <name>Exchange items of generated interfaces</name>
+    <description>Checks that the interfaces between components carry the exchange items that follow from the exchanges of their functions: none is missing and none is left over.</description>
+    <notSupported>It needs the interface generation of Capella: the rule runs it and reports where the model differs from the outcome.</notSupported>
+  </rule>
+</rules>

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/well-formedness/data">
+  <rule id="DWF_D_01" severity="Error" enabled="true">
+    <name>Union property has a qualifier</name>
+    <description>Checks that every property of a union that has a discriminant has at least one qualifier, except the discriminant and the default property.</description>
+  </rule>
+  <rule id="DWF_D_02" severity="Error" enabled="true">
+    <name>Qualifier used once in a union</name>
+    <description>Checks that a value is the qualifier of at most one property of a union.</description>
+  </rule>
+  <rule id="DWF_D_03" severity="Warning" enabled="true">
+    <name>Discriminant without a qualifier</name>
+    <description>Checks that the discriminant of a union has no qualifier.</description>
+  </rule>
+  <rule id="DWF_D_04" severity="Error" enabled="true">
+    <name>Multiplicity of a composition</name>
+    <description>Checks that, in an association that is a composition, the end at the side of the whole has a multiplicity of 0..1 or 1..1.</description>
+  </rule>
+  <rule id="DWF_D_05" severity="Warning" enabled="true">
+    <name>Association ends are not primitive</name>
+    <description>Checks that no end of an association has a primitive class or a primitive collection as its type.</description>
+  </rule>
+  <rule id="DWF_D_06" severity="Warning" enabled="true">
+    <name>Property with a primitive type</name>
+    <description>Checks that a property that is not the end of an association has a primitive class or collection as its type. Properties of a primitive class or collection are not checked.</description>
+  </rule>
+  <rule id="DWF_D_08" severity="Error" enabled="true">
+    <name>Union has a discriminant</name>
+    <description>Checks that a union has a discriminant.</description>
+  </rule>
+  <rule id="DWF_D_10" severity="Warning" enabled="true">
+    <name>Aggregation and composition are navigable</name>
+    <description>Checks that an end that an association owns and that is an aggregation or a composition is a navigable end of the association.</description>
+  </rule>
+  <rule id="DWF_D_11" severity="Warning" enabled="true">
+    <name>Association has a plain end</name>
+    <description>Checks that at least one end of an association has the aggregation kind association.</description>
+  </rule>
+  <rule id="DWF_D_12" severity="Warning" enabled="true">
+    <name>Property has a type</name>
+    <description>Checks that a property of a class has a type.</description>
+  </rule>
+  <rule id="DWF_D_13" severity="Error" enabled="true">
+    <name>Qualifier fits the discriminant</name>
+    <description>Checks that the qualifiers of a property of a union fit the type of the discriminant of the union: a qualifier has a type of the same kind as that type or one of its sub types, or, without a type, is a value of the same nature.</description>
+  </rule>
+  <rule id="DWF_D_14" severity="Warning" enabled="true">
+    <name>Association has two ends</name>
+    <description>Checks that an association has at least two ends.</description>
+  </rule>
+  <rule id="DWF_D_15" severity="Error" enabled="true">
+    <name>Class does not specialize itself</name>
+    <description>Checks that a class is not its own super class.</description>
+  </rule>
+  <rule id="DWF_D_16" severity="Error" enabled="true">
+    <name>No cycle between the classes of a package</name>
+    <description>Checks that the classes a data package owns do not depend on each other in a cycle, through the types of their properties and parameters or through generalization.</description>
+  </rule>
+  <rule id="DWF_D_17" severity="Error" enabled="true">
+    <name>Values of the discriminant type are qualifiers</name>
+    <description>Checks that every value owned by the data type of the discriminant of a union is the qualifier of a property of that union.</description>
+  </rule>
+  <rule id="DWF_D_18" severity="Warning" enabled="true">
+    <name>Collection has a type</name>
+    <description>Checks that a collection has a type.</description>
+  </rule>
+  <rule id="DWF_D_19" severity="Warning" enabled="true">
+    <name>Single inheritance</name>
+    <description>Checks that a class, a component or another element that can be specialized has at most one super element. Capella can be set to allow multiple inheritance; this check applies its default, which does not.</description>
+  </rule>
+  <rule id="DWF_D_21" severity="Warning" enabled="true">
+    <name>Pattern is a regular expression</name>
+    <description>Checks that the pattern of a data type is a regular expression.</description>
+  </rule>
+  <rule id="DWF_D_22" severity="Error" enabled="true">
+    <name>Boolean literals differ</name>
+    <description>Checks that the two literals of a boolean type do not have the same value.</description>
+  </rule>
+  <rule id="DWF_D_23" severity="Warning" enabled="true">
+    <name>Unit of a numeric value</name>
+    <description>Checks that a numeric value with a unit, whose type is a physical quantity, has the unit of that physical quantity.</description>
+  </rule>
+  <rule id="DWF_D_24" severity="Warning" enabled="false">
+    <name>Value matches the pattern of its type</name>
+    <description>Checks that a literal numeric or string value has a value, and that this value matches the pattern of its data type. Without a pattern the value must be a number of the kind of its numeric type, and without a data type an integer.</description>
+  </rule>
+  <rule id="DWF_D_25" severity="Error" enabled="true">
+    <name>No cycle between packages</name>
+    <description>Checks that the packages of data and of interfaces of a model do not depend on each other in a cycle. Each group of packages that do is reported once, on the model.</description>
+  </rule>
+  <rule id="DWF_D_26" severity="Warning" enabled="true">
+    <name>Type of a boolean literal</name>
+    <description>Checks that a literal of a boolean type has that boolean type as its type.</description>
+  </rule>
+  <rule id="DWF_D_28" severity="Warning" enabled="true">
+    <name>Referenced value has a name</name>
+    <description>Checks that the value a reference to a value refers to has a name.</description>
+  </rule>
+  <rule id="DWF_D_29" severity="Warning" enabled="true">
+    <name>Association ends have an aggregation kind</name>
+    <description>Checks that no end of an association has an aggregation kind that is not set.</description>
+  </rule>
+  <rule id="DWF_D_30" severity="Warning" enabled="false">
+    <name>Boolean value has a type</name>
+    <description>Checks that a literal boolean value or a reference to a boolean value has a type.</description>
+  </rule>
+  <rule id="DWF_D_32" severity="Warning" enabled="false">
+    <name>Collection value has a type</name>
+    <description>Checks that a collection value or a reference to a collection value has a type.</description>
+  </rule>
+  <rule id="DWF_D_33" severity="Warning" enabled="false">
+    <name>String value has a type</name>
+    <description>Checks that a literal string value or a reference to a string value has a type.</description>
+  </rule>
+  <rule id="DWF_D_34" severity="Warning" enabled="false">
+    <name>Complex value has a type</name>
+    <description>Checks that a complex value or a reference to a complex value has a type.</description>
+  </rule>
+  <rule id="DWF_D_35" severity="Warning" enabled="false">
+    <name>Enumeration reference has a type</name>
+    <description>Checks that a reference to an enumeration value has a type.</description>
+  </rule>
+  <rule id="DWF_D_36" severity="Warning" enabled="false">
+    <name>Numeric value has a type</name>
+    <description>Checks that a literal numeric value or a reference to a numeric value has a type.</description>
+  </rule>
+  <rule id="DWF_D_37" severity="Warning" enabled="false">
+    <name>Expression has a type</name>
+    <description>Checks that a unary or binary expression has a type.</description>
+  </rule>
+  <rule id="DWF_D_38" severity="Error" enabled="false">
+    <name>Class at an association end has a key</name>
+    <description>Checks that the class at a navigable end of the kind association has at least one property that is part of its key, of its own or inherited.</description>
+  </rule>
+  <rule id="DWF_D_39" severity="Error" enabled="true">
+    <name>Standalone data value has a name</name>
+    <description>Checks that a data value that is defined on its own in a package, a data type, a collection or a class has a name.</description>
+  </rule>
+  <rule id="DWF_D_40" severity="Warning" enabled="true">
+    <name>Association links no lower engineering level</name>
+    <description>Checks that an association does not link a class of an engineering level below its own: an association of the system analysis, for instance, links no class of the logical or physical architecture.</description>
+  </rule>
+  <rule id="DWF_D_41" severity="Error" enabled="false">
+    <name>Abstract member makes the class abstract</name>
+    <description>Checks that a class that is not abstract has no abstract attribute and no association with an abstract navigable end, and inherits none that it does not define again.</description>
+  </rule>
+  <rule id="DWF_D_42" severity="Error" enabled="false">
+    <name>Related types respect package visibility</name>
+    <description>Checks that no class, collection or data type is associated with, or specializes, a type of a package that contains its own package.</description>
+  </rule>
+  <rule id="DWF_D_43" severity="Error" enabled="true">
+    <name>Direction of an exchange item element</name>
+    <description>Checks that the elements of an exchange item have a parameter direction when the exchange item is an operation, and have none for every other exchange mechanism.</description>
+  </rule>
+  <rule id="DWF_D_44" severity="Warning" enabled="true">
+    <name>Values of enumeration literals fit the domain type</name>
+    <description>Checks the values of the literals of an enumeration. With a domain type every literal has a value, all without a type or all of the domain type or a type that specializes it; without a domain type either no literal has a value or every literal has a numeric value.</description>
+  </rule>
+  <rule id="DWF_D_45" severity="Error" enabled="true">
+    <name>Association ends have a type</name>
+    <description>Checks that the ends of an association have a type, so that the association has a source and a target.</description>
+  </rule>
+  <rule id="DWF_D_46" severity="Warning" enabled="true">
+    <name>Association is in the right package</name>
+    <description>Checks where an association is stored: one that goes in one direction is where the class it starts from is, and one in both directions or without a direction is in the nearest element that holds the classes at both ends.</description>
+  </rule>
+  <rule id="DWF_D_47" severity="Warning" enabled="true">
+    <name>Super type is not final</name>
+    <description>Checks that a type does not specialize a type that is marked as final.</description>
+  </rule>
+  <rule id="DWF_D_48" severity="Error" enabled="true">
+    <name>Links in an opaque expression lead to elements</name>
+    <description>Checks that every link in the linked text of an opaque expression leads to an element of the model.</description>
+  </rule>
+  <rule id="DWF_D_49" severity="Error" enabled="true">
+    <name>Key part has a maximum multiplicity of one</name>
+    <description>Checks that a property or association end that is part of the key has the maximum multiplicity 1.</description>
+  </rule>
+  <rule id="DWF_D_50" severity="Error" enabled="false">
+    <name>Maximum multiplicity is a natural number</name>
+    <description>Checks that the maximum multiplicity of a property, an association end or an element of an exchange item is a whole number above zero. An abstract property is exempt.</description>
+  </rule>
+  <rule id="DWF_D_51" severity="Error" enabled="true">
+    <name>Minimum multiplicity is zero or a natural number</name>
+    <description>Checks that the minimum multiplicity of a property, an association end or an element of an exchange item is zero or a whole number above it. An abstract property is exempt.</description>
+  </rule>
+  <rule id="DWF_D_52" severity="Error" enabled="true">
+    <name>Type of the default and null value of a property</name>
+    <description>Checks that the default value and the null value of a property of a class have no type, the type of the property, or a type that the type of the property specializes.</description>
+  </rule>
+  <rule id="DWF_D_53" severity="Error" enabled="true">
+    <name>Property does not override an inherited one</name>
+    <description>Checks that a property or association end of a class does not have the name of a property of a class that its class specializes.</description>
+  </rule>
+  <rule id="DWF_D_54" severity="Error" enabled="false">
+    <name>Overriding property keeps or narrows the type</name>
+    <description>Checks that a property of a class that has the name of a property of a class that its class specializes, has the type of that property or a type that specializes it.</description>
+  </rule>
+  <rule id="DWF_D_55" severity="Error" enabled="false">
+    <name>Data packages have no dependency cycle while editing</name>
+    <description>Checks, while the model is edited, that the packages of data do not depend on each other in a cycle.</description>
+    <notSupported>Capella evaluates this rule only while a model is being edited, never in a validation run.</notSupported>
+  </rule>
+  <rule id="DWF_D_56" severity="Warning" enabled="true">
+    <name>Enumeration literal has its enumeration as type</name>
+    <description>Checks that a literal of an enumeration has that enumeration as its type.</description>
+  </rule>
+  <rule id="DWF_D_57" severity="Error" enabled="true">
+    <name>Literal is stored among the literals</name>
+    <description>Checks that a literal of an enumeration or of a boolean type is stored among the literals of that type, and not among its other data values.</description>
+  </rule>
+  <rule id="DWF_D_58" severity="Warning" enabled="true">
+    <name>Constraint is about the component, not its part</name>
+    <description>Checks, in a project where a component has a single part, that a constraint is not about a part or a link that deploys a part. The EPBS architecture is exempt.</description>
+  </rule>
+  <rule id="DWF_D_59" severity="Warning" enabled="true">
+    <name>Constraint is stored under the component</name>
+    <description>Checks where a constraint is stored. In a project where a component has a single part, a constraint under a part or a deployment link of a part is about such an element (the EPBS architecture is exempt); in a project that reuses components, a constraint under a deployment link of a part is first of all about that link.</description>
+  </rule>
+</rules>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/justification/epbs">
+  <rule id="TJ_EPBS_01" severity="Error" enabled="true">
+    <name>Physical architecture realized by the EPBS</name>
+    <description>Checks that every realization of a physical architecture comes from an EPBS architecture.</description>
+  </rule>
+  <rule id="TJ_EPBS_03" severity="Warning" enabled="true">
+    <name>Configuration item realizes a physical artifact</name>
+    <description>Checks that a configuration item without sub-items realizes at least one physical artifact.</description>
+  </rule>
+  <rule id="TJ_EPBS_04" severity="Error" enabled="true">
+    <name>EPBS realizes the physical architecture</name>
+    <description>Checks that an EPBS architecture has a realization of the physical architecture.</description>
+  </rule>
+</rules>

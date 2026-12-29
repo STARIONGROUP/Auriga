@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/well-formedness/state_machines">
+  <rule id="DWF_SM_01" severity="Error" enabled="true">
+    <name>One initial state in a state machine</name>
+    <description>Checks that the regions of a state machine hold at most one initial state together.</description>
+  </rule>
+  <rule id="DWF_SM_02" severity="Error" enabled="true">
+    <name>One transition out of an initial state</name>
+    <description>Checks that at most one transition leaves an initial state.</description>
+  </rule>
+  <rule id="DWF_SM_03" severity="Error" enabled="true">
+    <name>Referenced states are the involved states</name>
+    <description>Checks that the states a state or mode refers to are exactly the states that its regions involve.</description>
+  </rule>
+  <rule id="DWF_SM_04" severity="Error" enabled="true">
+    <name>One transition into a choice or fork</name>
+    <description>Checks that exactly one transition arrives at a choice and at a fork.</description>
+  </rule>
+  <rule id="DWF_SM_05" severity="Error" enabled="true">
+    <name>One transition out of a join</name>
+    <description>Checks that exactly one transition leaves a join.</description>
+  </rule>
+  <rule id="DWF_SM_06" severity="Error" enabled="true">
+    <name>No mode and state in one hierarchy</name>
+    <description>Checks that a state has no mode, and a mode no state, next to it in a region that involves it or directly inside it. It is the check Capella does when modes and states may not be mixed, which is its default.</description>
+  </rule>
+  <rule id="DWF_SM_07" severity="Warning" enabled="true">
+    <name>Join and fork between concurrent regions</name>
+    <description>Checks that the transitions that arrive at a join come from different regions of one state or mode, and that the transitions that leave a fork go to different regions of one state or mode.</description>
+  </rule>
+  <rule id="DWF_SM_08" severity="Warning" enabled="true">
+    <name>State activities allocated to the owning component</name>
+    <description>Checks that the entry, the do activity and the exit of a state or mode are functions allocated to the component that holds the state machine, or to a component inside it.</description>
+  </rule>
+  <rule id="DWF_SM_09" severity="Warning" enabled="true">
+    <name>Transition trigger that can be used</name>
+    <description>Checks that each trigger of a transition is an exchange item, an operation or an event of the same engineering level or of one before it, or a function or functional exchange allocated to the component that holds the state machine or to a component inside it.</description>
+  </rule>
+  <rule id="DWF_SM_10" severity="Warning" enabled="true">
+    <name>Transition within one region</name>
+    <description>Checks that the source and the target of a transition are not in two concurrent regions.</description>
+  </rule>
+  <rule id="DWF_SM_11" severity="Error" enabled="true">
+    <name>Transitions of an entry point</name>
+    <description>Checks that exactly one transition leaves an entry point and that at least one arrives at it.</description>
+  </rule>
+  <rule id="DWF_SM_12" severity="Error" enabled="true">
+    <name>Transitions of an exit point</name>
+    <description>Checks that exactly one transition arrives at an exit point and that at least one leaves it.</description>
+  </rule>
+  <rule id="DWF_SM_13" severity="Error" enabled="true">
+    <name>No transition out of a history state</name>
+    <description>Checks that no transition leaves a shallow or a deep history state.</description>
+  </rule>
+  <rule id="DWF_SM_14" severity="Warning" enabled="true">
+    <name>State activities available in the state</name>
+    <description>Checks that the entry, the do activity and the exit of a state or mode are functions that are available in that state or mode.</description>
+  </rule>
+  <rule id="DWF_SM_15" severity="Warning" enabled="true">
+    <name>No reuse between modes and states</name>
+    <description>Checks that a state does not reuse a mode and that a mode does not reuse a state. It is the check Capella does when modes and states may not be mixed, which is its default.</description>
+  </rule>
+  <rule id="DWF_SM_16" severity="Error" enabled="true">
+    <name>No modes and states in one state machine</name>
+    <description>Checks that the regions of a state machine do not hold both modes and states. It is the check Capella does when modes and states may not be mixed, which is its default.</description>
+  </rule>
+</rules>

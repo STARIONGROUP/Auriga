@@ -49,6 +49,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\Auriga.Reporting\Auriga.Reporting.csproj" />
+        <ProjectReference Include="..\Auriga.Validation\Auriga.Validation.csproj" />
     </ItemGroup>
 
     <ItemGroup>

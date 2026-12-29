@@ -18,6 +18,7 @@ namespace Auriga.Tools
     using Auriga.Reporting.Generators;
     using Auriga.Tools.Commands;
     using Auriga.Tools.Services;
+    using Auriga.Validation;
 
     using Autofac.Extensions.DependencyInjection;
 
@@ -122,6 +123,10 @@ namespace Auriga.Tools
                     services.AddSingleton(AnsiConsole.Console);
                     services.AddSingleton<IVersionChecker, VersionChecker>();
                     services.AddSingleton<IDiagramReportGenerator, DiagramReportGenerator>();
+
+                    // The scope is a service of its own, so that the host disposes it with what it built.
+                    services.AddSingleton(provider => ValidationBuilder.Create().WithLogger(provider.GetRequiredService<ILoggerFactory>()));
+                    services.AddSingleton(provider => provider.GetRequiredService<ValidationScope>().BuildModelValidator());
                 });
         }
 
@@ -132,7 +137,7 @@ namespace Auriga.Tools
         /// <returns>the root command</returns>
         private static RootCommand CreateCommandChain(IHost host)
         {
-            var root = new RootCommand("Auriga Tools — export the diagrams of an Eclipse Capella model");
+            var root = new RootCommand("Auriga Tools — export the diagrams of an Eclipse Capella model, and validate it");
 
             // The scope is awaited inside, not disposed around a returned Task: a non-async lambda
             // ends at the handler's first await, taking the scope — and the logger factory the
@@ -172,6 +177,40 @@ namespace Auriga.Tools
             });
 
             root.Add(list);
+
+            var validate = new ValidateCommand();
+
+            validate.SetAction(async (parseResult, cancellationToken) =>
+            {
+                ApplyLogLevel(parseResult);
+
+                using var scope = host.Services.CreateScope();
+
+                var handler = new ValidateCommand.Handler(
+                    scope.ServiceProvider.GetRequiredService<IModelValidator>(),
+                    scope.ServiceProvider.GetRequiredService<IVersionChecker>(),
+                    scope.ServiceProvider.GetRequiredService<IAnsiConsole>(),
+                    scope.ServiceProvider.GetRequiredService<ILoggerFactory>());
+
+                return await handler.InvokeAsync(parseResult, cancellationToken);
+            });
+
+            root.Add(validate);
+
+            var rules = new RulesCommand();
+
+            rules.SetAction(parseResult =>
+            {
+                using var scope = host.Services.CreateScope();
+
+                var handler = new RulesCommand.Handler(
+                    scope.ServiceProvider.GetRequiredService<IModelValidator>(),
+                    scope.ServiceProvider.GetRequiredService<IAnsiConsole>());
+
+                return handler.Invoke(parseResult);
+            });
+
+            root.Add(rules);
 
             return root;
         }

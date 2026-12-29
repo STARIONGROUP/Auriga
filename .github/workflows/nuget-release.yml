@@ -1,8 +1,8 @@
 name: Nuget-Release
 
 # Manual, versioned release of the Auriga NuGet packages, published under the mbse.Auriga prefix
-# (mbse.Auriga, mbse.Auriga.Xmi, mbse.Auriga.Extensions, mbse.Auriga.Reporting and the
-# mbse.Auriga.Tools dotnet tool), each with its .snupkg symbol package. A release publishes the
+# (mbse.Auriga, mbse.Auriga.Xmi, mbse.Auriga.Extensions, mbse.Auriga.Reporting,
+# mbse.Auriga.Validation and the mbse.Auriga.Tools dotnet tool), each with its .snupkg symbol package. A release publishes the
 # packages that CHANGELOG.md names under [Unreleased], each at the <Version> of its csproj; the
 # others stay at the version already on nuget.org. The first step checks this, and that the
 # release does not exist yet, before anything is committed, tagged or published; the release commit

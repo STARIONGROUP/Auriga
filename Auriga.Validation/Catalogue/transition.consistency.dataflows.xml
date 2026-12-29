@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/consistency/dataflows">
+  <rule id="TC_DF_01" severity="Warning" enabled="true">
+    <name>Component exchange ends follow the realized exchange</name>
+    <description>Checks that the ends of a component exchange that realizes a component exchange of the previous engineering level are consistent with the ends of that exchange: a component port at an end realizes the port at that end of the realized exchange, or is connected by a delegation to a port that does.</description>
+  </rule>
+  <rule id="TC_DF_02" severity="Warning" enabled="true">
+    <name>Function port in a realizing function</name>
+    <description>Checks that a function port that realizes a function port of the previous engineering level is in a function that realizes the function of that port, or inside such a function.</description>
+  </rule>
+  <rule id="TC_DF_03" severity="Warning" enabled="true">
+    <name>Functional chain involvement of a realizing function</name>
+    <description>Checks that a functional chain involvement that realizes an involvement of the previous engineering level involves a function that realizes the function of that involvement, or a function inside one.</description>
+  </rule>
+  <rule id="TC_DF_04" severity="Warning" enabled="true">
+    <name>Component exchange conveys exchange items of its level</name>
+    <description>Checks that a component exchange does not convey an exchange item of another engineering level when its own level has an exchange item that realizes it.</description>
+  </rule>
+  <rule id="TC_DF_05" severity="Warning" enabled="true">
+    <name>Functional exchange ports realize the realized ports</name>
+    <description>Checks that both ports of a functional exchange that realizes a functional exchange of the previous engineering level realize the ports of that exchange.</description>
+  </rule>
+  <rule id="TC_DF_06" severity="Warning" enabled="true">
+    <name>Functional exchange ends in realizing functions</name>
+    <description>Checks that both ends of a functional exchange that realizes a functional exchange of the previous engineering level are in a function, or inside a function, that realizes the function at that end of the realized exchange.</description>
+  </rule>
+  <rule id="TC_DF_07" severity="Warning" enabled="true">
+    <name>Functional exchange carries exchange items of its level</name>
+    <description>Checks that a functional exchange does not carry an exchange item of another engineering level when its own level has an exchange item that realizes it.</description>
+  </rule>
+  <rule id="TC_DF_08" severity="Warning" enabled="true">
+    <name>Function kind of a realizing function</name>
+    <description>Checks that a function has the same kind as the function of the previous engineering level that it realizes.</description>
+  </rule>
+  <rule id="TC_DF_09" severity="Warning" enabled="true">
+    <name>Condition only on route and select functions</name>
+    <description>Checks that a function has a condition only when it is of the kind route or select.</description>
+  </rule>
+  <rule id="TC_DF_10" severity="Warning" enabled="true">
+    <name>Function port realized</name>
+    <description>Checks that a function port is realized by a function port of the next engineering level.</description>
+  </rule>
+  <rule id="TC_DF_11" severity="Warning" enabled="true">
+    <name>Function port realizes the port of the realized function</name>
+    <description>Checks that a function port realizes every port of the same direction that carries one of its exchange items and is on a function that the function of the port realizes.</description>
+  </rule>
+  <rule id="TC_DF_12" severity="Warning" enabled="true">
+    <name>Function port realized by the port of the realizing function</name>
+    <description>Checks that a function port is realized by every port of the same direction that carries one of its exchange items and is on a function that realizes the function of the port.</description>
+  </rule>
+  <rule id="TC_DF_13" severity="Warning" enabled="true">
+    <name>Exchange items of a realized function port</name>
+    <description>Checks that every exchange item of a function port is also on each function port that realizes it, as the same item or as an exchange item that realizes it.</description>
+  </rule>
+  <rule id="TC_DF_14" severity="Warning" enabled="true">
+    <name>Functions of realized function ports</name>
+    <description>Checks that when a function port realizes another, the function of the first realizes the function of the second.</description>
+  </rule>
+  <rule id="TC_DF_15" severity="Error" enabled="true">
+    <name>Root function realization</name>
+    <description>Checks that the root function of an engineering level realizes a function of the previous level, and is realized only by functions of the next level.</description>
+  </rule>
+</rules>

@@ -33,8 +33,12 @@ namespace Auriga.Tools.Tests
             new[] { "--help" },
             new[] { "export", "--help" },
             new[] { "list", "--help" },
+            new[] { "validate", "--help" },
+            new[] { "rules", "--help" },
             new[] { "--version" },
         };
+
+        private static readonly string[] ListCoverageRules = { "rules", "--no-logo", "--category", "design/coverage" };
 
         private string model = string.Empty;
 
@@ -50,6 +54,19 @@ namespace Auriga.Tools.Tests
             var exitCode = await Program.Main(new[] { "list", this.model, "--no-logo", "--log-level", "Warning" });
 
             Assert.That(exitCode, Is.EqualTo(0));
+        }
+
+        [Test]
+        public async Task Verify_that_the_tool_validates_a_model_and_lists_the_rules()
+        {
+            var validated = await Program.Main(new[] { "validate", this.model, "--no-logo", "--log-level", "Warning", "--fail-on", "Never" });
+            var listed = await Program.Main(ListCoverageRules);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(validated, Is.EqualTo(0));
+                Assert.That(listed, Is.EqualTo(0));
+            });
         }
 
         [Test]

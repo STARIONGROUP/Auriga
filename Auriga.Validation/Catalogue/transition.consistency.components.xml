@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/consistency/components">
+  <rule id="TC_DC_01" severity="Warning" enabled="true">
+    <name>Port allocation follows the realized allocation</name>
+    <description>Checks that a port allocation between a component port and a function port which realizes a port allocation of the previous level stays in line with it: the function port is in a function that realizes the function of the port it realizes, and the component port, or a port delegated to it, realizes the component port of the previous level.</description>
+  </rule>
+  <rule id="TC_DC_02" severity="Error" enabled="true">
+    <name>Port realized by a port</name>
+    <description>Checks that every port realization that arrives at a port comes from a port.</description>
+  </rule>
+  <rule id="TC_DC_03" severity="Warning" enabled="true">
+    <name>Logical architecture realized by a physical architecture</name>
+    <description>Checks that every logical architecture realization that arrives at a logical architecture comes from a physical architecture.</description>
+  </rule>
+  <rule id="TC_DC_04" severity="Error" enabled="true">
+    <name>Configuration item realizes physical artifacts</name>
+    <description>Checks that every physical artifact realization of a configuration item realizes a physical component, a physical link or a physical port.</description>
+  </rule>
+  <rule id="TC_DC_05" severity="Warning" enabled="true">
+    <name>Component exchange ports realize the ports of the realized exchange</name>
+    <description>Checks that the two ports of a component exchange which realizes a component exchange of the previous level realize the two ports of that exchange.</description>
+  </rule>
+  <rule id="TC_DC_06" severity="Warning" enabled="true">
+    <name>Component port in a realizing component</name>
+    <description>Checks that a component port which realizes a component port of the previous level belongs to a component that realizes the component of that port, or to a component that is made of one.</description>
+  </rule>
+  <rule id="TC_DC_07" severity="Warning" enabled="true">
+    <name>Functional allocation follows the realized allocation</name>
+    <description>Checks that a functional allocation which realizes a functional allocation of the previous level allocates a function that realizes the function of that allocation, or a function inside one, to a component that realizes its component, or a component inside one.</description>
+  </rule>
+  <rule id="TC_DC_08" severity="Warning" enabled="true">
+    <name>Exchange allocation follows the realized allocation</name>
+    <description>Checks that an allocation of a functional exchange to a component exchange which realizes such an allocation of the previous level joins a component exchange and a functional exchange that realize the two exchanges of that allocation.</description>
+  </rule>
+  <rule id="TC_DC_09" severity="Warning" enabled="true">
+    <name>Physical component realizes a logical component</name>
+    <description>Checks that a physical component which is not an actor and is inside another physical component realizes at least one logical component.</description>
+  </rule>
+  <rule id="TC_DC_10" severity="Warning" enabled="true">
+    <name>Logical actor realizes a system actor</name>
+    <description>Checks that an actor of the logical architecture realizes at least one component of the system analysis.</description>
+  </rule>
+  <rule id="TC_DC_12" severity="Warning" enabled="true">
+    <name>Root logical component realizes the system</name>
+    <description>Checks that the root component of the logical architecture realizes at least one component of the system analysis.</description>
+  </rule>
+  <rule id="TC_DC_13" severity="Warning" enabled="true">
+    <name>Root physical component realizes the logical system</name>
+    <description>Checks that the root component of the physical architecture realizes at least one logical component.</description>
+  </rule>
+</rules>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/consistency/state_machines">
+  <rule id="TC_SM_01" severity="Warning" enabled="true">
+    <name>Transition ends realize the ends of the realized transition</name>
+    <description>Checks that the source and the target of a state transition which realizes a transition of the previous level realize the source and the target of that transition.</description>
+  </rule>
+  <rule id="TC_SM_02" severity="Error" enabled="true">
+    <name>One history state of a kind in a region</name>
+    <description>Checks that a region holds at most one deep history state and at most one shallow history state.</description>
+  </rule>
+</rules>

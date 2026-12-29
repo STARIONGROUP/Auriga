@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/consistency/compliance">
+  <rule id="withRealizationLinks" severity="Error" enabled="false">
+    <name>Black box replica left unchanged</name>
+    <description>Checks that a replica (RPL) that has to follow its collection (REC) as a black box is not changed, other than by adding realization links to its elements.</description>
+    <notSupported>Capella evaluates this rule only while a model is being edited, never in a validation run.</notSupported>
+  </rule>
+</rules>

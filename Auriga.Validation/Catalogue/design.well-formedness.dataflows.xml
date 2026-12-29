@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/well-formedness/dataflows">
+  <rule id="DWF_DF_01" severity="Error" enabled="true">
+    <name>Routing function with one input</name>
+    <description>Checks that a duplicate, select or split function has at most one incoming exchange and at most one input port.</description>
+  </rule>
+  <rule id="DWF_DF_02" severity="Error" enabled="true">
+    <name>Routing function with one output</name>
+    <description>Checks that a gather or route function has at most one outgoing exchange and at most one output port.</description>
+  </rule>
+  <rule id="DWF_DF_03" severity="Warning" enabled="true">
+    <name>Functional chain is valid</name>
+    <description>Checks that a functional chain has involvements, that each of them is valid, that the functional exchanges it involves, with those of the chains it refers to, connect all its functions, and that it contains no cycle.</description>
+  </rule>
+  <rule id="DWF_DF_04" severity="Warning" enabled="true">
+    <name>Involvement involves the right kind of element</name>
+    <description>Checks that a reference to a functional chain involves a functional chain, that an involvement link involves a functional exchange or a function, and that the involvement of a function involves a function.</description>
+  </rule>
+  <rule id="DWF_DF_05" severity="Warning" enabled="true">
+    <name>Functional chain available in the states of its functions</name>
+    <description>Checks that every state or mode in which a functional chain is available is one in which at least one of the functions it involves is available.</description>
+  </rule>
+  <rule id="DWF_DF_06" severity="Warning" enabled="false">
+    <name>Functional exchange stored in the common ancestor</name>
+    <description>Checks that a functional exchange is stored in the nearest function that contains both the function it leaves and the function it arrives at.</description>
+  </rule>
+  <rule id="DWF_DF_12" severity="Error" enabled="true">
+    <name>Routing function is a leaf</name>
+    <description>Checks that a duplicate, gather, route, select or split function has no sub-functions.</description>
+  </rule>
+  <rule id="DWF_DF_14" severity="Error" enabled="true">
+    <name>Involvement link carries exchange items of its exchange</name>
+    <description>Checks that the exchange items of an involvement link of a functional chain are exchange items of the functional exchange the link involves.</description>
+  </rule>
+  <rule id="DWF_DF_15" severity="Warning" enabled="true">
+    <name>Sequence link between connected functions</name>
+    <description>Checks that an involvement link exists between the involved functions just before a sequence link and those just after it, looking through control nodes.</description>
+  </rule>
+  <rule id="DWF_DF_16" severity="Warning" enabled="true">
+    <name>Sequence link with a condition</name>
+    <description>Checks that a sequence link has a condition, and that the condition is not empty.</description>
+  </rule>
+  <rule id="DWF_DF_17" severity="Warning" enabled="true">
+    <name>No sequence link between two control nodes</name>
+    <description>Checks that a sequence link does not go from a control node straight to another control node, without an involved function between them.</description>
+  </rule>
+  <rule id="DWF_DF_18" severity="Warning" enabled="true">
+    <name>Sequence link associated with involvement links</name>
+    <description>Checks that a sequence link is associated with an involvement link when one exists between the involved functions just before and just after it.</description>
+  </rule>
+  <rule id="DWF_DF_19" severity="Error" enabled="true">
+    <name>Sequence link consistent with its involvement links</name>
+    <description>Checks that every involvement link of a functional exchange that a sequence link is associated with goes from an involved function just before the sequence link to one just after it. A link in the opposite direction is reported by another rule.</description>
+  </rule>
+  <rule id="DWF_DF_20" severity="Error" enabled="true">
+    <name>Sequence link in the direction of its involvement links</name>
+    <description>Checks that no involvement link of a functional exchange that a sequence link is associated with goes in the opposite direction, from an involved function just after the sequence link to one just before it.</description>
+  </rule>
+  <rule id="DWF_DF_21" severity="Warning" enabled="true">
+    <name>Control node with enough sequence links</name>
+    <description>Checks that a control node has an incoming and an outgoing sequence link, and at least two of one of them.</description>
+  </rule>
+</rules>

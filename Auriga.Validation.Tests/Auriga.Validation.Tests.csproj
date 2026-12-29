@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <AssemblyName>Auriga.Validation.Tests</AssemblyName>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="NUnit" />
+        <PackageReference Include="NUnit3TestAdapter">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="coverlet.collector">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+        <PackageReference Include="coverlet.msbuild">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Auriga.Validation\Auriga.Validation.csproj" />
+        <ProjectReference Include="..\Auriga.Xmi\Auriga.Xmi.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The models that Capella validated, and what it found (Reference). -->
+        <None Include="..\TestData\fragmented-sysmodel\sysmodel.capella">
+            <Link>TestData\fragmented-sysmodel\sysmodel.capella</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Include="..\TestData\fragmented-sysmodel\fragments\*.capellafragment">
+            <Link>TestData\fragmented-sysmodel\fragments\%(Filename)%(Extension)</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Include="..\TestData\in-flight-entertainment-system\In-Flight Entertainment System.capella">
+            <Link>TestData\in-flight-entertainment-system\In-Flight Entertainment System.capella</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Include="..\TestData\hubble-space-telescope\HUBBLE Space Telescope.capella">
+            <Link>TestData\hubble-space-telescope\HUBBLE Space Telescope.capella</Link>
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Reference\**\*.tsv">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
+
+</Project>

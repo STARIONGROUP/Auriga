@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/justification/physical_architecture">
+  <rule id="TJ_PA_01" severity="Warning" enabled="true">
+    <name>Leaf logical component realized</name>
+    <description>Checks that a logical component that holds no parts is realized by at least one physical component.</description>
+  </rule>
+  <rule id="TJ_PA_02" severity="Warning" enabled="true">
+    <name>Logical component realized once</name>
+    <description>Checks that a logical component is realized by at most one physical component.</description>
+  </rule>
+  <rule id="TJ_PA_04" severity="Warning" enabled="true">
+    <name>Logical function realized</name>
+    <description>Checks that a logical function, other than a root function, is realized by at least one physical function.</description>
+  </rule>
+  <rule id="TJ_PA_06" severity="Warning" enabled="true">
+    <name>Logical interfaces of a physical component</name>
+    <description>Checks that a physical component uses, implements, provides or requires an interface of the logical architecture only when one of the logical components it realizes does so too. Applies when interfaces are not carried over with the components in a transition.</description>
+  </rule>
+  <rule id="TJ_PA_07" severity="Warning" enabled="true">
+    <name>Physical component uses physical interfaces</name>
+    <description>Checks that a physical component uses, implements, provides and requires only interfaces of the physical architecture. Applies when interfaces are carried over with the components in a transition.</description>
+  </rule>
+  <rule id="TJ_PA_09" severity="Warning" enabled="true">
+    <name>Physical artifact realized</name>
+    <description>Checks that a physical component, physical link or physical port that is directly inside a physical component is realized by at least one configuration item.</description>
+  </rule>
+  <rule id="TJ_PA_10" severity="Warning" enabled="true">
+    <name>Physical actor realizes a logical actor</name>
+    <description>Checks that a physical actor realizes at least one logical component.</description>
+  </rule>
+  <rule id="TJ_PA_11" severity="Warning" enabled="true">
+    <name>Logical interface realized</name>
+    <description>Checks that an interface of the logical architecture is realized by an interface of the physical architecture. Applies when interfaces are carried over with the components in a transition.</description>
+  </rule>
+  <rule id="TJ_PA_12" severity="Error" enabled="true">
+    <name>Physical architecture realizes the logical architecture</name>
+    <description>Checks that a physical architecture has a realization of the logical architecture.</description>
+  </rule>
+</rules>

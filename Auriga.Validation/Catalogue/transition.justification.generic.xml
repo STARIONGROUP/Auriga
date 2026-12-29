@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/justification/generic">
+  <rule id="TJ_G_01" severity="Warning" enabled="true">
+    <name>Component port realized</name>
+    <description>Checks that a component port outside the physical architecture is realized by at least one component port.</description>
+  </rule>
+  <rule id="TJ_G_02" severity="Warning" enabled="true">
+    <name>Component exchange realized</name>
+    <description>Checks that a component exchange outside the physical architecture is realized by at least one component exchange.</description>
+  </rule>
+  <rule id="TJ_G_03" severity="Warning" enabled="true">
+    <name>Functional exchange realized</name>
+    <description>Checks that a functional exchange outside the physical architecture is realized by at least one functional exchange.</description>
+  </rule>
+  <rule id="TJ_G_04" severity="Warning" enabled="true">
+    <name>Functional exchange comes from the previous level</name>
+    <description>Checks that a functional exchange between two functions that realize something has traces to exchanges of the previous engineering level that connect what those two functions realize. The operational analysis is left out.</description>
+  </rule>
+  <rule id="TJ_G_05" severity="Warning" enabled="false">
+    <name>Realized element has the same name</name>
+    <description>Checks that an element has the same name as the element of a previous engineering level it realizes. Root functions and components at the top of an architecture are left out.</description>
+  </rule>
+</rules>

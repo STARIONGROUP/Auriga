@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/consistency/interfaces">
+  <rule id="TC_I_01" severity="Warning" enabled="true">
+    <name>Exchange item keeps the realized exchange mechanism</name>
+    <description>Checks that an exchange item that realizes an exchange item of the previous engineering level has the exchange mechanism of that exchange item, when that one states its mechanism.</description>
+  </rule>
+  <rule id="TC_I_02" severity="Warning" enabled="true">
+    <name>Exchange item element has a type of its level</name>
+    <description>Checks that an element of an exchange item does not have a type of another engineering level when its own level has a type that realizes it.</description>
+  </rule>
+  <rule id="TC_I_03" severity="Warning" enabled="true">
+    <name>Interface allocates exchange items of its level</name>
+    <description>Checks that an interface does not allocate an exchange item of another engineering level when its own level has an exchange item that realizes it.</description>
+  </rule>
+  <rule id="TC_I_04" severity="Warning" enabled="true">
+    <name>Communication link keeps the realized kind and protocol</name>
+    <description>Checks that a communication link that realizes a communication link of the previous engineering level has the kind and the protocol of that link, where that one states them.</description>
+  </rule>
+  <rule id="TC_I_05" severity="Warning" enabled="true">
+    <name>Communication link names an exchange item of its level</name>
+    <description>Checks that a communication link of a component does not name an exchange item of another engineering level when its own level has an exchange item that realizes it.</description>
+  </rule>
+  <rule id="TC_I_06" severity="Warning" enabled="true">
+    <name>Exchange mechanism stated for the physical architecture</name>
+    <description>Checks that an exchange item states its exchange mechanism when it is in a physical architecture, or when an element of a physical architecture refers to it.</description>
+  </rule>
+  <rule id="TC_I_07" severity="Error" enabled="false">
+    <name>Exchange mechanism stated in the operational analysis</name>
+    <description>Checks that every exchange item of an operational analysis states its exchange mechanism.</description>
+  </rule>
+  <rule id="TC_I_08" severity="Error" enabled="false">
+    <name>Exchange mechanism stated in the system analysis</name>
+    <description>Checks that every exchange item of a system analysis states its exchange mechanism.</description>
+  </rule>
+  <rule id="TC_I_09" severity="Error" enabled="false">
+    <name>Exchange mechanism stated in the logical architecture</name>
+    <description>Checks that every exchange item of a logical architecture states its exchange mechanism.</description>
+  </rule>
+  <rule id="TC_I_10" severity="Error" enabled="false">
+    <name>Exchange mechanism stated in the EPBS architecture</name>
+    <description>Checks that every exchange item of an EPBS architecture states its exchange mechanism.</description>
+  </rule>
+  <rule id="TC_I_11" severity="Warning" enabled="true">
+    <name>Inherited exchange mechanism</name>
+    <description>Checks that an exchange item has the same exchange mechanism as each exchange item it inherits from.</description>
+  </rule>
+  <rule id="TC_I_12" severity="Warning" enabled="true">
+    <name>Element type follows the inherited element type</name>
+    <description>Checks, for an exchange item that inherits from one other exchange item, each with a single element, that the type of its element is the type of the element of the inherited exchange item or inherits from it, and that neither of the two types is missing.</description>
+  </rule>
+  <rule id="TC_I_13" severity="Warning" enabled="true">
+    <name>Element present on both sides of an inheritance</name>
+    <description>Checks, for an exchange item that inherits from one other exchange item, that when one of the two has a single element the other has one as well.</description>
+  </rule>
+</rules>

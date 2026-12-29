@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/justification/logical_architecture">
+  <rule id="TJ_LA_03" severity="Warning" enabled="true">
+    <name>System function realized</name>
+    <description>Checks that a system function, other than a root function, is realized by at least one logical function.</description>
+  </rule>
+  <rule id="TJ_LA_05" severity="Error" enabled="true">
+    <name>System analysis realized by the logical architecture</name>
+    <description>Checks that every realization of a system analysis comes from a logical architecture.</description>
+  </rule>
+  <rule id="TJ_LA_06" severity="Warning" enabled="true">
+    <name>System component realized</name>
+    <description>Checks that a component of the system analysis is realized by at least one logical component.</description>
+  </rule>
+  <rule id="TJ_LA_07" severity="Error" enabled="true">
+    <name>Logical architecture realizes the system analysis</name>
+    <description>Checks that a logical architecture has a realization of the system analysis.</description>
+  </rule>
+</rules>

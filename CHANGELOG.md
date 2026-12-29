@@ -77,10 +77,17 @@ that ship no package, so they are not recorded here.
 - [ADD] IXmiElementAsyncReader, which the element readers implement to read an element asynchronously, and methods of XmiElementReader to do so, such as ReadElementTextAsync and MoveToNextChildElementAsync
 - [ADD] IXmiReaderFactory and XmiReaderFactory, which create a new reader or loader for each model. A reader reads one model at a time, so use a factory to read several models at the same time, for example in a web application
 - [CHG] a reader or loader that is asked to read a model while it is still reading another one throws an InvalidOperationException. Before, the two models were mixed up
+- [ADD] the XmlException of a document that is not well-formed XML names that document in its SourceUri
 
 ### mbse.Auriga.Extensions
 
 - [FIX] LayoutDirectionProvider reads and writes topToBottom and bottomToTop, the values Sirius uses for the direction of a CompositeLayout. It expected and wrote TopToBottom and BottomToTop
+- [ADD] ModelIndex, made with ModelIndex.Create from a project or from the roots of a model, answers what one element cannot: the elements of a type, and the elements that refer to an element. The queries below that need the whole model take it as an IModelIndex. Make a new one after the model is changed
+- [ADD] a query for each derived feature of the metamodel, except those of the add-ons Mass and Cybersecurity, such as QueryAllocatedFunctions, QueryIncomingTraces and QueryContainedParts. The property itself, such as AllocatedFunctions, is always empty
+- [ADD] queries for the engineering level of an element and the levels around it, for libraries, and for components, parts, functions, functional chains, exchanges, physical links and paths, interfaces, capabilities, scenarios, states and the data model
+- [ADD] ReferenceEnd, and queries such as QueryEnd, QueryEnds and LeadsToUnloaded, tell a reference that is not set from a reference to an element in a file that is not loaded, such as a library, and give the class the file names for that element
+- [ADD] ElementPath, the path of an element in its model for a message, such as /Project/System Analysis/Function
+- [FIX] QuerySourceFunction and QueryTargetFunction give the operational activity at the end of an exchange between activities; they gave the activity that contains it, or null
 
 ### mbse.Auriga.Reporting
 
@@ -142,8 +149,17 @@ that ship no package, so they are not recorded here.
 - [ADD] an overload of IDiagramBuilder.BuildAll with a CancellationToken, which stops between two representations. An existing implementation of the interface does not have to add it, but then the token is only checked before the building starts
 - [FIX] IRasterExporter.ExportToFile no longer leaves an empty file when a diagram cannot be drawn
 
+### mbse.Auriga.Validation
+
+- [ADD] a new package that checks a Capella model against the design rules of Capella, without Capella: IModelValidator.Validate gives for each broken rule its identifier, severity, the element and what is wrong with it. The rules have the identifiers, severities and defaults of Capella. The diagram files are validated together with the model when their roots are given to Validate next to the project: I_44 then also reports the attributes in those files that the metamodel does not know
+- [ADD] ValidationSettings switches rules and categories on and off, changes the severity of a rule, and holds the preferences of Capella that some rules read
+- [ADD] IRuleCatalogue lists every rule of Capella with its name, description, category and severity, and says for a rule that is not supported why not
+- [ADD] rules of your own: a RuleChecker with methods that carry the Rule attribute, added with ValidationBuilder.AddRule and AddRuleChecker
+
 ### mbse.Auriga.Tools
 
+- [ADD] validate checks a model against the design rules of Capella and ends with exit code 1 when it finds an error. It shows the number of results of each rule, every result with --details, and writes them to a JSON or CSV file with --output; --enable and --disable switch rules and categories, --min-severity leaves lower results out of what is shown and written, and --fail-on sets what makes the exit code 1. --diagrams reads the diagram files as well and validates them with the model, which is off by default; the model is then not validated when its .aird file cannot be read, and is validated without diagrams, with a warning, when it has none. It says so when references in the model point to elements that were not found, since the results can then be incomplete
+- [ADD] rules lists the rules that validate checks, with their severity, default and category
 - [ADD] export and list take a .zip archive of a Capella project, with its fragments, library projects and .aird, and read it without extracting it. The main model is looked for from the archive's root; --entry names the .aird, or the project folder that holds it, inside the archive instead. An archive that is not a zip, or holds an entry outside the archive, is reported as a problem
 - [FIX] export and list report a model that breaks a rule, or that nests its elements too deep, as a problem with the model
 - [CHG] export and list report a model with an invalid value, or a Capella model file with two elements that have the same ID, as a problem with the model. Such a model was exported before, with a value or a reference that differs from the file

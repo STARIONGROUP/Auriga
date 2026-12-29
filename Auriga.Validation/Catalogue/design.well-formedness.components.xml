@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/well-formedness/components">
+  <rule id="DWF_DC_01" severity="Error" enabled="true">
+    <name>No cycle in the parts of a component</name>
+    <description>Checks that the parts below a component are not typed by the component itself or by a component on the way down to them, which would make a component contain itself.</description>
+  </rule>
+  <rule id="DWF_DC_02" severity="Error" enabled="true">
+    <name>Role allocated by an entity</name>
+    <description>Checks that every allocation of a role comes from an entity.</description>
+  </rule>
+  <rule id="DWF_DC_03" severity="Warning" enabled="true">
+    <name>Physical path is a valid chain</name>
+    <description>Checks that a physical path involves something, that each of its involvements is valid, that its parts and physical links make one connected chain, that it has a start, and that it has no cycle.</description>
+  </rule>
+  <rule id="DWF_DC_04" severity="Error" enabled="true">
+    <name>Physical component deployed once</name>
+    <description>Checks that a physical component is deployed once at most, over all the parts that stand for it. Capella skips this rule when its setting that allows multiple deployment is on; Auriga always checks it.</description>
+  </rule>
+  <rule id="DWF_DC_05" severity="Warning" enabled="true">
+    <name>Part typed by a component it can reach</name>
+    <description>Checks that the component that types a part can be reached from where the part is: it is defined in the architecture or in a component around the part, and it does not contain the part. In the operational analysis every other entity can be reached. A component of a library the model refers to can be reached when the library defines it at the engineering level of the part, or in an architecture that this level of the library realizes.</description>
+  </rule>
+  <rule id="DWF_DC_06" severity="Error" enabled="true">
+    <name>Parts of the level of their component</name>
+    <description>Checks that the parts of a component are typed by components of the same engineering level as the component itself.</description>
+  </rule>
+  <rule id="DWF_DC_07" severity="Warning" enabled="true">
+    <name>Part not typed by an abstract component</name>
+    <description>Checks that a part is not typed by a component that is abstract.</description>
+  </rule>
+  <rule id="DWF_DC_08" severity="Error" enabled="true">
+    <name>Part has a type</name>
+    <description>Checks that a part has a type.</description>
+  </rule>
+  <rule id="DWF_DC_09" severity="Error" enabled="true">
+    <name>Component allocates leaf functions of its level</name>
+    <description>Checks that the functions a component allocates have no functions below them and are of the same engineering level as the component.</description>
+  </rule>
+  <rule id="DWF_DC_11" severity="Error" enabled="true">
+    <name>Function allocated at its own level</name>
+    <description>Checks that a function of the system analysis, the logical architecture or the physical architecture is allocated by components of that same engineering level only.</description>
+  </rule>
+  <rule id="DWF_DC_12" severity="Error" enabled="true">
+    <name>Function allocated once</name>
+    <description>Checks that a function is allocated to one component at most, actors included.</description>
+  </rule>
+  <rule id="DWF_DC_13" severity="Error" enabled="true">
+    <name>Functional exchanges of the level of their component exchange</name>
+    <description>Checks that the functional exchanges a component exchange allocates are in the same architecture as the component exchange.</description>
+  </rule>
+  <rule id="DWF_DC_14" severity="Error" enabled="true">
+    <name>Component port allocates ports of its functions</name>
+    <description>Checks that a component port allocates function ports only, and that the function of such a port is allocated to the component of the component port, to a component below it, or to a component deployed on it.</description>
+  </rule>
+  <rule id="DWF_DC_15" severity="Error" enabled="true">
+    <name>Only leaf functions allocated</name>
+    <description>Checks that a function that is allocated to a component has no functions below it.</description>
+  </rule>
+  <rule id="DWF_DC_16" severity="Warning" enabled="false">
+    <name>Component exchange keeps the encapsulation</name>
+    <description>Checks that a component exchange of the logical or physical architecture does not connect a component directly with one outside the component that contains it, unless its ports are delegated up to ports that an exchange between the surrounding components connects. Delegations and projects that reuse components are not checked.</description>
+  </rule>
+  <rule id="DWF_DC_17" severity="Error" enabled="true">
+    <name>Component does not specialize itself</name>
+    <description>Checks that a component is not its own generalization.</description>
+  </rule>
+  <rule id="DWF_DC_18" severity="Warning" enabled="false">
+    <name>Component exchange in the common ancestor of its ends</name>
+    <description>Checks that a component exchange is held by the component or the package where its source and its target meet.</description>
+  </rule>
+  <rule id="DWF_DC_19" severity="Warning" enabled="false">
+    <name>Physical link in the common ancestor of its ends</name>
+    <description>Checks that a physical link is held by the component or the package where its source and its target meet.</description>
+  </rule>
+  <rule id="DWF_DC_20" severity="Error" enabled="true">
+    <name>Node allocates no function</name>
+    <description>Checks that a physical component that is a node, and not an actor, allocates no function.</description>
+  </rule>
+  <rule id="DWF_DC_21" severity="Error" enabled="true">
+    <name>What a physical component contains and deploys</name>
+    <description>Checks that a node contains no behaviour component unless it deploys it, and that a behaviour component neither contains nor deploys a node.</description>
+  </rule>
+  <rule id="DWF_DC_22" severity="Error" enabled="true">
+    <name>Where a physical component is contained and deployed</name>
+    <description>Checks that a node is neither deployed on nor contained in a behaviour component, and that a behaviour component is not contained in a node other than the system.</description>
+  </rule>
+  <rule id="DWF_DC_24" severity="Warning" enabled="true">
+    <name>What a step of a physical path involves</name>
+    <description>Checks that a step of a physical path involves a part or a physical link, and that a step that refers to another path involves a physical path.</description>
+  </rule>
+  <rule id="DWF_DC_26" severity="Error" enabled="true">
+    <name>Root physical component has no physical port</name>
+    <description>Checks that the root physical component has no physical port.</description>
+  </rule>
+  <rule id="DWF_DC_27" severity="Error" enabled="false">
+    <name>Functional exchange carried by one component exchange</name>
+    <description>Checks that one component exchange at most carries a functional exchange.</description>
+  </rule>
+  <rule id="DWF_DC_28" severity="Error" enabled="true">
+    <name>Delegation in its place</name>
+    <description>Checks that a component exchange that is a delegation has a source and a target, and that it goes from a component to something directly inside it or deployed on it.</description>
+  </rule>
+  <rule id="DWF_DC_29" severity="Warning" enabled="false">
+    <name>Functional exchanges fit the ports of the component exchange</name>
+    <description>Checks that each functional exchange a component exchange carries goes between functions of the components at its ends, in a direction that the orientations of its ports allow.</description>
+  </rule>
+  <rule id="DWF_DC_30" severity="Error" enabled="true">
+    <name>No physical port on a behaviour component</name>
+    <description>Checks that a physical port is not held by a physical component that is a behaviour component.</description>
+  </rule>
+  <rule id="DWF_DC_31" severity="Error" enabled="true">
+    <name>No component port on a node</name>
+    <description>Checks that a component port is not held by a physical component that is a node, unless that node is an actor.</description>
+  </rule>
+  <rule id="DWF_DC_32" severity="Error" enabled="true">
+    <name>No component exchange at a node</name>
+    <description>Checks that neither the source nor the target of a component exchange is a physical component that is a node, unless that node is an actor.</description>
+  </rule>
+  <rule id="DWF_DC_33" severity="Warning" enabled="true">
+    <name>Physical path carries exchanges between its ends</name>
+    <description>Checks that each component exchange a physical path carries is an exchange between the components at the two ends of the path, or between components inside them or deployed on them.</description>
+  </rule>
+  <rule id="DWF_DC_34" severity="Warning" enabled="true">
+    <name>Physical component has a nature</name>
+    <description>Checks that a physical component other than the root physical component is a node or a behaviour component. An actor without a nature is reported as well.</description>
+  </rule>
+  <rule id="DWF_DC_35" severity="Warning" enabled="true">
+    <name>Function available in a mode or state of its functional chains</name>
+    <description>Checks that a function is available in at least one of the modes and states in which the functional chains it takes part in are available.</description>
+  </rule>
+  <rule id="DWF_DC_36" severity="Error" enabled="true">
+    <name>Actor or human component is not decomposed</name>
+    <description>Checks that an operational actor, and at the other levels a component that is human, holds no component, no part and no package of components.</description>
+  </rule>
+  <rule id="DWF_DC_37" severity="Error" enabled="true">
+    <name>System is not decomposed in the system analysis</name>
+    <description>Checks that the system of the system analysis defines no component below itself and holds no part.</description>
+  </rule>
+  <rule id="DWF_DC_38" severity="Error" enabled="true">
+    <name>One root component in an architecture</name>
+    <description>Checks that the package of components of an architecture holds exactly one component that is not an actor. An architecture whose package of components is missing or empty is not reported.</description>
+  </rule>
+  <rule id="DWF_DC_39" severity="Error" enabled="true">
+    <name>Root physical component has no nature</name>
+    <description>Checks that the root physical component is neither a node nor a behaviour component.</description>
+  </rule>
+  <rule id="DWF_DC_40" severity="Warning" enabled="true">
+    <name>Operational entity is not human</name>
+    <description>Checks that an operational entity that is not an actor is not human.</description>
+  </rule>
+  <rule id="DWF_DC_41" severity="Warning" enabled="true">
+    <name>Operational actor is human</name>
+    <description>Checks that an operational actor is human.</description>
+  </rule>
+  <rule id="DWF_DC_42" severity="Error" enabled="true">
+    <name>Component has a part</name>
+    <description>Checks that at least one part has the component as its type.</description>
+  </rule>
+  <rule id="DWF_DC_43" severity="Warning" enabled="true">
+    <name>Component exchange has a kind</name>
+    <description>Checks that a component exchange is a flow, an assembly or a delegation. The communication means of the operational analysis are not checked.</description>
+  </rule>
+  <rule id="DWF_DC_44" severity="Warning" enabled="true">
+    <name>Physical component not contained and deployed in the same component</name>
+    <description>Checks that a node or a behaviour component that is not an actor is not deployed on the physical component that contains it.</description>
+  </rule>
+  <rule id="DWF_DC_45" severity="Error" enabled="true">
+    <name>Component exchange carried by one physical link</name>
+    <description>Checks that one physical link or physical path at most carries a component exchange.</description>
+  </rule>
+</rules>

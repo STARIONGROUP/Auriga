@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/justification/system_analysis">
+  <rule id="TJ_SA_01" severity="Warning" enabled="true">
+    <name>Operational activity realized</name>
+    <description>Checks that an operational activity, other than a root activity, is realized by at least one system function.</description>
+  </rule>
+  <rule id="TJ_SA_02" severity="Warning" enabled="true">
+    <name>System component realizes an entity</name>
+    <description>Checks that a component of the system analysis, other than the system, realizes at least one operational entity.</description>
+  </rule>
+  <rule id="TJ_SA_03" severity="Warning" enabled="true">
+    <name>Entity realized</name>
+    <description>Checks that an operational entity is realized by at least one component of the system analysis.</description>
+  </rule>
+  <rule id="TJ_SA_04" severity="Error" enabled="true">
+    <name>System analysis realizes the operational analysis</name>
+    <description>Checks that a system analysis has a realization of the operational analysis.</description>
+  </rule>
+</rules>

@@ -52,5 +52,22 @@ namespace Auriga.Extensions.Tests
                 Assert.That(() => exchange.QueryTargetFunction(), Throws.ArgumentNullException);
             });
         }
+
+        [Test]
+        public void Verify_that_the_end_of_an_exchange_between_activities_is_the_activity_itself()
+        {
+            var parent = new Auriga.Model.Oa.OperationalActivity { Id = "parent" };
+            var source = new Auriga.Model.Oa.OperationalActivity { Id = "source" };
+            var target = new Auriga.Model.Oa.OperationalActivity { Id = "target" };
+            parent.OwnedFunctions.Add(source);
+            parent.OwnedFunctions.Add(target);
+            var exchange = new Auriga.Model.Fa.FunctionalExchange { Id = "exchange", Source = source, Target = target };
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(exchange.QuerySourceFunction(), Is.SameAs(source));
+                Assert.That(exchange.QueryTargetFunction(), Is.SameAs(target));
+            });
+        }
     }
 }

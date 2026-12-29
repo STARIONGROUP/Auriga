@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/well-formedness/use_cases">
+  <rule id="DWF_UC_01" severity="Error" enabled="true">
+    <name>Capability realization in a design level</name>
+    <description>Checks that a capability realization is in the logical architecture, the physical architecture or the EPBS, and not in the operational analysis or the system analysis.</description>
+  </rule>
+  <rule id="DWF_UC_02" severity="Warning" enabled="true">
+    <name>Capability realized at the next level</name>
+    <description>Checks that a capability is realized by a capability of the next engineering level: an operational capability by a capability, a capability or capability realization by a capability realization. A capability of the EPBS needs none.</description>
+  </rule>
+</rules>

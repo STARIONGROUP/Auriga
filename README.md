@@ -14,24 +14,30 @@ XMI readers for Capella semantic files (`.capella` / `.melodymodeller`) and Siri
 
 ## Auriga.Extensions
 
-LINQ-style query extensions over the object graph — containment navigation, component/function allocation, ports, exchanges, and cross-layer realization. See [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions).
+LINQ-style query extensions over the object graph — containment navigation, component/function allocation, ports, exchanges, and cross-layer realization. With a `ModelIndex` of the model they also give the derived features of the metamodel, such as the traces that arrive at an element, whose properties are always empty. See [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions).
 
 ## Auriga.Reporting
 
 Renders a model's diagrams and tables to SVG, PNG/JPEG and Excel, over an intermediate `Diagram` model whose layout comes from the persisted Sirius/GMF geometry — never computed. Rendering degrades rather than throws; enable `Debug` logging to see what an export couldn't resolve. See [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird).
 
+## Auriga.Validation
+
+Checks a model against the design rules of Capella, the ones behind *Validate Model* in Capella, without Capella: completeness, well-formedness, integrity, and the consistency and justification of the transitions between the engineering levels. Each result names the rule, its severity, the element and what is wrong with it. The rules have the identifiers, severities and defaults of Capella, and can be switched on and off one by one or by category; `IModelValidator.Catalogue` lists them, and says for the few that are not supported why not. The diagram files are validated together with the model when their roots, the elements without a container that the `.aird` loader returns, are given to `IModelValidator.Validate` next to the project.
+
 ## Auriga.Tools
 
-The `aurigatools` command-line application exports the diagrams of a Capella model without writing any code, published as a [dotnet tool](https://learn.microsoft.com/dotnet/core/tools/global-tools):
+The `aurigatools` command-line application exports the diagrams of a Capella model, and validates it, without writing any code, published as a [dotnet tool](https://learn.microsoft.com/dotnet/core/tools/global-tools):
 
 ```
 dotnet tool install --global mbse.Auriga.Tools
 
 aurigatools list "In-Flight Entertainment System.aird"
 aurigatools export "In-Flight Entertainment System.aird" -o out --format svg,png --scale 2
+aurigatools validate "In-Flight Entertainment System.capella" --details --output results.json
+aurigatools rules --category design/completeness
 ```
 
-`list` shows the representations a model holds; `export` writes them (`--format svg|png|jpeg|xlsx`, `--scale`/`--dpi`, `--name` to filter by wildcard). Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each zip also holds `THIRD-PARTY-NOTICES.txt`, the license notices of everything the executable bundles. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
+`list` shows the representations a model holds; `export` writes them (`--format svg|png|jpeg|xlsx`, `--scale`/`--dpi`, `--name` to filter by wildcard). `validate` checks the model against the design rules of Capella and ends with exit code 1 when it finds an error (`--enable`/`--disable` for rules and categories, `--min-severity`, `--fail-on`, `--details`, `--output` for a JSON or CSV file, `--diagrams` to read and validate the diagram files as well); `rules` lists the rules. Every release also attaches a standalone executable per platform (`aurigatools-<version>-win-x64.zip` etc.) — download, unzip, run, no .NET required. Each zip also holds `THIRD-PARTY-NOTICES.txt`, the license notices of everything the executable bundles. Each comes with a signed build provenance attestation, see [Build Provenance](#build-provenance-artifact-attestation).
 
 ## Auriga.CodeGenerator
 
@@ -46,6 +52,7 @@ dotnet add package mbse.Auriga
 dotnet add package mbse.Auriga.Xmi
 dotnet add package mbse.Auriga.Extensions
 dotnet add package mbse.Auriga.Reporting
+dotnet add package mbse.Auriga.Validation
 ```
 
 Load a Capella project, navigate the Arcadia layers, query it, and write it back:
@@ -144,6 +151,33 @@ var generator = new DiagramReportGenerator(
 generator.Generate(new FileInfo("In-Flight Entertainment System/In-Flight Entertainment System.aird"), new DirectoryInfo("out"));
 ```
 
+Check a model against the design rules of Capella:
+
+```csharp
+using System;
+
+using Auriga.Extensions;
+using Auriga.Validation;
+using Auriga.Xmi;
+
+using var validation = ValidationBuilder.Create();
+var validator = validation.BuildModelValidator();
+
+var project = CapellaProject.Load("In-Flight Entertainment System/In-Flight Entertainment System.capella");
+
+// The settings switch rules and categories on and off; without settings the defaults of Capella apply.
+var settings = new ValidationSettings();
+settings.DisabledCategories.Add("transition");
+settings.EnabledRules.Add("DWF_D_32");
+
+var report = validator.Validate(project.Project!, settings);
+
+foreach (var result in report.Results)
+{
+    Console.WriteLine($"{result.Severity} {result.Rule.Id} {result.Message} ({ElementPath.Of(result.Element)})");
+}
+```
+
 See [Sirius `.aird` Diagrams](https://github.com/STARIONGROUP/Auriga/wiki/Aird), [ContainerList Design](https://github.com/STARIONGROUP/Auriga/wiki/Containment-List), [Query Extension Methods](https://github.com/STARIONGROUP/Auriga/wiki/Query-Extensions)
 and [XMI Writer](https://github.com/STARIONGROUP/Auriga/wiki/Xmi-Writer) for these APIs in depth.
 
@@ -184,6 +218,7 @@ The packages are available on NuGet under the `mbse.Auriga` prefix; the assembly
   - `mbse.Auriga.Xmi` — the `.capella` / `.melodymodeller` / `.aird` readers and writers
   - `mbse.Auriga.Extensions` — query extension methods
   - `mbse.Auriga.Reporting` — the intermediate diagram model built from the persisted `.aird` layout, with SVG, PNG/JPEG and Excel exports
+  - `mbse.Auriga.Validation` — the design rules of Capella, checked on a model that was read
   - `mbse.Auriga.Tools` — the `aurigatools` command-line application, installed with `dotnet tool install -g mbse.Auriga.Tools`
 
 # Build Status

@@ -6,7 +6,7 @@ Security fixes are made on the `development` branch and released as a new versio
 
 | Product | Supported |
 |---------|-----------|
-| The Auriga NuGet packages (`mbse.Auriga`, `mbse.Auriga.Xmi`, `mbse.Auriga.Extensions`, `mbse.Auriga.Reporting` and the `mbse.Auriga.Tools` dotnet tool) and the standalone `aurigatools` executables | the newest release |
+| The Auriga NuGet packages (`mbse.Auriga`, `mbse.Auriga.Xmi`, `mbse.Auriga.Extensions`, `mbse.Auriga.Reporting`, `mbse.Auriga.Validation` and the `mbse.Auriga.Tools` dotnet tool) and the standalone `aurigatools` executables | the newest release |
 
 ## Reporting a vulnerability
 

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/coverage">
+  <rule id="DCOV_01" severity="Warning" enabled="true">
+    <name>Interface used by a component</name>
+    <description>Checks that an interface is used or implemented by at least one component, or required by a component port.</description>
+  </rule>
+  <rule id="DCOV_02" severity="Warning" enabled="true">
+    <name>Capability exploited by a mission</name>
+    <description>Checks that a capability is exploited by a mission: itself, through a capability that includes it, or through a capability it specializes.</description>
+  </rule>
+  <rule id="DCOV_03" severity="Error" enabled="true">
+    <name>Mission exploits a capability</name>
+    <description>Checks that a mission exploits at least one capability.</description>
+  </rule>
+  <rule id="DCOV_04" severity="Warning" enabled="true">
+    <name>Mission involves an actor</name>
+    <description>Checks that a mission involves at least one actor.</description>
+  </rule>
+  <rule id="DCOV_05" severity="Warning" enabled="true">
+    <name>Mission involves the components of its capabilities</name>
+    <description>Checks that a mission involves every component, other than the system, that is involved in a capability the mission exploits.</description>
+  </rule>
+  <rule id="DCOV_06" severity="Warning" enabled="true">
+    <name>Component involved in a capability</name>
+    <description>Checks that a component of the system analysis, other than the system, is involved in at least one capability.</description>
+  </rule>
+  <rule id="DCOV_07" severity="Warning" enabled="true">
+    <name>Capability involves an actor</name>
+    <description>Checks that a capability involves at least one actor, itself or through a capability it specializes.</description>
+  </rule>
+  <rule id="DCOV_08" severity="Warning" enabled="true">
+    <name>Component in a scenario of its capabilities</name>
+    <description>Checks that a component of the system analysis, other than the system, takes part in at least one scenario of each capability it is involved in.</description>
+  </rule>
+  <rule id="DCOV_09" severity="Warning" enabled="true">
+    <name>Component port connected</name>
+    <description>Checks that a component port has a component exchange, or provides or requires an interface.</description>
+  </rule>
+  <rule id="DCOV_10" severity="Warning" enabled="true">
+    <name>Function port with an exchange</name>
+    <description>Checks that a function input port has a functional exchange that arrives, and a function output port one that leaves.</description>
+  </rule>
+  <rule id="DCOV_11" severity="Warning" enabled="true">
+    <name>Physical port with a link</name>
+    <description>Checks that a physical port has at least one physical link.</description>
+  </rule>
+</rules>

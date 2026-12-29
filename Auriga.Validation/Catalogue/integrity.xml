@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="integrity">
+  <rule id="I_01" severity="Warning" enabled="false">
+    <name>Association with an empty name</name>
+    <description>Checks that the name of an association is not empty and is not the word 'null'. An association whose name is not set at all is not reported, as in Capella.</description>
+  </rule>
+  <rule id="I_02" severity="Warning" enabled="false">
+    <name>Name shared by kinds in a data package</name>
+    <description>Checks that a data package does not directly hold elements of different kinds with the same name, without regard to case. The rule I_19 replaces this one.</description>
+  </rule>
+  <rule id="I_03" severity="Error" enabled="true">
+    <name>Referenced libraries exist</name>
+    <description>Checks that every library the project refers to can be found.</description>
+  </rule>
+  <rule id="I_05" severity="Error" enabled="true">
+    <name>Component realization between the right levels</name>
+    <description>Checks that a component realization of a component other than the system has a target, and that it goes from a system component to an entity, from a logical component to a system component, or from a physical component to a logical component.</description>
+  </rule>
+  <rule id="I_07" severity="Warning" enabled="true">
+    <name>Diagrams with the same name</name>
+    <description>Checks that an element does not have two diagrams of the same kind with the same name.</description>
+    <notSupported>The rule is about the diagrams of an element, which are in the .aird file; the validation only has the model.</notSupported>
+  </rule>
+  <rule id="I_08" severity="Warning" enabled="false">
+    <name>Name shared in a container, per class</name>
+    <description>Checks that the elements of one class that an element directly holds have different names, without regard to case. Exchanges, physical links and associations are left out, and two exchange items only clash when their elements have the same types too. The rule I_19 replaces this one.</description>
+  </rule>
+  <rule id="I_09" severity="Warning" enabled="false">
+    <name>Exchanges with the same name between the same ends</name>
+    <description>Checks that an element does not directly hold two functional exchanges, two component exchanges or two physical links with the same name between the same ends.</description>
+  </rule>
+  <rule id="I_10" severity="Warning" enabled="false">
+    <name>Element without a name</name>
+    <description>Checks that an element has a name. Events, time lapses, associations and their ends, fragments of an interaction, allocations of exchange items and data values need none.</description>
+  </rule>
+  <rule id="I_12" severity="Error" enabled="true">
+    <name>Function realization between the right levels</name>
+    <description>Checks that a function realization that arrives at a function comes from a function of the next engineering level: a system function for an operational activity, a logical function for a system function, a physical function for a logical function.</description>
+  </rule>
+  <rule id="I_14" severity="Error" enabled="true">
+    <name>Functional exchange realized by a functional exchange</name>
+    <description>Checks that a functional exchange realization that arrives at a functional exchange comes from a functional exchange.</description>
+  </rule>
+  <rule id="I_15" severity="Error" enabled="true">
+    <name>Functional exchange allocated by a component exchange</name>
+    <description>Checks that an allocation of a functional exchange to a component exchange comes from a component exchange.</description>
+  </rule>
+  <rule id="I_16" severity="Error" enabled="true">
+    <name>Interface used or implemented once</name>
+    <description>Checks that a component does not use the same interface more than once and does not implement the same interface more than once.</description>
+  </rule>
+  <rule id="I_17" severity="Error" enabled="true">
+    <name>Part of the system in the component package</name>
+    <description>Checks that the component package of the system analysis, the logical, the physical and the EPBS architecture holds a part of the system of that architecture.</description>
+  </rule>
+  <rule id="I_19" severity="Error" enabled="true">
+    <name>Name shared in a container</name>
+    <description>Checks that the elements an element directly holds have different names, without regard to case. Elements of different classes may share a name, unless both are namespaces such as packages and functions. Exchanges, physical links, associations and data values are left out.</description>
+  </rule>
+  <rule id="I_20" severity="Warning" enabled="true">
+    <name>Port directions of a component exchange</name>
+    <description>Checks that a component exchange does not start at an input port or arrive at an output port, and that a delegation does not join an input port and an output port.</description>
+  </rule>
+  <rule id="I_21" severity="Error" enabled="true">
+    <name>Unique identifiers across files</name>
+    <description>Checks that two elements in different files of the model do not have the same identifier.</description>
+  </rule>
+  <rule id="I_22" severity="Warning" enabled="true">
+    <name>Link text in a description is up to date</name>
+    <description>Checks that the text of a link in a description, to an element or a diagram, is still the name of what it links to.</description>
+    <notSupported>The rule also covers the links to diagrams and the documentation of the diagrams, which are in the .aird file; the validation only has the model.</notSupported>
+  </rule>
+  <rule id="I_23" severity="Error" enabled="true">
+    <name>Link in a description leads somewhere</name>
+    <description>Checks that a link in a description leads to an element or a diagram that exists.</description>
+    <notSupported>A link can lead to a diagram, and whether that diagram exists can only be read from the .aird file; the validation only has the model.</notSupported>
+  </rule>
+  <rule id="I_24" severity="Error" enabled="true">
+    <name>Operational analysis realized by a system analysis</name>
+    <description>Checks that an operational analysis realization that arrives at an operational analysis comes from a system analysis.</description>
+  </rule>
+  <rule id="I_25" severity="Warning" enabled="true">
+    <name>Description is well-formed XML</name>
+    <description>Checks that the description of an element, which is rich text, is well-formed XML.</description>
+  </rule>
+  <rule id="I_26" severity="Error" enabled="true">
+    <name>Traces that say the same</name>
+    <description>Checks that no two traces of the same class go from the same element to the same element.</description>
+  </rule>
+  <rule id="I_27" severity="Warning" enabled="true">
+    <name>Link of a functional chain between two steps</name>
+    <description>Checks that a link of a functional chain has a step before it and a step after it.</description>
+  </rule>
+  <rule id="I_29" severity="Warning" enabled="true">
+    <name>Physical link in a path between two steps</name>
+    <description>Checks that a step of a physical path that involves a physical link has a step before it and a step after it.</description>
+  </rule>
+  <rule id="I_30" severity="Warning" enabled="true">
+    <name>Next steps in the same physical path</name>
+    <description>Checks that the steps that follow a step of a physical path are steps of the same path.</description>
+  </rule>
+  <rule id="I_31" severity="Warning" enabled="true">
+    <name>End of an exchange or link with a part</name>
+    <description>Checks that the end of a component exchange or a physical link names a part.</description>
+  </rule>
+  <rule id="I_32" severity="Warning" enabled="true">
+    <name>Ends only with reusable components</name>
+    <description>Checks that a project in which a component has one part only has no ends of component exchanges or physical links; those are for a project with reusable components.</description>
+  </rule>
+  <rule id="I_33" severity="Error" enabled="true">
+    <name>One part per component</name>
+    <description>Checks that a component is the type of at most one part when the project says that a component has one part only.</description>
+  </rule>
+  <rule id="I_34" severity="Error" enabled="false">
+    <name>References between models follow the libraries</name>
+    <description>Checks that an element refers to an element of another model only when its model has that model as a library, and that no cycle of references goes through more than one model.</description>
+  </rule>
+  <rule id="I_35" severity="Warning" enabled="false">
+    <name>Functional exchanges of a port have the same name</name>
+    <description>Checks that the functional exchanges that share a source port or a target port, directly or through other exchanges, have the same name.</description>
+  </rule>
+  <rule id="I_36" severity="Warning" enabled="true">
+    <name>Constraint is used</name>
+    <description>Checks that a constraint constrains an element, or is used as a guard, an expression, an exchange context or a condition.</description>
+  </rule>
+  <rule id="I_38" severity="Error" enabled="false">
+    <name>References allowed by the rules of Capella</name>
+    <description>Checks that each reference of an element leads to an element that Capella would offer for that reference.</description>
+    <notSupported>The elements that are allowed for a reference are defined by the business queries of Capella, the several hundred queries that fill the choice lists of its property editors; the validation does not have them.</notSupported>
+  </rule>
+  <rule id="I_39" severity="Error" enabled="true">
+    <name>Reference to another model needs a library</name>
+    <description>Checks, while the model is edited, that an element refers to an element of another model only when its model has that model as a library.</description>
+    <notSupported>Capella evaluates this rule only while a model is edited, never in a validation run.</notSupported>
+  </rule>
+  <rule id="I_40" severity="Error" enabled="true">
+    <name>Involvements that say the same</name>
+    <description>Checks that an element does not involve the same element through more than one involvement. The steps of a functional chain and of a physical path may repeat.</description>
+  </rule>
+  <rule id="I_41" severity="Warning" enabled="true">
+    <name>Specialized components are human or not alike</name>
+    <description>Checks that a system, logical or physical component that stands for a human specializes human components only, and that one that does not specializes none.</description>
+  </rule>
+  <rule id="I_42" severity="Warning" enabled="true">
+    <name>Realized components are human or not alike</name>
+    <description>Checks that a system, logical or physical component that stands for a human realizes human components only, and that one that does not realizes none.</description>
+  </rule>
+  <rule id="I_43" severity="Warning" enabled="true">
+    <name>No reference to a diagram file</name>
+    <description>Checks that an element of the model does not refer to an element of a file with diagrams.</description>
+  </rule>
+  <rule id="I_44" severity="Error" enabled="true">
+    <name>No unknown attributes in the files</name>
+    <description>Checks that the files of the model hold no attribute that the metamodel does not know. Such an attribute is not read when the model is opened. The files with the diagrams are looked at as well when they are given to the validator.</description>
+  </rule>
+  <rule id="I_45" severity="Error" enabled="true">
+    <name>Name is that of the type</name>
+    <description>Checks that a part has the name of its component when the project says that a component has one part only, and that the only instance of an exchange item has the name of that exchange item.</description>
+  </rule>
+  <rule id="I_46" severity="Error" enabled="false">
+    <name>Images of diagram elements exist</name>
+    <description>Checks that the image files used as the background of elements in the diagrams of an element can be found.</description>
+    <notSupported>The images are named in the diagrams, which are in the .aird file, and are files in the Eclipse workspace; the validation only has the model.</notSupported>
+  </rule>
+  <rule id="I_47" severity="Error" enabled="true">
+    <name>Images in rich text exist</name>
+    <description>Checks that the image files used in rich text, such as the description of an element or of a diagram, can be found.</description>
+    <notSupported>The images are files in the Eclipse workspace, and the descriptions of diagrams are in the .aird file; the validation only has the model.</notSupported>
+  </rule>
+</rules>

@@ -47,10 +47,10 @@ release body from the same section; the workflow commits, packs and publishes wh
 Anything written into the element by hand is overwritten at the next release, and it will not appear
 in the release notes — put it in `CHANGELOG.md` instead.
 
-The packable projects are `Auriga`, `Auriga.Xmi`, `Auriga.Extensions`, `Auriga.Reporting` and
-`Auriga.Tools`; they are the only ones that carry the element. They are published under the package
-IDs `mbse.Auriga`, `mbse.Auriga.Xmi`, `mbse.Auriga.Extensions`, `mbse.Auriga.Reporting` and
-`mbse.Auriga.Tools` (the `Auriga.` prefix is reserved on nuget.org by another publisher), and those
+The packable projects are `Auriga`, `Auriga.Xmi`, `Auriga.Extensions`, `Auriga.Reporting`,
+`Auriga.Validation` and `Auriga.Tools`; they are the only ones that carry the element. They are
+published under the package IDs `mbse.Auriga`, `mbse.Auriga.Xmi`, `mbse.Auriga.Extensions`,
+`mbse.Auriga.Reporting`, `mbse.Auriga.Validation` and `mbse.Auriga.Tools` (the `Auriga.` prefix is reserved on nuget.org by another publisher), and those
 package IDs are the only names a changelog subsection can carry.
 
 `dotnet run tools/SyncReleaseNotes.cs -- --version <semver>` performs the whole rewrite in the

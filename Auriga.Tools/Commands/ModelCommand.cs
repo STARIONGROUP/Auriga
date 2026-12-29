@@ -25,7 +25,8 @@ namespace Auriga.Tools.Commands
         /// </summary>
         /// <param name="name">the command's name on the command line</param>
         /// <param name="description">what the command does, shown in the help</param>
-        protected ModelCommand(string name, string description)
+        /// <param name="withNameFilter">whether the command has the <c>--name</c> option that selects representations</param>
+        protected ModelCommand(string name, string description, bool withNameFilter = true)
             : base(name, description)
         {
             var model = new Argument<FileInfo>("model")
@@ -50,7 +51,11 @@ namespace Auriga.Tools.Commands
             };
 
             nameFilter.Aliases.Add("-n");
-            this.Options.Add(nameFilter);
+
+            if (withNameFilter)
+            {
+                this.Options.Add(nameFilter);
+            }
 
             var noLogo = new Option<bool>(name: "--no-logo")
             {

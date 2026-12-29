@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="transition/consistency/scenarios">
+  <rule id="TC_DS_01" severity="Error" enabled="true">
+    <name>Messages in the order of the refined scenario</name>
+    <description>Checks that the message ends of a scenario which refines another scenario come in the same order as the ends they refine.</description>
+  </rule>
+  <rule id="TC_DS_02" severity="Warning" enabled="true">
+    <name>Call refines a message of the refined scenario</name>
+    <description>Checks that a call between two logical components, in a scenario of the logical architecture which refines another scenario of that architecture, refines a message of that scenario. A call between two parts of the component that holds the scenario needs no such link.</description>
+  </rule>
+  <rule id="TC_DS_03" severity="Warning" enabled="true">
+    <name>Scenario realized by a scenario</name>
+    <description>Checks that a scenario is realized by a scenario of the next level. A scenario of the EPBS architecture needs none.</description>
+  </rule>
+</rules>

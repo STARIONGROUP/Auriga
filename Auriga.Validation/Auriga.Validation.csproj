@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <LangVersion>11.0</LangVersion>
+        <Title>Auriga.Validation</Title>
+        <Version>1.0.0</Version>
+        <Description>Checks an Eclipse Capella model that was read with Auriga against the design rules of Capella, without Capella: a catalogue of the rules, a check for each supported rule, settings to switch rules on and off, and room for the rules of an application.</Description>
+        <PackageId>mbse.Auriga.Validation</PackageId>
+        <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
+        <AssemblyTitle>Auriga.Validation</AssemblyTitle>
+        <PackageTags>Capella Arcadia Validation Rules MBSE modeltopia</PackageTags>
+        <!-- Generated at release time from CHANGELOG.md by .github/workflows/nuget-release.yml. Record a change there, not here. -->
+        <PackageReleaseNotes>
+        </PackageReleaseNotes>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Autofac" />
+        <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Auriga.Extensions\Auriga.Extensions.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Catalogue\*.xml" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="$(MSBuildProjectName).Tests" />
+    </ItemGroup>
+
+</Project>

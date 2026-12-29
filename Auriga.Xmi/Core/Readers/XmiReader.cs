@@ -507,7 +507,8 @@ namespace Auriga.Xmi.Core.Readers
         /// <returns>the root element of the document</returns>
         private IAurigaElement ReadDocument(Stream stream, string documentName)
         {
-            using var xmlReader = XmlReader.Create(stream, CreateXmlReaderSettings(isAsync: false));
+            // The name is what an XmlException gives as its source, so that a caller can tell which document it is about.
+            using var xmlReader = XmlReader.Create(stream, CreateXmlReaderSettings(isAsync: false), documentName);
 
             xmlReader.MoveToContent();
 
@@ -534,7 +535,8 @@ namespace Auriga.Xmi.Core.Readers
         /// <returns>a task that completes with the root element of the document</returns>
         private async Task<IAurigaElement> ReadDocumentAsync(Stream stream, string documentName, CancellationToken cancellationToken)
         {
-            using var xmlReader = XmlReader.Create(stream, CreateXmlReaderSettings(isAsync: true));
+            // The name is what an XmlException gives as its source, so that a caller can tell which document it is about.
+            using var xmlReader = XmlReader.Create(stream, CreateXmlReaderSettings(isAsync: true), documentName);
 
             await xmlReader.MoveToContentAsync().ConfigureAwait(false);
 
