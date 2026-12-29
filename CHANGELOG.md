@@ -15,6 +15,31 @@ that ship no package, so they are not recorded here.
 
 ## [Unreleased]
 
+### mbse.Auriga
+
+- [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify <package>.nupkg --repo STARIONGROUP/Auriga`
+
+### mbse.Auriga.Xmi
+
+- [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify <package>.nupkg --repo STARIONGROUP/Auriga`
+
+### mbse.Auriga.Extensions
+
+- [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify <package>.nupkg --repo STARIONGROUP/Auriga`
+
+### mbse.Auriga.Reporting
+
+- [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify <package>.nupkg --repo STARIONGROUP/Auriga`
+
+### mbse.Auriga.Validation
+
+- [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify <package>.nupkg --repo STARIONGROUP/Auriga`
+
+### mbse.Auriga.Tools
+
+- [ADD] the package attached to the GitHub release has a signed build provenance attestation, next to its SBOM attestation; verify it with `gh attestation verify <package>.nupkg --repo STARIONGROUP/Auriga`
+- [ADD] each standalone aurigatools executable has a CycloneDX SBOM, attached to the GitHub release and held by its zip, with a signed attestation; verify it with `gh attestation verify <file> --repo STARIONGROUP/Auriga --predicate-type https://cyclonedx.org/bom`
+
 ## [3.0.0] - 2026-12-29
 
 ### mbse.Auriga

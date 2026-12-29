@@ -6,7 +6,7 @@
         <TargetFramework>netstandard2.1</TargetFramework>
         <LangVersion>11.0</LangVersion>
         <Title>Auriga.Validation</Title>
-        <Version>3.0.0</Version>
+        <Version>3.0.1</Version>
         <Description>Checks an Eclipse Capella model that was read with Auriga against the design rules of Capella, without Capella: a catalogue of the rules, a check for each supported rule, settings to switch rules on and off, and room for the rules of an application.</Description>
         <PackageId>mbse.Auriga.Validation</PackageId>
         <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
