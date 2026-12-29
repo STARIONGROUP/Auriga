@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="quality">
+  <rule id="Q_01" severity="Warning" enabled="false">
+    <name>Summary given</name>
+    <description>Checks that a function, a component, a functional exchange and a component exchange have a summary.</description>
+  </rule>
+  <rule id="Q_02" severity="Warning" enabled="false">
+    <name>Description given</name>
+    <description>Checks that a function, a component, a functional exchange and a component exchange have a description.</description>
+  </rule>
+  <rule id="Q_03" severity="Warning" enabled="false">
+    <name>Review empty</name>
+    <description>Checks that the review of an element is empty: no remark of a reviewer is left to handle.</description>
+  </rule>
+</rules>

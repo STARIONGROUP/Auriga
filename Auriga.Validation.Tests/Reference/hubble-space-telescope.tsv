@@ -1,0 +1,186 @@
+# The results of the validation of Capella 7.0.1 for this model, from its command line: the rule, the
+# severity, and the path of each element of the result. The texts of Capella are left out.
+# A line that starts with ! names a rule that Capella switched off during the run, because its check failed.
+# The model was first migrated to this version of Capella, in a copy.
+DCOV_04	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Missions/Provide space imagery solution
+DCOV_05	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Missions/Provide space imagery solution
+DCOV_05	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Missions/Provide space imagery solution
+DCOV_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Structure/Space
+DCOV_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Structure/Tracking & Data Relay Satellite
+DCOV_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/Space/CP 1
+DWF_CA_07	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope
+DWF_CA_07	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Navigation
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Observation
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Sensing
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/Space
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Focal Plane
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Light collector
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Light concentrator
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Spetrograph Imagery sensor
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Ultra Violet sensor
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Wide Field Imagery sensor#1
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Wide Field Imagery sensor#2
+DWF_CA_08	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/Space
+DWF_UC_02	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Capabilities/Provide image of space environment without atmoshperic constraints
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+I_23	Error	/HUBBLE Space Telescope/HUBBLE Space Telescope
+TC_DC_06	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Observation/CP 1
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Focal Plane
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Light collector
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Light concentrator
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Optical Telescope Assembly (OTA)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Optical Telescope Assembly (OTA)/Focal Plan Structure Assembly (FPSA)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Optical Telescope Assembly (OTA)/Primary Mirror Assembky (PMA)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Optical Telescope Assembly (OTA)/Secondary Mirror Assembly (SMA)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Others..
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)/Adnavec Camera for Survey (ACS)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)/Cosmic Origins Spectrograph (COS)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)/Space Telescope Imaging Spectrograph (STIS)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)/Wide Filed Planetary Camera (WFPC)
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Spetrograph Imagery sensor
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Ultra Violet sensor
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Wide Field Imagery sensor#1
+TC_DC_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Wide Field Imagery sensor#2
+TC_DF_02	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Capture cosmic light/PhysicalFunction 4/FOP 2
+TC_DF_06	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Shared focused light
+TC_DF_06	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Shared focused light
+TC_DF_06	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Light
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Act as reference/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Capture cosmic light/Focus light/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Acquire guide stars/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Acquire guide stars/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Control attitude/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Control attitude/FIP 2
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Measure attitude/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Measure attitude/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Capture cosmic light/Collect light/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Capture cosmic light/Collect light/inLight
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Capture cosmic light/Focus light/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Capture cosmic light/Focus light/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Capture cosmic light/PhysicalFunction 4/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Capture cosmic light/PhysicalFunction 4/FOP 2
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Diffuse light/outLight
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Translate light into data/Capture spectrum/Obtain high resolution spectra of resolved objects/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Translate light into data/Capture spectrum/Provide ultra violet spectrum/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Translate light into data/Provide superb wide field imagery over a broad range wavelength/Provide wide field imagery in ultra violet, infra red and  visible lights/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Translate light into data/Provide superb wide field imagery over a broad range wavelength/Provide wide field imagery in visible wavelengths/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Broadcast information from space/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Broadcast information from space/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Control pointing/FIP 2
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage communication w/ earth/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage communication w/ earth/FIP 2
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage communication w/ earth/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage communication w/ earth/FOP 2
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage data science and engineering/FIP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage data science and engineering/FIP 2
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage data science and engineering/FOP 1
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage data science and engineering/FOP 2
+TC_DF_10	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Translate light into data/FOP 1
+TC_DF_14	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Capture cosmic light/Collect light	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Capture cosmic light
+TC_DF_14	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Capture cosmic light/Focus light	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Capture cosmic light
+TC_DF_14	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Capture cosmic light/Focus light	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Capture cosmic light
+TC_DF_14	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Acquire guide stars	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Control pointing
+TC_DF_14	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Translate light into data/Provide superb wide field imagery over a broad range wavelength	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Translate light into data
+TC_DF_14	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Capture cosmic light/PhysicalFunction 4	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Capture cosmic light/Focus light
+TC_DF_14	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Translate light into data/Capture spectrum/Provide ultra violet spectrum	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Translate light into data/Capture spectrum
+TC_DF_14	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Physical Functions/Root Physical Function/Translate light into data/Provide superb wide field imagery over a broad range wavelength/Provide wide field imagery in visible wavelengths	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Translate light into data/Provide superb wide field imagery over a broad range wavelength
+TC_DS_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Capabilities/Provide image of space environment without atmoshperic constraints/[FS] Star pointing 1
+TJ_G_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Navigation/CP 1
+TJ_G_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Observation/CP 1
+TJ_G_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Observation/CP 2
+TJ_G_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Sensing/CP 1
+TJ_G_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Sensing/CP 2
+TJ_G_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Sensing/CP 3
+TJ_G_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Structure/HUBBLE Space Telescope/CP 2
+TJ_G_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Structure/Tracking & Data Relay Satellite/CP 1
+TJ_G_02	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Observed light
+TJ_G_02	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Sensed data
+TJ_G_02	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/Space environment
+TJ_G_02	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/Space environment
+TJ_G_02	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Structure/Space network
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Current attitude
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Guide stars
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Focused light
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Space reference
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Command timelines
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Earth information
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Request
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Science highlights
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Science highlights
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Science information
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Sequences
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Space information
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Space information
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Image from space
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Image to be shared
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Light translated into data
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Pointing request
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Pointing request collected
+TJ_G_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Position to be reached
+TJ_LA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Broadcast information from space
+TJ_LA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage communication w/ earth
+TJ_LA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/System Functions/Root System Function/Manage data science and engineering
+TJ_LA_06	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/System Analysis/Structure/Tracking & Data Relay Satellite
+TJ_PA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Navigation
+TJ_PA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Observation
+TJ_PA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Others...
+TJ_PA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Structure/HUBBLE Space Telescope/Sensing
+TJ_PA_04	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Act as reference
+TJ_PA_04	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing
+TJ_PA_04	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Acquire guide stars
+TJ_PA_04	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Control attitude
+TJ_PA_04	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Logical Architecture/Logical Functions/Root Logical Function/Control pointing/Measure attitude
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Focal Plane
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Light collector
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Light concentrator
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Optical Telescope Assembly (OTA)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Optical Telescope Assembly (OTA)/Focal Plan Structure Assembly (FPSA)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Optical Telescope Assembly (OTA)/Primary Mirror Assembky (PMA)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Optical Telescope Assembly (OTA)/Secondary Mirror Assembly (SMA)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Others..
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)/Adnavec Camera for Survey (ACS)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)/Cosmic Origins Spectrograph (COS)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)/Space Telescope Imaging Spectrograph (STIS)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Scientist Instruments (SIs)/Wide Filed Planetary Camera (WFPC)
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Spetrograph Imagery sensor
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Ultra Violet sensor
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Wide Field Imagery sensor#1
+TJ_PA_09	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Physical Architecture/Structure/HUBBLE SPace Telescope/Wide Field Imagery sensor#2
+TJ_SA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Archive the dataset
+TJ_SA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Broadcast information from earth
+TJ_SA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Creat command timelines
+TJ_SA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Highlight the result
+TJ_SA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Load computers with command sequences
+TJ_SA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Maintaining and enhancing the archive data
+TJ_SA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Manage science and engineering data recorders
+TJ_SA_01	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Activities/Root Operational Activity/Planning and scheduling
+TJ_SA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Entities/GODDARD Space FlightCenter
+TJ_SA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Entities/GODDARD Space FlightCenter/Ground Segment
+TJ_SA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Entities/GODDARD Space FlightCenter/Ground Segment/White Sands Test Facility
+TJ_SA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Entities/GODDARD Space FlightCenter/Space Segment
+TJ_SA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Entities/GODDARD Space FlightCenter/Space Telescope Operations Control Center
+TJ_SA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Entities/GODDARD Space FlightCenter/Space Telescope Operations Control Center/Mission operation
+TJ_SA_03	Warning	/HUBBLE Space Telescope/HUBBLE Space Telescope/Operational Analysis/Operational Entities/Space Telescope Science Institure

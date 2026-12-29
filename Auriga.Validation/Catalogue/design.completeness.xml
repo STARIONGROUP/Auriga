@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/completeness">
+  <rule id="DCOM_01" severity="Warning" enabled="true">
+    <name>Used interface delegated to a sub component</name>
+    <description>Checks that each interface a decomposed logical component uses is used or required by one of its direct sub components.</description>
+  </rule>
+  <rule id="DCOM_02" severity="Warning" enabled="true">
+    <name>Implemented interface delegated to a sub component</name>
+    <description>Checks that each interface a decomposed logical component implements is implemented or provided by one of its direct sub components.</description>
+  </rule>
+  <rule id="DCOM_03" severity="Warning" enabled="true">
+    <name>Leaf function allocated to a component</name>
+    <description>Checks that a function without sub functions, other than the root function, is allocated to a component. An operational activity may be allocated to a role instead.</description>
+  </rule>
+  <rule id="DCOM_04" severity="Error" enabled="true">
+    <name>Activity allocated to an entity or a role</name>
+    <description>Checks that every activity allocation of an operational activity comes from an operational entity or a role.</description>
+  </rule>
+  <rule id="DCOM_05" severity="Warning" enabled="true">
+    <name>Scenario participants involved in the capability</name>
+    <description>Checks that a component or a function that takes part in a scenario of a capability is involved in that capability. Scenarios of operational capabilities and merged scenarios are not checked.</description>
+  </rule>
+  <rule id="DCOM_06" severity="Warning" enabled="true">
+    <name>Interface implemented by a component</name>
+    <description>Checks that an interface is implemented by at least one component, or provided by a component port.</description>
+  </rule>
+  <rule id="DCOM_07" severity="Warning" enabled="true">
+    <name>Interface used by a leaf logical component</name>
+    <description>Checks that a decomposed logical component that uses an interface has, at any depth below it, a logical component without parts that uses the interface too.</description>
+  </rule>
+  <rule id="DCOM_08" severity="Warning" enabled="true">
+    <name>Interface implemented by a leaf logical component</name>
+    <description>Checks that a decomposed logical component that implements an interface has, at any depth below it, a logical component without parts that implements the interface too.</description>
+  </rule>
+  <rule id="DCOM_09" severity="Warning" enabled="true">
+    <name>Interface has an exchange item</name>
+    <description>Checks that an interface allocates at least one exchange item.</description>
+  </rule>
+  <rule id="DCOM_10" severity="Warning" enabled="true">
+    <name>Used interface of the system carried to the logical architecture</name>
+    <description>Checks that each interface the system uses is used by at least one logical component. Actors are not checked.</description>
+  </rule>
+  <rule id="DCOM_11" severity="Error" enabled="true">
+    <name>Allocated activity is a leaf</name>
+    <description>Checks that a function that is allocated to an operational entity or a role by an activity allocation has no sub functions.</description>
+  </rule>
+  <rule id="DCOM_13" severity="Warning" enabled="true">
+    <name>Exchange items of an exchange on its function ports</name>
+    <description>Checks that every exchange item a functional exchange conveys is also an exchange item of its source port and of its target port.</description>
+  </rule>
+  <rule id="DCOM_14" severity="Warning" enabled="true">
+    <name>Implemented interface of the system carried to the logical architecture</name>
+    <description>Checks that each interface the system implements is implemented by at least one logical component. Actors are not checked.</description>
+  </rule>
+  <rule id="DCOM_15" severity="Warning" enabled="false">
+    <name>Exchange items of a component and its functions agree</name>
+    <description>Checks, for a component with allocated functions, that the exchange items on the ports of those functions are exchange items of the interfaces of the component, and that the exchange items of those interfaces are on the ports of those functions. All allocated functions are looked at; for a component with more than one, Capella looks at one of them only, so its result can differ.</description>
+  </rule>
+  <rule id="DCOM_16" severity="Warning" enabled="false">
+    <name>Exchange items of an interface on function ports</name>
+    <description>Checks, for each component that implements, uses, provides or requires an interface, that every function allocated to the component has all the exchange items of the interface on its ports.</description>
+  </rule>
+  <rule id="DCOM_17" severity="Warning" enabled="false">
+    <name>Exchange items of a function port on an interface</name>
+    <description>Checks that the exchange items of a function port are exchange items of the interfaces of the components its function is allocated to.</description>
+  </rule>
+  <rule id="DCOM_18" severity="Warning" enabled="true">
+    <name>Provided interface delegated to a sub component</name>
+    <description>Checks that each interface a decomposed logical component provides is provided or implemented by one of its direct sub components.</description>
+  </rule>
+  <rule id="DCOM_19" severity="Warning" enabled="true">
+    <name>Required interface delegated to a sub component</name>
+    <description>Checks that each interface a decomposed logical component requires is required or used by one of its direct sub components.</description>
+  </rule>
+  <rule id="DCOM_20" severity="Error" enabled="true">
+    <name>Functional exchange between leaf functions</name>
+    <description>Checks that the function at each end of a functional exchange has no sub functions.</description>
+  </rule>
+  <rule id="DCOM_21" severity="Warning" enabled="true">
+    <name>Exchange items of a function port are conveyed</name>
+    <description>Checks that each exchange item of a function port is conveyed by at least one functional exchange of that port.</description>
+  </rule>
+  <rule id="DCOM_22" severity="Warning" enabled="false">
+    <name>Function port and its exchanges have the same exchange items</name>
+    <description>Checks that a function port and each of its functional exchanges have exactly the same exchange items.</description>
+  </rule>
+  <rule id="DCOM_23" severity="Error" enabled="true">
+    <name>Functional exchange does not loop</name>
+    <description>Checks that a functional exchange does not start and end at the same function or operational activity.</description>
+  </rule>
+  <rule id="DC_CL_01" severity="Warning" enabled="true">
+    <name>Communication link delegated to a sub component</name>
+    <description>Checks that the exchange item of a communication link of a decomposed component also has a communication link of the same direction on one of its sub components.</description>
+  </rule>
+  <rule id="DC_CL_02" severity="Warning" enabled="true">
+    <name>Communication link defined in the parent components</name>
+    <description>Checks that the exchange item of a communication link of a component also has a communication link of the same direction on every component that contains a part of it, the system excepted.</description>
+  </rule>
+</rules>

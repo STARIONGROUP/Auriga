@@ -19,8 +19,9 @@ namespace Auriga.Extensions
     public static class FunctionalExchangeExtensions
     {
         /// <summary>
-        /// Returns the function at the source end of this exchange — the function that owns the exchange's
-        /// source port — or <c>null</c> when the source port or its owner is not resolved.
+        /// Returns the function at the source end of this exchange: the function that owns the exchange's
+        /// source port, or the operational activity itself, as activities have no ports. It is <c>null</c>
+        /// when the source or its owner is not resolved.
         /// </summary>
         /// <param name="exchange">the functional exchange</param>
         /// <returns>the source function, or <c>null</c></returns>
@@ -32,12 +33,13 @@ namespace Auriga.Extensions
                 throw new ArgumentNullException(nameof(exchange));
             }
 
-            return (exchange.Source as IAurigaElement)?.Container as Auriga.Model.Fa.IAbstractFunction;
+            return exchange.Source.QueryRelatedFunction();
         }
 
         /// <summary>
-        /// Returns the function at the target end of this exchange — the function that owns the exchange's
-        /// target port — or <c>null</c> when the target port or its owner is not resolved.
+        /// Returns the function at the target end of this exchange: the function that owns the exchange's
+        /// target port, or the operational activity itself, as activities have no ports. It is <c>null</c>
+        /// when the target or its owner is not resolved.
         /// </summary>
         /// <param name="exchange">the functional exchange</param>
         /// <returns>the target function, or <c>null</c></returns>
@@ -49,7 +51,7 @@ namespace Auriga.Extensions
                 throw new ArgumentNullException(nameof(exchange));
             }
 
-            return (exchange.Target as IAurigaElement)?.Container as Auriga.Model.Fa.IAbstractFunction;
+            return exchange.Target.QueryRelatedFunction();
         }
     }
 }

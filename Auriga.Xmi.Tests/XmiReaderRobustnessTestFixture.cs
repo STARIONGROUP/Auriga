@@ -98,6 +98,19 @@ namespace Auriga.Xmi.Tests
         }
 
         [Test]
+        public void Verify_that_an_xml_error_names_the_document_it_is_in()
+        {
+            var path = Path.Combine(this.directory, "Broken é model.capella");
+            File.WriteAllText(path, "<unclosed");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(() => CreateReader().Read(path), Throws.InstanceOf<XmlException>().With.Property(nameof(XmlException.SourceUri)).EqualTo("Broken é model.capella"));
+                Assert.That(async () => await CreateReader().ReadAsync(path), Throws.InstanceOf<XmlException>().With.Property(nameof(XmlException.SourceUri)).EqualTo("Broken é model.capella"));
+            });
+        }
+
+        [Test]
         public void Verify_that_an_empty_xmi_wrapper_is_rejected()
         {
             const string Xml =

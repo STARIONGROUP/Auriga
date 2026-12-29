@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/consistency">
+  <rule id="DCON_02" severity="Warning" enabled="true">
+    <name>Replica up to date</name>
+    <description>Checks that a replica (RPL) still matches the collection (REC) it was made from.</description>
+    <notSupported>It needs the comparison of Capella between a replica and the collection it was made from.</notSupported>
+  </rule>
+  <rule id="DCON_04" severity="Warning" enabled="true">
+    <name>Replica with its collection</name>
+    <description>Checks that a replica (RPL), or a collection that is also a replica (REC_RPL), still has the collection (REC) it was made from.</description>
+  </rule>
+  <rule id="DCON_05" severity="Warning" enabled="true">
+    <name>Collection with a replica</name>
+    <description>Checks that a collection (REC) has at least one replica (RPL).</description>
+  </rule>
+  <rule id="DCON_06" severity="Warning" enabled="true">
+    <name>Replicated collection with a replica</name>
+    <description>Checks that a collection that is also a replica (REC_RPL) has at least one replica itself.</description>
+  </rule>
+  <rule id="DCON_07" severity="Error" enabled="true">
+    <name>Replica link with its own element</name>
+    <description>Checks that a link of a replica (RPL) does not refer to the same element as the link of the collection (REC) it was made from.</description>
+  </rule>
+  <rule id="DCON_08" severity="Error" enabled="true">
+    <name>Replica link with both ends</name>
+    <description>Checks that a link of a replica or a collection has both the element it is for and the element it belongs to.</description>
+    <notSupported>Left out on purpose: nobody asked for it.</notSupported>
+  </rule>
+</rules>

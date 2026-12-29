@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/well-formedness/capabilities">
+  <rule id="DWF_CA_01" severity="Error" enabled="true">
+    <name>Capability in the system analysis</name>
+    <description>Checks that a capability of the system analysis is not in the logical architecture, the physical architecture or the EPBS.</description>
+  </rule>
+  <rule id="DWF_CA_02" severity="Error" enabled="true">
+    <name>Capability does not extend itself</name>
+    <description>Checks that a capability does not extend itself.</description>
+  </rule>
+  <rule id="DWF_CA_03" severity="Error" enabled="true">
+    <name>Capability does not specialize itself</name>
+    <description>Checks that a capability does not specialize itself.</description>
+  </rule>
+  <rule id="DWF_CA_04" severity="Error" enabled="true">
+    <name>Capability does not include itself</name>
+    <description>Checks that a capability does not include itself.</description>
+  </rule>
+  <rule id="DWF_CA_06" severity="Warning" enabled="true">
+    <name>Component in a capability of its missions</name>
+    <description>Checks that a component that is involved in a mission is involved in at least one of the capabilities that mission exploits.</description>
+  </rule>
+  <rule id="DWF_CA_07" severity="Warning" enabled="true">
+    <name>Involved components take part in the capability</name>
+    <description>Checks that every component a capability involves takes part in a functional chain (or operational process) or a scenario of that capability. Components of the system analysis that are not an actor are left out.</description>
+  </rule>
+  <rule id="DWF_CA_08" severity="Warning" enabled="true">
+    <name>Components that take part are involved</name>
+    <description>Checks that every component that takes part in a functional chain (or operational process) or a scenario of a capability is involved in that capability.</description>
+  </rule>
+  <rule id="DWF_CA_09" severity="Warning" enabled="true">
+    <name>Functional chains of a capability are involved</name>
+    <description>Checks that a capability involves the functional chains (or operational processes) it owns and the functional chains those refer to.</description>
+  </rule>
+</rules>

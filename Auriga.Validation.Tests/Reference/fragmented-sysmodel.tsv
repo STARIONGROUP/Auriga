@@ -1,0 +1,435 @@
+# The results of the validation of Capella 7.0.1 for this model, from its command line: the rule, the
+# severity, and the path of each element of the result. The texts of Capella are left out.
+# A line that starts with ! names a rule that Capella switched off during the run, because its check failed.
+!DCOM_23
+!DWF_I_23
+!I_47
+DCOM_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System
+DCOM_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA3
+DCOM_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/SF1
+DCOM_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/SF2
+DCOM_03	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA3
+DCOM_03	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 10
+DCOM_03	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 11
+DCOM_03	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 12
+DCOM_03	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 7
+DCOM_03	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 9
+DCOM_03	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/SF1
+DCOM_03	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/SF2
+DCOM_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/OA3
+DCOM_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SF1
+DCOM_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SF2
+DCOM_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunctionPkg 1/SystemFunction 1/SystemFunction 1.1
+DCOM_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunctionPkg 1/SystemFunction 1/SystemFunction 1.2/SystemFunction 1.2.1
+DCOM_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunctionPkg 1/SystemFunction 1/SystemFunction 1.2/SystemFunction 1.2.2
+DCOM_06	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/IPkg1/Interface2
+DCOM_06	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/Interface1
+DCOM_06	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/InterfaceComands
+DCOM_06	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/SuperInterface
+DCOM_07	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/ei3_Interface
+DCOM_09	Warning	/sysmodel/sysmodel/Logical Architecture/Interfaces/LC3_3_interface
+DCOM_09	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Interfaces/LC3_2_interface
+DCOM_09	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC3/LC3_Interfaces/LC3_1_interface
+DCOM_09	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/LC3_interface
+DCOM_13	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/Sysfe1_1
+DCOM_13	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/Sysfe1_1
+DCOM_13	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/OA2/Sysfe1_1
+DCOM_13	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/[Unnamed element]
+DCOM_13	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/fe5
+DCOM_24	Warning	/sysmodel/sysmodel/EPBS Architecture/Capabilities/UC1/SubIS2/boot
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/OC1/OAS1/Sysfe1_1
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/OC1/OES1/Sysfe1_1
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1/done
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1/start
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1/stop
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1/stop
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/SubIS2 [merged]/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/SubIS2/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']/IS1 [From 'Logical System']/done
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']/IS1 [From 'Logical System']/manage
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']/IS1 [From 'Logical System']/manage
+DCOM_24	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']/SubIS2 [From 'Logical System']/boot
+DCOM_24	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Capabilities/OC1/OAS1/i2_1
+DCOM_24	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Capabilities/OC1/[OES] OES1 - Operational Entity Scenario/i2_1
+DCOM_24	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/OC1/OAS1/Sysfe1_1
+DCOM_24	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/OC1/OES1/Sysfe1_1
+DCOM_24	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/UC1/SubIS2 [merged]/boot
+DCOM_24	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/UC1/SubIS2/boot
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter1 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter1 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter2 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter2 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter3 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter3 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter4 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter4 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter5 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter5 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter6 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter6 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter7 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter7 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter8 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter8 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter9 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter9 - Exchange Scenario/ce1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/OC1/OAS1/Sysfe1_1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/OC1/OES1/Sysfe1_1
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/DataS2/ei3
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/DataS2/ei3
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/DataS2/ei3
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/DataS2/ei3
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1/[Unnamed element]
+DCOM_24	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1/[Unnamed element]
+DCOV_01	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/IPkg1/Interface2
+DCOV_01	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/Interface1
+DCOV_01	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/InterfaceComands
+DCOV_01	Warning	/sysmodel/sysmodel/System Analysis/Interfaces/SuperInterface
+DCOV_02	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/OC1
+DCOV_06	Warning	/sysmodel/sysmodel/System Analysis/Structure/Actor4
+DCOV_08	Warning	/sysmodel/sysmodel/System Analysis/Structure/OE3
+DCOV_09	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/LFIP 1
+DCOV_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/SysOA2_1/SysFork2_1_1/Sysfe1_1
+DCOV_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/SysOA2_1/SysFork2_1_1/Sysfe1_2
+DCOV_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/SysOA1_1/LSysouti1
+DCOV_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 11/FOP 1
+DCOV_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 12/FIP 1
+DCOV_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/SysOA1_1/LSysouti1
+DCOV_10	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SysOA1_1/Sysouti1
+DC_CL_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/[Unnamed element]
+DWF_CA_07	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3	/sysmodel/sysmodel/System Analysis/Structure/OE3
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/LC2_1
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Controller_pattern1
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Model_pattern1
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/View_pattern1
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Controller
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Model
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/View
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']	/sysmodel/sysmodel/Logical Architecture/Structure/OA1
+DWF_CA_08	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']	/sysmodel/sysmodel/Logical Architecture/Structure/OE3
+DWF_CA_08	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/OC1	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft1
+DWF_DC_09	Error	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/LC folder/LC2_2
+DWF_DC_11	Error	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/SysOA2_1/SysFork2_1_1
+DWF_DC_12	Error	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysOA2_1_1
+DWF_DC_14	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft1/FIP 1
+DWF_DC_14	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft1/FOP 1
+DWF_DC_34	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Actor3
+DWF_DC_34	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Actor4
+DWF_DC_34	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/OA1
+DWF_DC_34	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/OE3
+DWF_DC_45	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Exchange 4
+DWF_DS_12	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/SubIS2 [merged]/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/SubIS2/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1/[Unnamed element]
+DWF_DS_12	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1/[Unnamed element]
+DWF_DS_14	Error	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION/Cancel Timer
+DWF_DS_17	Warning	/sysmodel/sysmodel/EPBS Architecture/Capabilities/UC1/SubIS2/boot
+DWF_DS_17	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/SubIS2 [merged]/[Unnamed element]
+DWF_DS_17	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/SubIS2/[Unnamed element]
+DWF_DS_17	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']/SubIS2 [From 'Logical System']/boot
+DWF_DS_17	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/UC1/SubIS2 [merged]/boot
+DWF_DS_17	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/UC1/SubIS2/boot
+DWF_DS_18	Error	/sysmodel/sysmodel/Logical Architecture/Capabilities/OC1/OES1/Sysfe1_1
+DWF_DS_19	Error	/sysmodel/sysmodel/Logical Architecture/Capabilities/OC1/OAS1/Sysfe1_1
+DWF_D_18	Warning	/sysmodel/sysmodel/System Analysis/Data/SuperCollection
+DWF_D_51	Error	/sysmodel/sysmodel/System Analysis/Data/Special/[Unnamed element]
+DWF_I_13	Warning	/sysmodel/sysmodel/EPBS Architecture/Structure/System/COTSCI 1/[Unnamed element]
+DWF_I_13	Warning	/sysmodel/sysmodel/EPBS Architecture/Structure/System/[Unnamed element]
+DWF_SM_06	Error	/sysmodel/sysmodel/System Analysis/Structure/System/System State Machine/Default Region/Nominal
+DWF_SM_08	Warning	/sysmodel/sysmodel/System Analysis/Structure/System/System State Machine/Default Region/Nominal
+DWF_SM_15	Warning	/sysmodel/sysmodel/System Analysis/Structure/System/System State Machine/Default Region/Degraded
+DWF_UC_02	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1
+DWF_UC_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']
+DWF_UC_02	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/Capa3
+DWF_UC_02	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/OC1
+DWF_UC_02	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/UC1
+DWF_UC_02	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1
+I_12	Error	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/SysOA2_1/SysFork2_1_1
+I_12	Error	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/OA2/SysOA2_1/SysFork2_1_1
+I_19	Error	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PF_18	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PF_18/PF_18_1	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PF_18/PF_18_1
+I_19	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/RTSoft	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/RTSoft
+I_19	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC/FOP 1	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC/FOP 1
+I_19	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft1	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft1/FOP 1	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft1/FOP 1
+I_19	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft2	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft2/SysFork2_1_1	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft2/SysFork2_1_1
+I_23	Error	/sysmodel/sysmodel/System Analysis/Structure/System
+I_33	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC folder/RTSoft
+I_33	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft1
+I_33	Error	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Soft2
+I_36	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/[Unnamed element]
+I_36	Warning	/sysmodel/sysmodel/System Analysis/Data/Constraint3
+I_36	Warning	/sysmodel/sysmodel/System Analysis/Data/Constraint4
+I_36	Warning	/sysmodel/sysmodel/System Analysis/Data/[Unnamed element]
+I_42	Warning	/sysmodel/sysmodel/System Analysis/Structure/OE3
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Monitor Soft
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12/PC12_1
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12_1_1
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12_1_1_1
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12_1_2
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12_1_2_1
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC13
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC13/PC13_1
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC3_1_1
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Print Soft
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Print device
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Remote Print Provider
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Router Soft
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/SERVER
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/Print Monitor
+TC_DC_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/Router
+TC_DF_05	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/Sysfe1_1
+TC_DF_05	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/Sysfe1_2
+TC_DF_05	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/Sysfe1_1
+TC_DF_05	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/Sysfe1_2
+TC_DF_06	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/Sysfe1_1
+TC_DF_06	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/Sysfe1_2
+TC_DF_06	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/Sysfe1_1
+TC_DF_06	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/Sysfe1_2
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Controler/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Controler/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Controler/FOP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Controler_pattern1/FIP 1_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Controler_pattern1/FOP 1_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Controler_pattern1/FOP 2_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Model/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Model/FIP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Model/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Model_pattern1/FIP 1_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Model_pattern1/FIP 2_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Model_pattern1/FOP 1_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View/FIP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View/FOP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View_pattern1/FIP 1_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View_pattern1/FIP 2_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View_pattern1/FOP 1_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View_pattern1/FOP 2_pattern1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/Clock/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/Monitor Information/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/Monitor Information/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/LF2_3/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/LF2_3/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/LF2_3/FOP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysFork2_1_1/Sysfe1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysFork2_1_1/Sysfe1_1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysFork2_1_1/Sysfe1_2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysFork2_1_1/lfe2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysOA2_1_1/FIP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysOA2_1_1/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysOA2_1_1/FOP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_1/SysOA2_1_1/ini1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_2/Sysouti3
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_2/ini2_1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/SysOA2_2/ini2_2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA3/ini3
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PF_PC12_1_1_1/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PF_PC12_1_1_1/FOP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PF_PC12_1_2_1/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PF_PC12_1_2_1/FIP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 10/FIP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 10/FIP 3
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 10/FIP 4
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 11/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 12/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 7/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 7/FOP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 7/FOP 3
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 9/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 9/FIP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 9/FIP 3
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 9/FOP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 9/FOP 3
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PhysicalFunction 9/FOP 4
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/Print Information/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PrintStatus/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/PrintStatus/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/Route Information/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/Route Information/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/SF1/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/SF2/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/SysOA1_1/LSysouti1
+TC_DF_10	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/SysOA1_1/outi1
+TC_DF_10	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunction 6/FOP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunction 6/FOP 2
+TC_DF_10	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunction 7/FIP 1
+TC_DF_10	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunction 7/FIP 2
+TC_DS_03	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/IS1
+TC_DS_03	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/SubIS2
+TC_DS_03	Warning	/sysmodel/sysmodel/Logical Architecture/Capabilities/UC1/SubIS2 [merged]
+TC_DS_03	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']/IS1 [From 'Logical System']
+TC_DS_03	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']/SubIS2 [From 'Logical System']
+TC_DS_03	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/Capabilities/UC1 [From 'Logical System']/[FS] UC1 [From 'Logical System'] - Function Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/OC1/OAS1
+TC_DS_03	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/OC1/OES1
+TC_DS_03	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/UC1/SubIS2
+TC_DS_03	Warning	/sysmodel/sysmodel/Physical Architecture/Capabilities/UC1/SubIS2 [merged]
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter1 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter2 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter3 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter4 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter5 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter6 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter7 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter8 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/Capa3/[ES] Filter9 - Exchange Scenario
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/DataS2
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1
+TC_DS_03	Warning	/sysmodel/sysmodel/System Analysis/Capabilities/UC1/IS1 with TIMERS & DURATION
+TJ_EPBS_03	Warning	/sysmodel/sysmodel/EPBS Architecture/Structure/System/HWCI 5/COTSCI 5_1
+TJ_EPBS_03	Warning	/sysmodel/sysmodel/EPBS Architecture/Structure/System/HWCI 5/COTSCI 5_2
+TJ_EPBS_03	Warning	/sysmodel/sysmodel/EPBS Architecture/Structure/System/HWCI 5/COTSCI 5_3
+TJ_G_01	Warning	/sysmodel/sysmodel/EPBS Architecture/Structure/System/COTSCI 1/[Unnamed element]
+TJ_G_01	Warning	/sysmodel/sysmodel/EPBS Architecture/Structure/System/[Unnamed element]
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC2/LFIP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC3/LC3_1/CP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC3/LC3_2/CP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC3/LC3_3/CP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC3/LC3_3/CP 2
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LComponentPort4
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Controller_pattern1/FIP 1_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Controller_pattern1/FOP 1_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Controller_pattern1/FOP 2_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Model_pattern1/FIP 1_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Model_pattern1/FIP 2_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Model_pattern1/FOP 1_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/View_pattern1/FIP 1_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/View_pattern1/FIP 2_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/View_pattern1/FOP 1_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/View_pattern1/FOP 2_pattern1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Controller/FIP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Controller/FOP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Controller/FOP 2
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Model/FIP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Model/FIP 2
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Model/FOP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/View/FIP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/View/FIP 2
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/View/FOP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/View/FOP 2
+TJ_G_01	Warning	/sysmodel/sysmodel/System Analysis/Structure/Actor 5/CP 1
+TJ_G_01	Warning	/sysmodel/sysmodel/System Analysis/Structure/System/CP 5
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Apply Users Actions_pattern1
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Notify Modification_pattern1
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Provide Suitable View_pattern1
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Send Request_pattern1
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Update_pattern1
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Apply Users Actions
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Notify Modification
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Provide Suitable View
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Send Request
+TJ_G_02	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Update
+TJ_G_02	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/i1
+TJ_G_02	Warning	/sysmodel/sysmodel/System Analysis/Structure/ce1
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Apply Users Actions
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Apply Users Actions_pattern1
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Notify Modification
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Notify Modification_pattern1
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Provide Suitable View
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Provide Suitable View_pattern1
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Send Request
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Send Request_pattern1
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Update
+TJ_G_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Update_pattern1
+TJ_G_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/[Unnamed element]
+TJ_G_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/fe5
+TJ_G_04	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/Sysfe1_1
+TJ_G_04	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/Sysfe1_2
+TJ_G_04	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/Sysfe1_1
+TJ_G_04	Warning	/sysmodel/sysmodel/Physical Architecture/Physical Functions/Root Physical Function/OA2/Sysfe1_2
+TJ_LA_03	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/OA2/SysOA2_1/SysFork2_1_1
+TJ_LA_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/OA2/SysOA2_1/SysFork2_1_1
+TJ_LA_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunction 6
+TJ_LA_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunction 7
+TJ_LA_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunctionPkg 1/SystemFunction 1/SystemFunction 1.1
+TJ_LA_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunctionPkg 1/SystemFunction 1/SystemFunction 1.2
+TJ_LA_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunctionPkg 1/SystemFunction 1/SystemFunction 1.2/SystemFunction 1.2.1
+TJ_LA_03	Warning	/sysmodel/sysmodel/System Analysis/System Functions/Root System Function/SystemFunctionPkg 1/SystemFunction 1/SystemFunction 1.2/SystemFunction 1.2.2
+TJ_LA_06	Warning	/sysmodel/sysmodel/System Analysis/Structure/Actor 5
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC3/LC3_1
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC3/LC3_2
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/LC3/LC3_3
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Controller_pattern1
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/Model_pattern1
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/MVC Component_pattern1/View_pattern1
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Controller
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/Model
+TJ_PA_01	Warning	/sysmodel/sysmodel/Logical Architecture/Structure/Logical System/Patterns/MVC Component/View
+TJ_PA_04	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Controler
+TJ_PA_04	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Controler_pattern1
+TJ_PA_04	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Model
+TJ_PA_04	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage Model_pattern1
+TJ_PA_04	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View
+TJ_PA_04	Warning	/sysmodel/sysmodel/Logical Architecture/Logical Functions/Root Logical Function/Manage View_pattern1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/OA1/PP 2
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/LC2
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Monitor Soft
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC/FOP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC/FOP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12/PC12_1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12/PC12_1/PP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12/PLD
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12/PP 2
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12_1_1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12_1_1_1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12_1_2
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC12_1_2_1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC13
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC13/PC13_1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC13/PC13_1/PP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC13/PLB
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC13/PP 2
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC3_1_1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PC3_1_1/PP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PLA1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PLA2
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PLC1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PLC2
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Print Soft
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Print device
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Print device/FIP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/PrinterData
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Remote Print Provider
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Router Soft
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/SERVER/FIP 2
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/Print Monitor
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/Print Monitor/FIP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/Print Monitor/FOP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/Router
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/Router/FIP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/Router/FOP 1
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Spooler/StatusData
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/Statusdoc
+TJ_PA_09	Warning	/sysmodel/sysmodel/Physical Architecture/Structure/Physical System/lfe3
+TJ_SA_01	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Activities/Root Operational Activity/OA1
+TJ_SA_02	Warning	/sysmodel/sysmodel/System Analysis/Structure/Actor 5
+TJ_SA_02	Warning	/sysmodel/sysmodel/System Analysis/Structure/Actor3
+TJ_SA_02	Warning	/sysmodel/sysmodel/System Analysis/Structure/Actor4
+TJ_SA_03	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/OA2
+TJ_SA_03	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/OE1
+TJ_SA_03	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/OE2
+TJ_SA_03	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/OE2/OE2_2
+TJ_SA_03	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/OE2_1
+TJ_SA_03	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/OE4
+TJ_SA_03	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/OE4_1
+TJ_SA_03	Warning	/sysmodel/sysmodel/Operational Analysis/Operational Entities/OE4_2

@@ -45,6 +45,46 @@ namespace Auriga.Tools.Tests
         /// </summary>
         private static readonly string[] ListOptions = { "--name", "--no-logo", "--log-level" };
 
+        /// <summary>
+        /// The options the validate command documents.
+        /// </summary>
+        private static readonly string[] ValidateOptions =
+        {
+            "--enable", "--disable", "--min-severity", "--fail-on", "--details", "--output", "--diagrams", "--interfaces-with-components", "--entry", "--no-logo", "--log-level",
+            "--allow-mixed-modes-and-states", "--allow-multiple-inheritance", "--allow-multiple-deployment",
+        };
+
+        /// <summary>
+        /// The options the rules command documents.
+        /// </summary>
+        private static readonly string[] RulesOptions = { "--category", "--no-logo" };
+
+        [Test]
+        public void Verify_that_validate_and_rules_carry_the_options_they_document()
+        {
+            var validate = new ValidateCommand();
+            var rules = new RulesCommand();
+            var parsed = validate.Parse("model.capella");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(validate.Name, Is.EqualTo("validate"));
+                Assert.That(validate.Arguments.Select(argument => argument.Name), Does.Contain("model"));
+                Assert.That(validate.Options.Select(option => option.Name), Is.EquivalentTo(ValidateOptions), "validate selects no representations, so it has no --name");
+                Assert.That(validate.Options.Single(option => option.Name == "--output").Aliases, Does.Contain("-o"));
+                Assert.That(parsed.GetValue<Auriga.Validation.Severity>("--min-severity"), Is.EqualTo(Auriga.Validation.Severity.Info));
+                Assert.That(parsed.GetValue<FailOn>("--fail-on"), Is.EqualTo(FailOn.Error));
+                Assert.That(parsed.GetValue<bool>("--details"), Is.False);
+                Assert.That(parsed.GetValue<bool>("--diagrams"), Is.False, "the diagram files are read only when asked");
+                Assert.That(parsed.GetValue<bool>("--interfaces-with-components"), Is.False);
+                Assert.That(parsed.GetValue<FileInfo>("--output"), Is.Null);
+
+                Assert.That(rules.Name, Is.EqualTo("rules"));
+                Assert.That(rules.Options.Select(option => option.Name), Is.EquivalentTo(RulesOptions));
+                Assert.That(rules.Options.Single(option => option.Name == "--category").Aliases, Does.Contain("-c"));
+            });
+        }
+
         [Test]
         public void Verify_that_export_carries_the_options_it_documents()
         {

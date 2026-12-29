@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identifier, the severity and the default of a rule are those of Capella. The names and descriptions are written for Auriga. -->
+<rules category="design/well-formedness/scenarios">
+  <rule id="DCOM_24" severity="Warning" enabled="true">
+    <name>Message carries the exchange items of its operation</name>
+    <description>Checks that a sequence message, other than a timer, carries at least one exchange item when the operation it invokes has exchange items.</description>
+  </rule>
+  <rule id="DWF_DS_01" severity="Warning" enabled="true">
+    <name>Interaction use refers to a scenario</name>
+    <description>Checks that an interaction use refers to a scenario.</description>
+  </rule>
+  <rule id="DWF_DS_02" severity="Error" enabled="true">
+    <name>Instance role stands for a fitting instance</name>
+    <description>Checks that an instance role stands for an instance that fits the kind of its scenario: a function in a functional scenario, and an instance with a type in a data flow or interface scenario and, for a part, in an interaction scenario of an operational capability.</description>
+  </rule>
+  <rule id="DWF_DS_03" severity="Error" enabled="true">
+    <name>Message ends of an interface scenario have an operation</name>
+    <description>Checks that a sequence message of an interface scenario has a sending and a receiving end, and that the operation events at those ends name an operation.</description>
+  </rule>
+  <rule id="DWF_DS_04" severity="Error" enabled="true">
+    <name>Operation of a message fits the interfaces</name>
+    <description>Checks, for a sequence message of an interface scenario outside the operational analysis, that the receiving component implements or provides an interface with the exchange item of the message and that the sending component uses or requires one. Replies and messages without an operation or without a component at both ends are left out.</description>
+  </rule>
+  <rule id="DWF_DS_05" severity="Warning" enabled="true">
+    <name>Refining message between the same components</name>
+    <description>Checks that a call in a logical scenario that refines a message of the refined logical scenario goes between the same components as that message, or between components that are directly inside them.</description>
+  </rule>
+  <rule id="DWF_DS_06" severity="Warning" enabled="true">
+    <name>Refining message with the same operation</name>
+    <description>Checks that a call in a logical scenario that refines a message of the refined logical scenario invokes the same operations at both ends as that message.</description>
+  </rule>
+  <rule id="DWF_DS_07" severity="Error" enabled="true">
+    <name>Message invokes an operation</name>
+    <description>Checks that a sequence message, other than a timer, invokes an operation.</description>
+  </rule>
+  <rule id="DWF_DS_08" severity="Error" enabled="true">
+    <name>Fragments of a scenario in a coherent order</name>
+    <description>Checks that the fragments of a scenario are in a coherent order: every time lapse finishes after it starts.</description>
+    <notSupported>Capella evaluates this rule only while a model is edited, never in a validation run.</notSupported>
+  </rule>
+  <rule id="DWF_DS_09" severity="Error" enabled="true">
+    <name>Message carries only exchange items of its operation</name>
+    <description>Checks that a sequence message, other than a reply, carries no exchange item that the operation it invokes does not have.</description>
+  </rule>
+  <rule id="DWF_DS_10" severity="Error" enabled="true">
+    <name>Kind of a scenario fits its level</name>
+    <description>Checks that a scenario has a kind, and one its engineering level allows: interaction in the operational analysis; data flow, interface or functional in the system analysis and the logical and physical architectures; interface in the EPBS.</description>
+  </rule>
+  <rule id="DWF_DS_11" severity="Error" enabled="true">
+    <name>Time lapses start before they finish</name>
+    <description>Checks that the start of every time lapse of a scenario, such as an execution, comes before its finish in the order of the fragments of the scenario. Only the first time lapse that is the wrong way round is reported.</description>
+  </rule>
+  <rule id="DWF_DS_12" severity="Warning" enabled="true">
+    <name>Message named after its operation</name>
+    <description>Checks that a sequence message has the name of the operation at its receiving end; for an exchange item allocation that is the name of the allocated exchange item.</description>
+  </rule>
+  <rule id="DWF_DS_13" severity="Error" enabled="true">
+    <name>Timer on one instance role</name>
+    <description>Checks that a timer message has both ends, on the same instance role.</description>
+  </rule>
+  <rule id="DWF_DS_14" severity="Error" enabled="true">
+    <name>Cancel timer inside an arm timer</name>
+    <description>Checks that a message that cancels a timer lies between the two ends of a message that arms a timer on the same instance role.</description>
+  </rule>
+  <rule id="DWF_DS_15" severity="Error" enabled="true">
+    <name>Shared data read inside an execution</name>
+    <description>Checks, in an interface scenario, that a message that reads shared data starts an execution that lies directly inside an execution started by a message that writes shared data.</description>
+  </rule>
+  <rule id="DWF_DS_16" severity="Error" enabled="true">
+    <name>Decomposed logical component refines a scenario</name>
+    <description>Checks that a logical component that has parts, and that is an instance role in a scenario of the logical component around it, has a scenario of its own that refines a scenario of that component.</description>
+  </rule>
+  <rule id="DWF_DS_17" severity="Warning" enabled="true">
+    <name>Kind of a message fits the protocol</name>
+    <description>Checks that the kind of a sequence message that invokes an exchange item of the mechanism operation agrees with the protocol the item is sent with: no kind for no protocol, a synchronous call for synchronous and an asynchronous call for asynchronous.</description>
+  </rule>
+  <rule id="DWF_DS_18" severity="Error" enabled="true">
+    <name>Exchange of a message exists between its ends</name>
+    <description>Checks that a sequence message, other than a reply, of an exchange scenario invokes a functional exchange or a component exchange, and that this exchange goes from the component or entity of its sender, or a function of it, to that of its receiver.</description>
+  </rule>
+  <rule id="DWF_DS_19" severity="Error" enabled="true">
+    <name>Functional exchange of a message exists between its functions</name>
+    <description>Checks that a sequence message, other than a reply, of a scenario of functions or activities invokes a functional exchange that goes from the function of its sender, or a function inside it, to the function of its receiver.</description>
+  </rule>
+  <rule id="DWF_DS_20" severity="Error" enabled="true">
+    <name>Function of a state fragment allocated to its component</name>
+    <description>Checks, in an exchange scenario, that the function a state fragment shows is allocated to the component or role of the instance role it is on, or to a component inside that component.</description>
+  </rule>
+  <rule id="DWF_DS_21" severity="Error" enabled="true">
+    <name>Mode or state of a state fragment in its component</name>
+    <description>Checks, in an exchange scenario, that the mode or state a state fragment shows is in a state machine of the component of the instance role it is on.</description>
+  </rule>
+  <rule id="DWF_DS_22" severity="Error" enabled="true">
+    <name>Function available in the state of a state fragment</name>
+    <description>Checks, in a scenario of functions or activities, that the function of the instance role a state fragment is on is available in the mode or state the fragment shows.</description>
+  </rule>
+  <rule id="DWF_DS_23" severity="Error" enabled="true">
+    <name>Interaction use refers to a valid scenario</name>
+    <description>Checks that an interaction use refers to another scenario of the same engineering level and of the same kind as the scenario it is in.</description>
+  </rule>
+  <rule id="DWF_DS_24" severity="Error" enabled="true">
+    <name>Instance role named after its instance</name>
+    <description>Checks that an instance role that is the only one of its scenario for an instance has the name of that instance.</description>
+  </rule>
+</rules>

@@ -9,6 +9,7 @@
 
 namespace Auriga.Samples
 {
+    using System;
     using System.IO;
     using System.Linq;
     using System.Threading;
@@ -20,6 +21,7 @@ namespace Auriga.Samples
 
     using Auriga.Extensions;
     using Auriga.Reporting;
+    using Auriga.Validation;
     using Auriga.Xmi;
 
     using Microsoft.Extensions.Logging.Abstractions;
@@ -115,6 +117,29 @@ namespace Auriga.Samples
                 reporting => reporting.UsingTextMetrics(myTextMetrics));
 
             generator.Generate(new FileInfo("In-Flight Entertainment System/In-Flight Entertainment System.aird"), new DirectoryInfo("out"));
+        }
+
+        /// <summary>
+        /// Checks a model against the design rules of Capella.
+        /// </summary>
+        public static void ValidateAModel()
+        {
+            using var validation = ValidationBuilder.Create();
+            var validator = validation.BuildModelValidator();
+
+            var project = CapellaProject.Load("In-Flight Entertainment System/In-Flight Entertainment System.capella");
+
+            // The settings switch rules and categories on and off; without settings the defaults of Capella apply.
+            var settings = new ValidationSettings();
+            settings.DisabledCategories.Add("transition");
+            settings.EnabledRules.Add("DWF_D_32");
+
+            var report = validator.Validate(project.Project!, settings);
+
+            foreach (var result in report.Results)
+            {
+                Console.WriteLine($"{result.Severity} {result.Rule.Id} {result.Message} ({ElementPath.Of(result.Element)})");
+            }
         }
     }
 }
